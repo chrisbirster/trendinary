@@ -15,7 +15,23 @@ check_json() {
   local output="$workdir/$(printf '%s' "$path" | tr '/?' '__').json"
 
   echo "smoke: GET ${BASE_URL}${path}"
-  "${CURL[@]}" "${BASE_URL}${path}" >"$output"
+  if "${CURL[@]}" "${BASE_URL}${path}" >"$output"; then
+    :
+  else
+    local status=$?
+    echo "::error::Smoke request failed (curl exit ${status}): ${BASE_URL}${path}"
+    if [[ "$BASE_URL" == "https://trendinary.com" && "$path" == "/api/v1/healthz" ]]; then
+      echo "smoke: diagnostic probes (do not override the public smoke failure)"
+      local url
+      for url in "https://trendinary.com/api/v1/healthz" "https://trendinary.fly.dev/api/v1/healthz" "https://trendinary.fly.dev/api/v1/readyz"; do
+        printf 'smoke: probe %s\n' "$url"
+        curl --silent --show-error --output /dev/null --connect-timeout 5 --max-time 15 \
+          --write-out 'http=%{http_code} remote_ip=%{remote_ip} dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s first_byte=%{time_starttransfer}s total=%{time_total}s\n' \
+          "$url" || true
+      done
+    fi
+    return "$status"
+  fi
   if ! jq -e --arg expected_release "$EXPECTED_RELEASE" --arg expected_commit "$EXPECTED_COMMIT" "$filter" "$output" >/dev/null; then
     echo "::error::Unexpected response from ${BASE_URL}${path}"
     jq . "$output" || cat "$output"
