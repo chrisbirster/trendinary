@@ -154,19 +154,10 @@ func (c *Collector) subscriptionOptions(
 		return opts, "live"
 	}
 
-	if c.config.APIKey != "" {
-		opts = append(
-			opts,
-			bskyjetstream.WithAPIKey(
-				c.config.APIKey,
-			),
-			bskyjetstream.WithAfterSeq(
-				cursor,
-			),
-		)
-
-		return opts, "archive-replay"
-	}
+	// Archive replay is deliberately prohibited. Jetstream v0.2.1
+	// allocates an entire archive segment (about 246 MiB in production)
+	// before yielding events, which is a fatal OOM on a 256 MiB machine.
+	// A configured API key must never implicitly enable it.
 
 	opts = append(
 		opts,
@@ -229,8 +220,9 @@ func shouldDropResumeGap(
 	snapshot runtimeinfo.StreamSnapshot,
 	now time.Time,
 ) bool {
-	if mode != "live-resume" ||
-		strings.TrimSpace(apiKey) != "" {
+	_ = apiKey
+
+	if mode != "live-resume" {
 		return false
 	}
 
