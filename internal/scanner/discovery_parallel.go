@@ -9,9 +9,14 @@ import (
 )
 
 const (
-	maxConcurrentDiscoverySources = 12
-	perSourceDiscoveryTimeout      = 8 * time.Second
+	maxConcurrentDiscoverySources = 4
+	perSourceDiscoveryTimeout     = 8 * time.Second
+	maxSignalsPerSource           = 250
+	maxExtraDiscoverySignals      = 3000
 )
+
+// Process-wide slots also bound adapters left running by a cancelled scan.
+var discoverySlots = make(chan struct{}, maxConcurrentDiscoverySources)
 
 type discoveryResult struct {
 	index  int
@@ -49,33 +54,46 @@ func discoverExtraSources(ctx context.Context, sources []DiscoverySource) ([]mod
 
 	results := make([]discoveryResult, len(sources))
 	completed := make([]bool, len(sources))
-	semaphore := make(chan struct{}, maxConcurrentDiscoverySources)
 	resultCh := make(chan discoveryResult, len(sources))
+	jobs := make(chan int, len(sources))
 	pending := 0
-
 	for index, source := range sources {
-		if source == nil {
-			continue
+		if source != nil {
+			jobs <- index
+			pending++
 		}
-		pending++
-		go func(index int, source DiscoverySource) {
-			result := discoveryResult{index: index, name: source.Name()}
-			select {
-			case semaphore <- struct{}{}:
-				defer func() { <-semaphore }()
-			case <-ctx.Done():
-				result.err = ctx.Err()
-				resultCh <- result
-				return
-			}
+	}
+	close(jobs)
 
-			sourceCtx, cancel := context.WithTimeout(ctx, discoveryTimeout(source))
-			defer cancel()
-			result.values, result.err = source.Discover(sourceCtx)
-			// resultCh is sized for every source, so a misbehaving adapter that
-			// returns after the parent deadline cannot block forever on send.
-			resultCh <- result
-		}(index, source)
+	for worker := 0; worker < min(pending, maxConcurrentDiscoverySources); worker++ {
+		go func() {
+			for index := range jobs {
+				if ctx.Err() != nil {
+					return
+				}
+				select {
+				case discoverySlots <- struct{}{}:
+				case <-ctx.Done():
+					return
+				}
+				if ctx.Err() != nil {
+					<-discoverySlots
+					return
+				}
+				result := func() discoveryResult {
+					defer func() { <-discoverySlots }()
+					source := sources[index]
+					result := discoveryResult{index: index, name: source.Name()}
+					sourceCtx, cancel := context.WithTimeout(ctx, discoveryTimeout(source))
+					defer cancel()
+					result.values, result.err = source.Discover(sourceCtx)
+					result.values = model.CompactSignals(result.values, maxSignalsPerSource)
+					return result
+				}()
+				// The channel has room for every source even after a deadline.
+				resultCh <- result
+			}
+		}()
 	}
 
 	received := 0
@@ -111,13 +129,12 @@ func discoverExtraSources(ctx context.Context, sources []DiscoverySource) ([]mod
 func collectDiscoveryResults(results []discoveryResult, completed []bool) ([]model.Signal, []string) {
 	values := make([]model.Signal, 0)
 	warnings := make([]string, 0)
+	total := 0
 	for index, result := range results {
 		if index >= len(completed) || !completed[index] {
 			continue
 		}
-		if len(result.values) > 0 {
-			values = append(values, result.values...)
-		}
+		total += len(result.values)
 		if result.err != nil {
 			name := result.name
 			if name == "" {
@@ -126,5 +143,27 @@ func collectDiscoveryResults(results []discoveryResult, completed []bool) ([]mod
 			warnings = append(warnings, fmt.Sprintf("%s discovery: %v", name, result.err))
 		}
 	}
+	if total <= maxExtraDiscoverySignals {
+		for index, result := range results {
+			if index < len(completed) && completed[index] {
+				values = append(values, result.values...)
+			}
+		}
+		return values, warnings
+	}
+
+	// When the budget is exhausted, take one item per source per round
+	// rather than allowing early feeds to crowd out later publishers.
+	for offset := 0; len(values) < maxExtraDiscoverySignals; offset++ {
+		for index, result := range results {
+			if index < len(completed) && completed[index] && offset < len(result.values) {
+				values = append(values, result.values[offset])
+				if len(values) == maxExtraDiscoverySignals {
+					break
+				}
+			}
+		}
+	}
+	warnings = append(warnings, fmt.Sprintf("discovery budget retained %d of %d signals", len(values), total))
 	return values, warnings
 }
