@@ -1,12 +1,15 @@
 package scanner
 
 import (
+	"log/slog"
 	"math"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/chrisbirster/trendinary/internal/engine"
 	"github.com/chrisbirster/trendinary/internal/model"
+	"github.com/chrisbirster/trendinary/internal/socialattention"
 )
 
 type noiseResult struct {
@@ -14,174 +17,457 @@ type noiseResult struct {
 	Suppressed int
 }
 
-// filterDiscoveryNoise applies conservative source-flood and repeated-text
-// controls before O(n²) clustering. It is intentionally explainable and avoids
-// trying to infer intent or bot identity from weak evidence.
-func filterDiscoveryNoise(values []model.Signal) noiseResult {
+// filterDiscoveryNoise applies conservative source-flood
+// and repeated-text controls before clustering.
+func filterDiscoveryNoise(
+	values []model.Signal,
+) noiseResult {
+	return filterDiscoveryNoiseAt(
+		values,
+		time.Now().UTC(),
+	)
+}
+
+// filterDiscoveryNoiseAt exposes a deterministic clock
+// for replay and tests.
+func filterDiscoveryNoiseAt(
+	values []model.Signal,
+	now time.Time,
+) noiseResult {
 	if len(values) == 0 {
 		return noiseResult{}
 	}
+
+	attention := socialattention.Analyze(
+		values,
+		now,
+	)
+
+	if attention.Observations > 0 {
+		slog.Info(
+			"social attention discovery",
+			"observations",
+			attention.Observations,
+			"keys",
+			attention.DistinctKeys,
+			"actor_associations",
+			attention.ActorAssociations,
+			"promoted_topics",
+			len(attention.Topics),
+			"duplicate_posts",
+			attention.DuplicatePosts,
+			"duplicate_content",
+			attention.DuplicateContent,
+			"dropped_keys",
+			attention.DroppedKeys,
+			"dropped_actors",
+			attention.DroppedActors,
+		)
+	}
+
+	values = socialattention.Prioritize(
+		values,
+		attention,
+	)
+
 	byAuthor := map[string]int{}
 	byDomain := map[string]int{}
 	fingerprints := map[string]int{}
-	out := make([]model.Signal, 0, len(values))
+
+	out := make(
+		[]model.Signal,
+		0,
+		len(values),
+	)
+
 	suppressed := 0
+
 	for _, signal := range values {
 		if isLowInformationSocial(signal) {
 			suppressed++
 			continue
 		}
+
 		domain := signal.Source.Domain
+
 		if domain == "" {
 			domain = signal.Source.Name
 		}
+
 		author := signal.AuthorID
+
 		if author == "" {
 			author = signal.Author
 		}
-		authorKey := domain + ":" + author
-		fingerprint := strings.ToLower(strings.Join(strings.Fields(signal.Title+" "+signal.Text), " "))
+
+		authorKey :=
+			domain + ":" + author
+
+		fingerprint := strings.ToLower(
+			strings.Join(
+				strings.Fields(
+					signal.Title+" "+signal.Text,
+				),
+				" ",
+			),
+		)
+
 		if len(fingerprint) > 240 {
 			fingerprint = fingerprint[:240]
 		}
-		if author != "" && byAuthor[authorKey] >= 8 {
+
+		if author != "" &&
+			byAuthor[authorKey] >= 8 {
 			suppressed++
 			continue
 		}
-		if domain != "" && byDomain[domain] >= 60 {
+
+		if domain != "" &&
+			byDomain[domain] >= 60 {
 			suppressed++
 			continue
 		}
-		if fingerprint != "" && fingerprints[domain+":"+fingerprint] >= 3 {
+
+		if fingerprint != "" &&
+			fingerprints[domain+":"+fingerprint] >= 3 {
 			suppressed++
 			continue
 		}
+
 		out = append(out, signal)
+
 		if author != "" {
 			byAuthor[authorKey]++
 		}
+
 		if domain != "" {
 			byDomain[domain]++
 		}
+
 		if fingerprint != "" {
 			fingerprints[domain+":"+fingerprint]++
 		}
 	}
-	return noiseResult{Signals: out, Suppressed: suppressed}
+
+	return noiseResult{
+		Signals:    out,
+		Suppressed: suppressed,
+	}
 }
 
-// candidateClusterV2 remains the strict corroboration gate used for quality
-// evaluation and confidence semantics. NewsData may corroborate a fresher
-// observation but may not independently confirm a public trend.
-func candidateClusterV2(cluster engine.Cluster) bool {
+// candidateClusterV2 remains the strict corroboration
+// gate used for quality evaluation and confidence.
+func candidateClusterV2(
+	cluster engine.Cluster,
+) bool {
 	hasQualifyingSignal := false
 	hasFreshSignal := false
+
 	for _, signal := range cluster.Signals {
-		if contextOnlyCandidateSignal(signal) || isLowInformationSocial(signal) {
+		if contextOnlyCandidateSignal(signal) ||
+			isLowInformationSocial(signal) {
 			continue
 		}
+
 		hasQualifyingSignal = true
-		if !strings.HasPrefix(signal.ID, "newsdata:") {
+
+		if !strings.HasPrefix(
+			signal.ID,
+			"newsdata:",
+		) {
 			hasFreshSignal = true
 		}
 	}
-	if hasQualifyingSignal && !hasFreshSignal {
+
+	if hasQualifyingSignal &&
+		!hasFreshSignal {
 		return false
 	}
+
 	return candidateCluster(cluster)
 }
 
-// chartCandidateCluster is deliberately broader than the confirmation gate.
-// The Top 20 is a chart of attention, not a list of already-confirmed facts.
-// Single-source items may chart as EMERGING, while context-only and low-value
-// social observations still cannot manufacture an entry.
-func chartCandidateCluster(cluster engine.Cluster) bool {
+// chartCandidateCluster is broader than the strict
+// confirmation gate. Single-source candidates may
+// chart as emerging, but context-only signals cannot
+// independently manufacture a chart entry.
+func chartCandidateCluster(
+	cluster engine.Cluster,
+) bool {
 	qualifying := 0
 	hasFreshSignal := false
+
 	for _, signal := range cluster.Signals {
-		if contextOnlyCandidateSignal(signal) || isLowInformationSocial(signal) {
+		if contextOnlyCandidateSignal(signal) ||
+			isLowInformationSocial(signal) {
 			continue
 		}
-		if strings.TrimSpace(signal.Title) == "" && len(strings.Fields(signal.Text)) < 4 {
+
+		if strings.TrimSpace(signal.Title) == "" &&
+			len(strings.Fields(signal.Text)) < 4 {
 			continue
 		}
+
 		qualifying++
-		if !strings.HasPrefix(signal.ID, "newsdata:") {
+
+		if !strings.HasPrefix(
+			signal.ID,
+			"newsdata:",
+		) {
 			hasFreshSignal = true
 		}
 	}
-	return qualifying > 0 && hasFreshSignal
+
+	return qualifying > 0 &&
+		hasFreshSignal
 }
 
-// strongestClusters chooses the cheap pre-score shortlist while preventing one
-// closed/algorithmic platform from crowding every other discovery surface out
-// of the durable scoring budget. The cap is soft: when there are not enough
-// alternatives, overflow candidates are backfilled so a single-platform event
-// can still fill an otherwise sparse chart. Open-web candidates are not capped
-// because Web already represents many independent publishers.
-func strongestClusters(values []engine.Cluster, limit int) []engine.Cluster {
-	out := append([]engine.Cluster(nil), values...)
-	sort.SliceStable(out, func(i, j int) bool {
-		left, right := top20CandidateWeight(out[i]), top20CandidateWeight(out[j])
-		if left == right {
-			return out[i].Key < out[j].Key
+type weightedCandidate struct {
+	cluster engine.Cluster
+	weight  int
+	bucket  string
+}
+
+// strongestClusters preserves the existing call path.
+// The deterministic implementation is also used by
+// the offline replay corpus.
+func strongestClusters(
+	values []engine.Cluster,
+	limit int,
+) []engine.Cluster {
+	return strongestClustersAt(
+		values,
+		limit,
+		time.Now().UTC(),
+	)
+}
+
+func strongestClustersAt(
+	values []engine.Cluster,
+	limit int,
+	now time.Time,
+) []engine.Cluster {
+	if len(values) == 0 {
+		return nil
+	}
+
+	// Calculate every candidate's ranking weight once.
+	// Never run attention extraction inside the sort
+	// comparator.
+	weighted := make(
+		[]weightedCandidate,
+		0,
+		len(values),
+	)
+
+	for _, cluster := range values {
+		base := top20CandidateWeight(
+			cluster,
+		)
+
+		bonus := 0
+
+		if chartCandidateCluster(cluster) {
+			// Avoid attention analysis when a cluster
+			// cannot possibly contain enough evidence.
+			if len(cluster.Signals) >=
+				minCulturalRankingActors {
+
+				attention :=
+					culturalAttentionForCluster(
+						cluster,
+						now,
+					)
+
+				bonus = culturalShortlistBonus(
+					attention,
+				)
+			}
 		}
-		return left > right
-	})
-	if limit <= 0 || len(out) <= limit {
+
+		weighted = append(
+			weighted,
+			weightedCandidate{
+				cluster: cluster,
+				weight:  base + bonus,
+				bucket: singlePlatformCandidateBucket(
+					cluster,
+				),
+			},
+		)
+	}
+
+	sort.SliceStable(
+		weighted,
+		func(i, j int) bool {
+			left := weighted[i]
+			right := weighted[j]
+
+			if left.weight == right.weight {
+				return left.cluster.Key <
+					right.cluster.Key
+			}
+
+			return left.weight > right.weight
+		},
+	)
+
+	if limit <= 0 ||
+		len(weighted) <= limit {
+
+		out := make(
+			[]engine.Cluster,
+			0,
+			len(weighted),
+		)
+
+		for _, candidate := range weighted {
+			out = append(
+				out,
+				candidate.cluster,
+			)
+		}
+
 		return out
 	}
 
-	perPlatformLimit := (limit + 4) / 5 // at most ~20% of the shortlist when alternatives exist
+	// Preserve the existing approximately 20% cap
+	// per single-platform bucket.
+	//
+	// This remains a soft cap: sparse charts can
+	// backfill from the overflow candidates.
+	perPlatformLimit := (limit + 4) / 5
+
 	if perPlatformLimit < 1 {
 		perPlatformLimit = 1
 	}
-	selected := make([]engine.Cluster, 0, limit)
-	overflow := make([]engine.Cluster, 0)
+
+	selected := make(
+		[]engine.Cluster,
+		0,
+		limit,
+	)
+
+	overflow := make(
+		[]engine.Cluster,
+		0,
+	)
+
 	platformCounts := map[string]int{}
-	for _, cluster := range out {
-		bucket := singlePlatformCandidateBucket(cluster)
-		if bucket != "" && platformCounts[bucket] >= perPlatformLimit {
-			overflow = append(overflow, cluster)
+
+	for _, candidate := range weighted {
+		bucket := candidate.bucket
+
+		if bucket != "" &&
+			platformCounts[bucket] >=
+				perPlatformLimit {
+
+			overflow = append(
+				overflow,
+				candidate.cluster,
+			)
+
 			continue
 		}
-		selected = append(selected, cluster)
+
+		selected = append(
+			selected,
+			candidate.cluster,
+		)
+
 		if bucket != "" {
 			platformCounts[bucket]++
 		}
+
 		if len(selected) == limit {
 			return selected
 		}
 	}
+
 	for _, cluster := range overflow {
-		selected = append(selected, cluster)
+		selected = append(
+			selected,
+			cluster,
+		)
+
 		if len(selected) == limit {
 			break
 		}
 	}
+
 	return selected
 }
 
-func singlePlatformCandidateBucket(cluster engine.Cluster) string {
-	values := independentEvidenceSignals(cluster.Signals)
-	provenance := provenanceSummary(values)
-	if provenance.PlatformCount != 1 || len(provenance.Platforms) != 1 {
+func singlePlatformCandidateBucket(
+	cluster engine.Cluster,
+) string {
+	values :=
+		independentEvidenceSignals(
+			cluster.Signals,
+		)
+
+	provenance :=
+		provenanceSummary(values)
+
+	if provenance.PlatformCount != 1 ||
+		len(provenance.Platforms) != 1 {
 		return ""
 	}
-	platform := strings.ToLower(strings.TrimSpace(provenance.Platforms[0]))
-	if platform == "" || platform == "web" {
+
+	platform := strings.ToLower(
+		strings.TrimSpace(
+			provenance.Platforms[0],
+		),
+	)
+
+	if platform == "" ||
+		platform == "web" {
 		return ""
 	}
+
 	return platform
 }
 
-func top20CandidateWeight(cluster engine.Cluster) int {
-	values := independentEvidenceSignals(cluster.Signals)
-	provenance := scoringProvenance(provenanceSummary(values))
+// top20CandidateWeight retains the original baseline
+// ranking calculation.
+//
+// Cultural participation is evaluated separately by
+// strongestClustersAt and does not mutate this formula.
+func top20CandidateWeight(
+	cluster engine.Cluster,
+) int {
+	values :=
+		independentEvidenceSignals(
+			cluster.Signals,
+		)
+
+	provenance := scoringProvenance(
+		provenanceSummary(values),
+	)
+
 	engagement := 0
+
 	for _, signal := range values {
-		weighted := signal.Engagement.Score + signal.Engagement.Likes + 2*signal.Engagement.Reposts + signal.Engagement.Replies + 2*signal.Engagement.Quotes
-		engagement += int(math.Round(math.Log1p(float64(max(weighted, 0))) * 12))
+		weighted :=
+			signal.Engagement.Score +
+				signal.Engagement.Likes +
+				2*signal.Engagement.Reposts +
+				signal.Engagement.Replies +
+				2*signal.Engagement.Quotes
+
+		engagement += int(
+			math.Round(
+				math.Log1p(
+					float64(
+						max(weighted, 0),
+					),
+				) * 12,
+			),
+		)
 	}
-	return engagement + len(values)*10 + provenance.PublisherCount*45 + provenance.PlatformCount*65
+
+	return engagement +
+		len(values)*10 +
+		provenance.PublisherCount*45 +
+		provenance.PlatformCount*65
 }

@@ -5,6 +5,17 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.7.0] - 2026-12-05
+
+### Added
+
+- Social and internet-culture trend discovery: bounded social-attention extraction and windows, so sounds, memes, people and moments, and seasonal or participatory themes can surface alongside news and technology.
+- Deterministic cultural trend classification (meme, sound, moment, participatory, seasonal) with no external inference and no new spend.
+- Google Trends approximate-traffic metadata on the existing RSS adapter.
+- Opt-in Mastodon public-trends pilot, disabled by default and limited to explicitly approved instances.
+- Cultural ranking bonus and a replay acceptance corpus covering the five reference cultural examples.
+- Source fleet audit script.
+
 ## [0.6.9] - 2026-12-05
 
 ### Fixed
