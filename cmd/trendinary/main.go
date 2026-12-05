@@ -497,6 +497,12 @@ func buildDiscoverySources(
 		}
 	}
 
+	// Mastodon is an explicitly configured, bounded pilot.
+	// The registration helper defaults to disabled and
+	// validates the full instance allowlist before enabling
+	// any endpoint.
+	registerMastodonSources(add)
+
 	inactive := make([]runtimeinfo.SourceSnapshot, 0)
 
 	for _, entry := range sourceregistry.Default() {
