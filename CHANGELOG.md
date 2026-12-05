@@ -5,6 +5,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.9.0] - 2026-12-05
+
+### Added
+
+- OpenAPI 3.1 specification for the public /api/v1 endpoints (docs/openapi.yaml).
+- Offline contract tests that check handler responses against the specification, wired into CI.
+- API stability policy (docs/api-stability.md).
+
 ## [0.8.1] - 2026-12-05
 
 ### Added
