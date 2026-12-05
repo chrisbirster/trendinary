@@ -1,0 +1,346 @@
+package rss
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/url"
+	"regexp"
+	"strings"
+
+	"github.com/chrisbirster/trendinary/internal/model"
+)
+
+const (
+	maxGoogleTrendsItems = 40
+	maxRelatedNewsItems  = 3
+	maxTrafficBytes      = 32
+
+	googleTrendsNamespace = "https://trends.google.com/trending/rss"
+)
+
+var approximateTrafficPattern = regexp.MustCompile(
+	`^[0-9][0-9,.]*[KkMm]?\+?$`,
+)
+
+type googleTrendItem struct {
+	Title     string           `xml:"title"`
+	PubDate   string           `xml:"pubDate"`
+	Traffic   string           `xml:"approx_traffic"`
+	NewsItems []googleNewsItem `xml:"news_item"`
+}
+
+type googleNewsItem struct {
+	Title  string `xml:"news_item_title"`
+	URL    string `xml:"news_item_url"`
+	Source string `xml:"news_item_source"`
+}
+
+func isGoogleTrendsFeed(feed string) bool {
+	u, err := url.Parse(feed)
+
+	if err != nil {
+		return false
+	}
+
+	return u.Scheme == "https" &&
+		u.Hostname() == "trends.google.com" &&
+		u.Path == "/trending/rss"
+}
+
+func googleTrendRegion(feed string) string {
+	u, err := url.Parse(feed)
+
+	if err != nil {
+		return "US"
+	}
+
+	region := strings.ToUpper(
+		u.Query().Get("geo"),
+	)
+
+	if len(region) < 2 ||
+		len(region) > 12 {
+		return "US"
+	}
+
+	for _, r := range region {
+		if (r < 'A' || r > 'Z') &&
+			(r < '0' || r > '9') &&
+			r != '-' {
+			return "US"
+		}
+	}
+
+	return region
+}
+
+func validApproximateTraffic(
+	value string,
+) string {
+	value = strings.TrimSpace(value)
+
+	if len(value) > maxTrafficBytes ||
+		!approximateTrafficPattern.MatchString(value) {
+		return ""
+	}
+
+	return value
+}
+
+func googleNewsURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+
+	if len(raw) > 1024 {
+		return ""
+	}
+
+	u, err := url.Parse(raw)
+
+	if err != nil ||
+		u.Scheme != "https" ||
+		u.Hostname() == "" ||
+		u.User != nil {
+		return ""
+	}
+
+	u.Fragment = ""
+
+	return u.String()
+}
+
+func googleTrendSignal(
+	item googleTrendItem,
+	region string,
+) (model.Signal, bool) {
+	title := strings.TrimSpace(item.Title)
+
+	if title == "" ||
+		len(title) > 512 {
+		return model.Signal{}, false
+	}
+
+	published := parseTime(item.PubDate)
+
+	if published == "" {
+		// Do not invent a publication timestamp.
+		return model.Signal{}, false
+	}
+
+	identity := strings.ToLower(
+		strings.Join(
+			strings.Fields(title),
+			" ",
+		),
+	)
+
+	sum := sha256.Sum256(
+		[]byte(
+			region + "|" +
+				identity + "|" +
+				published,
+		),
+	)
+
+	query := url.Values{
+		"geo": {region},
+		"q":   {title},
+	}
+
+	link :=
+		"https://trends.google.com/trends/explore?" +
+			query.Encode()
+
+	var metadata strings.Builder
+
+	metadata.WriteString(
+		"Google Trending Now search interest.",
+	)
+
+	traffic := validApproximateTraffic(
+		item.Traffic,
+	)
+
+	if traffic != "" {
+		fmt.Fprintf(
+			&metadata,
+			" Approximate searches: %s.",
+			traffic,
+		)
+	}
+
+	fmt.Fprintf(
+		&metadata,
+		" Region: %s.",
+		region,
+	)
+
+	seenNews := map[string]bool{}
+	retainedNews := 0
+
+	for _, news := range item.NewsItems {
+		if retainedNews == maxRelatedNewsItems {
+			break
+		}
+
+		newsTitle := strings.TrimSpace(
+			news.Title,
+		)
+
+		newsURL := googleNewsURL(
+			news.URL,
+		)
+
+		if newsTitle == "" ||
+			len(newsTitle) > 256 ||
+			newsURL == "" ||
+			seenNews[newsURL] {
+			continue
+		}
+
+		seenNews[newsURL] = true
+		retainedNews++
+
+		source := strings.TrimSpace(
+			news.Source,
+		)
+
+		if len(source) > 96 {
+			source = ""
+		}
+
+		fmt.Fprintf(
+			&metadata,
+			"\nRelated news: %s",
+			newsTitle,
+		)
+
+		if source != "" {
+			fmt.Fprintf(
+				&metadata,
+				" (%s)",
+				source,
+			)
+		}
+
+		fmt.Fprintf(
+			&metadata,
+			" — %s",
+			newsURL,
+		)
+	}
+
+	return model.CompactSignal(
+		model.Signal{
+			ID: "google-trends:" +
+				hex.EncodeToString(sum[:16]),
+
+			Source: model.Source{
+				Name:   "Google Trends",
+				Domain: "trends.google.com",
+				URL:    link,
+			},
+
+			DiscoveryChannel: "google-trends",
+
+			Title:       title,
+			ClusterText: title,
+
+			Text:        metadata.String(),
+			URL:         link,
+			PublishedAt: published,
+
+			// Search volume is not equivalent to social likes,
+			// posts or independent publishers. Do not inject
+			// the approximate count into Engagement.Score.
+		},
+	)
+}
+
+// parseGoogleTrends uses streaming XML decoding and keeps a
+// bounded number of normalized observations.
+func parseGoogleTrends(
+	feed string,
+	data []byte,
+) ([]model.Signal, error) {
+	decoder := xml.NewDecoder(
+		bytes.NewReader(data),
+	)
+
+	out := make(
+		[]model.Signal,
+		0,
+		maxGoogleTrendsItems,
+	)
+
+	seen := map[string]bool{}
+	region := googleTrendRegion(feed)
+
+	depth := 0
+
+	for {
+		token, err := decoder.Token()
+
+		if err == io.EOF {
+			if depth != 0 {
+				return nil, fmt.Errorf(
+					"incomplete Google Trends RSS",
+				)
+			}
+
+			return out, nil
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		switch value := token.(type) {
+		case xml.StartElement:
+			depth++
+
+			if depth > 32 {
+				return nil, fmt.Errorf(
+					"Google Trends XML depth exceeded",
+				)
+			}
+
+			if value.Name.Local != "item" {
+				continue
+			}
+
+			var item googleTrendItem
+
+			if err := decoder.DecodeElement(
+				&item,
+				&value,
+			); err != nil {
+				return nil, err
+			}
+
+			depth--
+
+			signal, ok := googleTrendSignal(
+				item,
+				region,
+			)
+
+			if !ok || seen[signal.ID] {
+				continue
+			}
+
+			seen[signal.ID] = true
+			out = append(out, signal)
+
+			if len(out) == maxGoogleTrendsItems {
+				return out, nil
+			}
+
+		case xml.EndElement:
+			depth--
+		}
+	}
+}
