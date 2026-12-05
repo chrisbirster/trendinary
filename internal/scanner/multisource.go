@@ -15,10 +15,10 @@ import (
 )
 
 const (
-	maxStreamingDiscoverySignals      = 1500
-	maxCandidateClusters               = 100
-	minIndependentCandidateSignals     = 2
-	minIndependentCommunityActors      = 2
+	maxStreamingDiscoverySignals   = 1500
+	maxCandidateClusters           = 100
+	minIndependentCandidateSignals = 2
+	minIndependentCommunityActors  = 2
 )
 
 type DiscoverySource interface {
@@ -56,10 +56,7 @@ func (s *Scanner) RunWithSources(ctx context.Context, live *recent.Store, extra 
 		}
 	}
 	if live != nil {
-		streamSignals := live.Recent(time.Time{})
-		if len(streamSignals) > maxStreamingDiscoverySignals {
-			streamSignals = streamSignals[len(streamSignals)-maxStreamingDiscoverySignals:]
-		}
+		streamSignals := live.RecentLimit(time.Time{}, maxStreamingDiscoverySignals)
 		discovery = append(discovery, streamSignals...)
 	}
 	for _, source := range extra {
