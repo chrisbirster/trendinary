@@ -5,6 +5,12 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.8.0] - 2026-12-05
+
+### Added
+
+- Migration safety: checksummed immutable migration history, an additive-only SQL lint, a CI history check against the base commit, and a migration entrypoint that validates, lints and plans before applying and fails closed.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added

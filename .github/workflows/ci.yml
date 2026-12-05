@@ -17,58 +17,108 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: "1.27.4"
           cache-dependency-path: go.sum
+
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
           cache: npm
+
       - run: npm ci
+
       - name: Verify supply-chain policy
         run: bash scripts/verify-supply-chain.sh
+
       - name: Audit production npm dependencies
         run: npm run security:node
+
       - name: Audit reachable Go vulnerabilities
         run: npm run security:go
+
       - name: Verify release version metadata
         run: |
           set -euo pipefail
           FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+
           if [ "$FILE_VERSION" != "$PACKAGE_VERSION" ]; then
             echo "::error::VERSION ($FILE_VERSION) does not match package.json ($PACKAGE_VERSION)"
             exit 1
           fi
+
           if ! grep -Fq "## [$FILE_VERSION]" CHANGELOG.md; then
             echo "::error::CHANGELOG.md does not contain a release section for $FILE_VERSION"
             exit 1
           fi
+
+      - name: Verify immutable migration history
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="$PR_BASE"
+          else
+            BASE="$PUSH_BASE"
+          fi
+
+          if [ -z "$BASE" ] || [[ "$BASE" =~ ^0+$ ]]; then
+            BASE="b391f41c18545cc1ea6d6b681a8ba7110270399a"
+          fi
+
+          bash scripts/check-migration-history.sh "$BASE"
+
       - name: Validate Goose migrations
         run: npm run db:schema:local:plan
+
+      - name: Verify additive migration safety
+        run: |
+          go run ./cmd/migrationplan lint
+          go test -race ./cmd/migrationplan
+
+      - name: Verify migration entrypoint behavior
+        run: bash scripts/test-migration-entrypoint.sh
+
       - name: Verify production smoke syntax and behavior
         run: |
           bash -n .github/scripts/production-smoke.sh
           bash scripts/test-production-smoke.sh
+
       - name: Verify migration and test scripts
         run: |
           bash -n scripts/verify-supply-chain.sh
           bash -n scripts/test-libsql.sh
           bash -n scripts/test-e2e-docker.sh
           bash -n scripts/run-goose-fly-machine.sh
+          bash -n scripts/check-migration-history.sh
+          bash -n scripts/test-migration-entrypoint.sh
           sh -n scripts/goose-fly-entrypoint.sh
+
       - name: Verify Fly Goose migration image
         run: docker build -f Dockerfile.migrate -t trendinary:goose-migrate-test .
+
       - name: Verify Go module lock files
         run: |
           go mod tidy
           git diff --exit-code -- go.mod go.sum
+
       - name: Run local release gate
         run: npm run verify:local
+
       - name: Verify Goose -> real libSQL -> two runtime processes
         run: npm run test:libsql
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+
       - name: Verify production Docker image after Goose migration
         run: npm run test:e2e:docker
