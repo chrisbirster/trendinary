@@ -5,6 +5,13 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.8.1] - 2026-12-05
+
+### Added
+
+- Mastodon is now its own platform in provenance and diversity protections, so aggregate hashtag and link counts cannot manufacture independent publishers.
+- Opt-in Mastodon discovery wiring, disabled unless TRENDINARY_MASTODON_INSTANCES is set, with an emergency TRENDINARY_MASTODON_DISABLED switch, an optional single-collector machine selector, a maximum of two instances and a 30-minute minimum endpoint interval.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added
