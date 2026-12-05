@@ -4,6 +4,130 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+
+## [0.6.7] - 2026-12-05
+
+### Fixed
+
+- Bound scanner discovery concurrency, source response bodies, retained signals, and rolling evidence for the existing 256 MB Fly machines.
+- Bound Jetstream batches, archive download parallelism, recent-window storage, and Bluesky profile cache entries; use a lower-memory live stream configuration.
+- Set a soft Go runtime memory budget and log scanner memory before and after each run.
+- Require scanner and Jetstream to be enabled during production smoke; allow bounded chart warm-up without weakening the Top 20 quality assertions.
+
+## [0.6.6] - 2026-12-04
+
+### Fixed
+
+- Production smoke diagnostics now probe the Cloudflare edge and Fly origin separately when the public health check fails, and the six-hour production smoke schedule is refreshed.
+- Production Node dependencies moved from pre-release Solid packages to the stable Solid router 2.0.1, Solid web 2.0.4, solid-js 2.0.4 and Solid Vite plugin 3.0.1, clearing the npm audit findings.
+- Go 1.27.4, golang.org/x/net 0.62.0 and github.com/klauspost/compress 1.20.2 clear the govulncheck findings.
+- CI and release workflows run on ubuntu-24.04 because Playwright 1.55.0 does not support ubuntu-latest (26.04).
+
+## [0.6.5] - 2026-09-14
+
+### Changed
+
+- Discovery startup now warms configured RSS, GDELT, YouTube, and NewsData sources immediately while preserving normal steady-state cadence and jitter after the first scan.
+- Source discovery now uses per-source timeout budgets, including longer windows for GDELT, NewsData, and YouTube instead of forcing every source through the same eight-second deadline.
+- Semantic clustering now precomputes token/entity sets and avoids per-pair allocation churn while remaining context-cancellable, cutting the validated 500-signal staging scan from deadline exhaustion to roughly four seconds.
+- The Top 20 shortlist now log-compresses raw engagement and limits any single non-web platform to about 20 percent of the shortlist when other candidates are available, with a bounded reserve for backfill.
+- Managed production runtime startup is now read-only with respect to schema/seed provisioning; durable TechURLs seed data moved into Goose migration `00005_runtime_seed_data.sql`, and Web Push no longer persists a generated VAPID key during managed startup.
+
+### Fixed
+
+- Scanner discovery no longer hangs waiting for a source that ignores context cancellation; the parent scan deadline can terminate discovery cleanly.
+- YouTube view counts can no longer overwhelm the pre-score shortlist and crowd out corroborated RSS, Hacker News, GitHub, and news signals.
+- Top 20 finalization now keeps a five-candidate reserve available until persistence/snapshot work completes, allowing failed candidates to be backfilled instead of producing 18 or 19 chart entries.
+- Production startup no longer performs the editorial source UPSERT or conditional Web Push key INSERT that caused Turso write-block crash loops even when scanner and Jetstream producers were disabled.
+- Added regression coverage for cancellable clustering, source deadline handling, shortlist diversity, Top 20 backfill, and managed-database startup write safety.
+
+
+## [0.6.4] - 2026-09-13
+
+### Changed
+
+- Bluesky Jetstream is now a bounded in-memory discovery stream instead of a raw Turso event archive; only scanner-selected trend evidence is persisted.
+- Jetstream durable cursor checkpoints are rate-limited to a five-second cadence while preserving a forced final checkpoint on reconnect/shutdown boundaries.
+- Production durable scoring is bounded to publish capacity, so a Top 20 scan performs remote candidate work for at most 20 shortlisted clusters.
+- Identical signal UPSERTs are true no-ops, and existing trend memberships refresh at most hourly instead of every scan.
+
+### Fixed
+
+- Added `idx_trend_signal_memberships_signal_id` so signal deletes and foreign-key cascades no longer scan memberships by the wrong key order.
+- Credential-free public Jetstream resumes now abandon stale history after the freshness grace period even when the cursor continues advancing; authenticated archive replay remains allowed to catch up the full gap.
+- Scanner persistence now happens after final Top 20 selection, eliminating durable writes for candidates that cannot be published.
+- Added regression coverage proving raw Jetstream posts are not persisted and repeated unchanged evidence does not consume Turso writes.
+
+
+## [0.6.3] - 2026-09-12
+
+### Changed
+
+- Production scanner durable scoring now evaluates the strongest two times the publish-capacity candidate shortlist (40 candidates for the Top 20) instead of paying remote Turso entity, history, baseline, propagation, snapshot, and membership costs for up to 100 clusters.
+- The full discovered cluster universe is still pre-ranked before the durable-work shortlist, preserving ranking competition while keeping a production scan comfortably inside its cadence.
+
+### Fixed
+
+- Stalled Bluesky Jetstream subscriptions now use a per-subscription cancellable context, allowing the watchdog to interrupt a blocked Events iterator instead of relying on transport Close alone.
+- Credential-free stale public cursor recovery can now actually exit the stalled iterator and attach at the current live tip while preserving parent collector shutdown semantics.
+- Added regression coverage for the Top 20 durable-work budget and watchdog-driven subscription cancellation.
+
+
+## [0.6.2] - 2026-09-12
+
+### Added
+
+- Source-health snapshots are now exposed by `/api/v1/health/streams`, including polling success, failure, cache, and contribution telemetry needed for production source audits.
+- `TRENDINARY_SCAN_TIMEOUT` allows the production scanner budget to be tuned explicitly; the default is 90 seconds within the two-minute scan cadence.
+
+### Changed
+
+- Top 20 chart history reads and writes are batched into a small fixed number of database round trips instead of issuing per-trend and per-scan queries against remote libSQL.
+- The Bluesky Jetstream idle watchdog now recycles a no-progress public resume after one minute while preserving authenticated archive-replay cursor semantics.
+
+### Fixed
+
+- Scanner runs no longer exhaust the shared deadline before chart finalization and fail with `persist chart: latest chart scan: context deadline exceeded` under production libSQL latency.
+- Credential-free Jetstream recovery no longer reconnects indefinitely to the same stale durable cursor; when a public resume is stale and makes no progress, Trendinary deliberately attaches at the current live tip.
+- Added regression coverage for repeated 20-entry chart history, stale public Jetstream resume recovery, and public source-health serialization.
+
+## [0.6.1] - 2026-09-12
+
+### Changed
+
+- Core discovery now warms Google Trends US, WIRED Top Stories, Ars Technica All, ABC News Top Stories, and TechCrunch on the first scanner pass while preserving staggered polling for the wider source fleet.
+- GitHub repository discovery now uses a higher minimum-star threshold, and GitHub-only multi-owner bursts no longer manufacture independent publisher breadth for Score v4 corroboration.
+
+### Fixed
+
+- Batched signal and trend-membership UPSERTs reduce remote libSQL round trips and prevent scanner and Jetstream persistence from exhausting the scanner runtime budget.
+- Independent discovery sources are polled concurrently with bounded per-source timeouts while preserving deterministic aggregation.
+- A stalled Bluesky Jetstream connection is recycled when cursor/event progress stops instead of remaining falsely connected indefinitely.
+- Jetstream cursor advancement counts as healthy replay progress even when replayed event timestamps are older than the live freshness window.
+- Chart persistence is now required for scan success so public trends cannot be published without durable `NEW`, `RE`, `▲`, or `▼` movement metadata.
+- Added regression coverage for real-libSQL batched writes, concurrent discovery, cold-start source bootstrapping, GitHub-only provenance discounting, and Jetstream progress detection.
+
+
+## [0.6.0] - 2026-09-12
+
+### Added
+
+- Persisted Top 20 chart snapshots with contiguous ranks, score, confidence tier, publisher count, platform count, signal count, and per-trend movement history (`NEW`, `RE`, `▲`, `▼`).
+- Publisher/platform provenance on live chart entries so each ranked topic can show the independent evidence behind its position instead of only an aggregate score.
+- Official Google Trends Trending Now RSS discovery with source-health telemetry, cadence control, attribution, and deduplication; the official Google Trends API integration remains dormant until API access is approved.
+- Release-gate acceptance coverage that feeds enough synthetic independent stories to prove Trendinary can publish credible ranks #1 through #20 without filling the chart with obvious noise.
+
+### Changed
+
+- Trendinary Score advances to Score v4, including duplicate/clone discounting, social-noise filtering, stronger independent-source corroboration, and serialization of the new scoring model in chart output.
+- The scanner now targets a genuine internet Top 20 while preserving quality gates, with chart history persisted by Goose migration `00003_top20_chart.sql`.
+- Source contribution auditing now tracks the discovery path and publisher/platform breadth needed to explain how RSS/news, GDELT, Hacker News, Wikipedia, Bluesky, GitHub, and Google Trends contribute to real chart entries.
+
+### Fixed
+
+- Readiness/database test fixtures now apply every Goose migration instead of hard-coding migrations `00001` and `00002`, preventing tests from silently missing future schema changes.
+- Top 20 regression coverage now verifies chart persistence, rank/movement calculations, publisher/platform counts, clone discounting, social-noise filtering, and Score v4 serialization under the same exact-head CI gate used for release.
+
 ## [0.5.7] - 2026-09-08
 
 ### Changed

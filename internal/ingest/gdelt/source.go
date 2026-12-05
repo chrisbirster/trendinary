@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -13,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
@@ -54,7 +54,7 @@ func New(client *http.Client, query string, maxRecords int) *Source {
 
 func NewWithEndpoint(client *http.Client, endpoint, query string, maxRecords int) *Source {
 	if client == nil {
-		client = &http.Client{Timeout: 15 * time.Second}
+		client = httpbudget.NewClient(15 * time.Second)
 	}
 	if strings.TrimSpace(query) == "" {
 		query = defaultQuery
@@ -115,7 +115,7 @@ func (s *Source) Discover(ctx context.Context) ([]model.Signal, error) {
 	}
 
 	var payload response
-	if err := json.NewDecoder(res.Body).Decode(&payload); err != nil {
+	if err := httpbudget.DecodeJSON(res.Body, &payload); err != nil {
 		return nil, fmt.Errorf("decode gdelt: %w", err)
 	}
 
@@ -152,6 +152,7 @@ func (s *Source) Discover(ctx context.Context) ([]model.Signal, error) {
 		})
 	}
 
+	values = model.CompactSignals(values, s.maxRecords)
 	s.cachedAt = time.Now().UTC()
 	s.cached = cloneSignals(values)
 	return values, nil

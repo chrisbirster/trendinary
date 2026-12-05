@@ -33,7 +33,7 @@ func (h expiryHeap) Less(i, j int) bool {
 	}
 	return h[i].observedAt.Before(h[j].observedAt)
 }
-func (h expiryHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h expiryHeap) Swap(i, j int)   { h[i], h[j] = h[j], h[i] }
 func (h *expiryHeap) Push(value any) { *h = append(*h, value.(expiryItem)) }
 func (h *expiryHeap) Pop() any {
 	old := *h
@@ -78,7 +78,8 @@ func New(maxEntries int, ttl time.Duration) *Store {
 }
 
 func (s *Store) Upsert(signal model.Signal, observedAt time.Time) {
-	if signal.ID == "" {
+	signal, ok := model.CompactSignal(signal)
+	if !ok {
 		return
 	}
 	now := time.Now().UTC()
@@ -106,15 +107,16 @@ func (s *Store) UpsertMany(values []model.Signal, observedAt time.Time) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, signal := range values {
-		if signal.ID == "" {
+		signal, ok := model.CompactSignal(signal)
+		if !ok {
 			continue
 		}
 		s.nextGeneration++
 		item := entry{signal: signal, observedAt: observedAt, generation: s.nextGeneration}
 		s.entries[signal.ID] = item
 		heap.Push(&s.expiry, expiryItem{id: signal.ID, observedAt: observedAt, generation: item.generation})
+		s.pruneLocked(now)
 	}
-	s.pruneLocked(now)
 }
 
 func (s *Store) Delete(id string) {
@@ -130,6 +132,12 @@ func (s *Store) Delete(id string) {
 // Recent returns signals observed at or after since, ordered from oldest to
 // newest observation. Callers receive values, not internal references.
 func (s *Store) Recent(since time.Time) []model.Signal {
+	return s.RecentLimit(since, 0)
+}
+
+// RecentLimit returns the newest limit entries in chronological order.
+// A non-positive limit retains the original Recent behavior.
+func (s *Store) RecentLimit(since time.Time, limit int) []model.Signal {
 	now := time.Now().UTC()
 	if since.IsZero() {
 		since = now.Add(-s.ttl)
@@ -151,6 +159,9 @@ func (s *Store) Recent(since time.Time) []model.Signal {
 		}
 		return values[i].observedAt.Before(values[j].observedAt)
 	})
+	if limit > 0 && len(values) > limit {
+		values = values[len(values)-limit:]
+	}
 	out := make([]model.Signal, 0, len(values))
 	for _, item := range values {
 		out = append(out, item.signal)
@@ -182,5 +193,14 @@ func (s *Store) pruneLocked(now time.Time) {
 		}
 		heap.Pop(&s.expiry)
 		delete(s.entries, candidate.id)
+	}
+	// Repeated updates can leave stale heap nodes behind a valid older node.
+	// Rebuild periodically so the heap is bounded independently of the map.
+	if len(s.expiry) > 2*s.maxEntries {
+		s.expiry = make(expiryHeap, 0, len(s.entries))
+		for id, item := range s.entries {
+			s.expiry = append(s.expiry, expiryItem{id: id, observedAt: item.observedAt, generation: item.generation})
+		}
+		heap.Init(&s.expiry)
 	}
 }

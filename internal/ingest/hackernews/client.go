@@ -2,10 +2,11 @@ package hackernews
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 )
 
 const defaultBaseURL = "https://hacker-news.firebaseio.com/v0"
@@ -32,7 +33,7 @@ func NewClient(client *http.Client) *Client {
 
 func NewClientWithBaseURL(client *http.Client, baseURL string) *Client {
 	if client == nil {
-		client = &http.Client{Timeout: 8 * time.Second}
+		client = httpbudget.NewClient(8 * time.Second)
 	}
 	return &Client{http: client, baseURL: baseURL}
 }
@@ -80,5 +81,5 @@ func (c *Client) get(ctx context.Context, url string, target any) error {
 	if res.StatusCode != http.StatusOK {
 		return fmt.Errorf("unexpected status %d", res.StatusCode)
 	}
-	return json.NewDecoder(res.Body).Decode(target)
+	return httpbudget.DecodeJSON(res.Body, target)
 }

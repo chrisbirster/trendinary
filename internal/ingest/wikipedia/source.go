@@ -2,13 +2,13 @@ package wikipedia
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
 
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
@@ -20,7 +20,7 @@ type Source struct {
 
 func New(client *http.Client, limit int) *Source {
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
+		client = httpbudget.NewClient(10 * time.Second)
 	}
 	if limit <= 0 {
 		limit = 40
@@ -55,7 +55,7 @@ func (s *Source) Discover(ctx context.Context) ([]model.Signal, error) {
 			} `json:"articles"`
 		} `json:"items"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+	if err := httpbudget.DecodeJSON(resp.Body, &payload); err != nil {
 		return nil, err
 	}
 	if len(payload.Items) == 0 {

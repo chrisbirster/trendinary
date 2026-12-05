@@ -9,6 +9,7 @@ import (
 	bskyjetstream "github.com/bluesky-social/jetstream"
 	"github.com/chrisbirster/trendinary/internal/history"
 	"github.com/chrisbirster/trendinary/internal/recent"
+	"github.com/chrisbirster/trendinary/internal/runtimeinfo"
 )
 
 func TestNewLoadsJetstreamAPIKeyFromEnvironment(t *testing.T) {
@@ -26,8 +27,8 @@ func TestSubscriptionModeFallsBackToPublicLiveResumeWithoutAPIKey(t *testing.T) 
 	if mode != "live-resume" {
 		t.Fatalf("mode = %q, want live-resume", mode)
 	}
-	if len(opts) != 4 {
-		t.Fatalf("options = %d, want base options plus live cursor", len(opts))
+	if len(opts) != 8 {
+		t.Fatalf("options = %d, want seven base options plus live cursor", len(opts))
 	}
 }
 
@@ -38,8 +39,8 @@ func TestSubscriptionModeUsesCurrentLiveTipWithoutCursor(t *testing.T) {
 	if mode != "live" {
 		t.Fatalf("mode = %q, want live", mode)
 	}
-	if len(opts) != 3 {
-		t.Fatalf("options = %d, want only base live options", len(opts))
+	if len(opts) != 7 {
+		t.Fatalf("options = %d, want seven base live options", len(opts))
 	}
 }
 
@@ -49,8 +50,8 @@ func TestSubscriptionModeUsesAuthenticatedArchiveReplayWhenConfigured(t *testing
 	if mode != "archive-replay" {
 		t.Fatalf("mode = %q, want archive-replay", mode)
 	}
-	if len(opts) != 5 {
-		t.Fatalf("options = %d, want base options plus api key and replay cursor", len(opts))
+	if len(opts) != 9 {
+		t.Fatalf("options = %d, want seven base options plus api key and replay cursor", len(opts))
 	}
 }
 
@@ -67,7 +68,22 @@ func TestLiveCursorTooOldDetection(t *testing.T) {
 	}
 }
 
-func TestApplyBatchFoldsCreateUpdateDeleteAndCursor(t *testing.T) {
+func TestStreamProgressedAcceptsCursorMovementWithOldEventTime(t *testing.T) {
+	old := time.Now().UTC().Add(-4 * time.Hour)
+	snapshot := runtimeinfo.StreamSnapshot{LastCursor: 101, LastEventAt: old}
+	if !streamProgressed(snapshot, 100, old) {
+		t.Fatal("cursor advancement must count as live progress while replaying old events")
+	}
+	if streamProgressed(snapshot, 101, old) {
+		t.Fatal("unchanged cursor and event time must not count as progress")
+	}
+	newer := old.Add(time.Second)
+	if !streamProgressed(runtimeinfo.StreamSnapshot{LastCursor: 101, LastEventAt: newer}, 101, old) {
+		t.Fatal("newer event observation must count as progress")
+	}
+}
+
+func TestApplyBatchKeepsRawJetstreamInMemoryAndCheckpointsCursor(t *testing.T) {
 	historical, err := history.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -75,7 +91,7 @@ func TestApplyBatchFoldsCreateUpdateDeleteAndCursor(t *testing.T) {
 	defer historical.Close()
 
 	window := recent.New(100, time.Hour)
-	collector := New(historical, window, Config{})
+	collector := New(historical, window, Config{CursorCheckpointEvery: time.Nanosecond})
 	ctx := context.Background()
 
 	created := testPostEvent(10, bskyjetstream.OpCreate, "A new protocol is suddenly everywhere")
@@ -92,6 +108,13 @@ func TestApplyBatchFoldsCreateUpdateDeleteAndCursor(t *testing.T) {
 	values := window.Recent(time.Time{})
 	if len(values) != 1 || values[0].Author != "did:plc:alice" || values[0].Source.Domain != "bsky.app" {
 		t.Fatalf("unexpected normalized signal: %+v", values)
+	}
+	var durableSignals int
+	if err := historical.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM signals`).Scan(&durableSignals); err != nil {
+		t.Fatal(err)
+	}
+	if durableSignals != 0 {
+		t.Fatalf("raw Jetstream signals persisted = %d, want 0", durableSignals)
 	}
 
 	updated := testPostEvent(11, bskyjetstream.OpUpdate, "The protocol is accelerating faster now")
@@ -148,14 +171,14 @@ func TestApplyBatchLastMutationWins(t *testing.T) {
 
 func TestNormalizePostUsesStableATURIIdentity(t *testing.T) {
 	event := bskyjetstream.Event{
-		DID: "did:plc:test",
+		DID:  "did:plc:test",
 		Kind: bskyjetstream.KindCommit,
 		Commit: &bskyjetstream.Commit{
-			Operation: bskyjetstream.OpCreate,
+			Operation:  bskyjetstream.OpCreate,
 			Collection: postsCollection,
-			Rkey: "xyz",
+			Rkey:       "xyz",
 			Record: map[string]any{
-				"text": "hello trendinary",
+				"text":      "hello trendinary",
 				"createdAt": "2026-08-31T12:30:00Z",
 			},
 		},
@@ -178,20 +201,20 @@ func testPostEvent(seq uint64, operation bskyjetstream.Operation, text string) b
 	record := map[string]any(nil)
 	if operation != bskyjetstream.OpDelete {
 		record = map[string]any{
-			"text": text,
+			"text":      text,
 			"createdAt": eventAt.Format(time.RFC3339Nano),
 		}
 	}
 	return bskyjetstream.Event{
-		DID: "did:plc:alice",
-		Seq: seq,
+		DID:    "did:plc:alice",
+		Seq:    seq,
 		TimeUS: eventAt.UnixMicro(),
-		Kind: bskyjetstream.KindCommit,
+		Kind:   bskyjetstream.KindCommit,
 		Commit: &bskyjetstream.Commit{
-			Operation: operation,
+			Operation:  operation,
 			Collection: postsCollection,
-			Rkey: "abc",
-			Record: record,
+			Rkey:       "abc",
+			Record:     record,
 		},
 	}
 }

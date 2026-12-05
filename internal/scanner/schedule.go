@@ -42,6 +42,7 @@ type SourceMetadata struct {
 	URL              string
 	TermsURL         string
 	Cadence          time.Duration
+	DiscoveryTimeout time.Duration
 	StartImmediately bool
 }
 
@@ -87,13 +88,47 @@ func NewScheduledSource(source DiscoverySource, meta SourceMetadata) *ScheduledS
 	}
 	now := time.Now().UTC()
 	next := time.Time{}
-	if !meta.StartImmediately {
-		next = now.Add(initialSourceDelay(meta.ID, meta.Cadence))
+	if !meta.StartImmediately && !startupWarmSource(meta) {
+		delay := initialSourceDelay(meta.ID, meta.Cadence)
+		if delay > 0 {
+			next = now.Add(delay)
+		}
 	}
 	return &ScheduledSource{source: source, meta: meta, now: func() time.Time { return time.Now().UTC() }, next: next}
 }
 
 func (s *ScheduledSource) Name() string { return s.meta.Name }
+
+func (s *ScheduledSource) DiscoveryTimeout() time.Duration {
+	if s == nil {
+		return 0
+	}
+	if s.meta.DiscoveryTimeout > 0 {
+		return s.meta.DiscoveryTimeout
+	}
+	switch s.meta.ID {
+	case "gdelt":
+		return 16 * time.Second
+	case "newsdata-api":
+		return 13 * time.Second
+	case "youtube-api":
+		return 11 * time.Second
+	default:
+		return 0
+	}
+}
+
+func startupWarmSource(meta SourceMetadata) bool {
+	if bootstrapDiscoverySource(meta.ID) || meta.Kind == "rss" {
+		return true
+	}
+	switch meta.ID {
+	case "gdelt", "newsdata-api", "youtube-api":
+		return true
+	default:
+		return false
+	}
+}
 
 func (s *ScheduledSource) Discover(ctx context.Context) ([]model.Signal, error) {
 	if s == nil || s.source == nil {
@@ -131,7 +166,7 @@ func (s *ScheduledSource) Discover(ctx context.Context) ([]model.Signal, error) 
 		s.next = now.Add(delay + sourceJitter(s.meta.ID, delay))
 		return cloneScheduledSignals(s.cached), err
 	}
-	s.cached = cloneScheduledSignals(values)
+	s.cached = model.CompactSignals(values, maxSignalsPerSource)
 	s.success = now
 	s.successes++
 	s.signalsProduced += int64(len(values))
@@ -182,6 +217,9 @@ func sourceHash(id string) uint32 {
 }
 
 func initialSourceDelay(id string, cadence time.Duration) time.Duration {
+	if bootstrapDiscoverySource(id) {
+		return 0
+	}
 	if cadence <= 0 {
 		return 0
 	}

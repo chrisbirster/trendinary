@@ -2,7 +2,6 @@ package youtube
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -10,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
@@ -22,7 +22,7 @@ type Source struct {
 
 func New(client *http.Client, apiKey, region string, limit int) *Source {
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
+		client = httpbudget.NewClient(10 * time.Second)
 	}
 	if region == "" {
 		region = "US"
@@ -76,7 +76,7 @@ func (s *Source) Discover(ctx context.Context) ([]model.Signal, error) {
 			} `json:"statistics"`
 		} `json:"items"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+	if err := httpbudget.DecodeJSON(resp.Body, &payload); err != nil {
 		return nil, err
 	}
 	out := make([]model.Signal, 0, len(payload.Items))
