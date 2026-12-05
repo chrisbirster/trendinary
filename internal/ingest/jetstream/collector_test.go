@@ -92,7 +92,7 @@ func TestSubscriptionModeUsesCurrentLiveTipWithoutCursor(
 	}
 }
 
-func TestSubscriptionModeUsesAuthenticatedArchiveReplayWhenConfigured(
+func TestArchiveKeyCannotEnableArchiveReplay(
 	t *testing.T,
 ) {
 	collector := New(
@@ -109,16 +109,16 @@ func TestSubscriptionModeUsesAuthenticatedArchiveReplayWhenConfigured(
 			true,
 		)
 
-	if mode != "archive-replay" {
+	if mode != "live-resume" {
 		t.Fatalf(
-			"mode = %q, want archive-replay",
+			"mode = %q, want live-resume (archive replay is prohibited)",
 			mode,
 		)
 	}
 
-	if len(opts) != 9 {
+	if len(opts) != 8 {
 		t.Fatalf(
-			"options = %d, want seven base options plus api key and replay cursor",
+			"options = %d, want seven base options plus the live cursor",
 			len(opts),
 		)
 	}
