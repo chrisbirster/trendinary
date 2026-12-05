@@ -14,6 +14,7 @@ import (
 )
 
 const rollingEvidenceWindow = 24 * time.Hour
+const maxRollingEvidenceSignals = 250
 
 // RunWithSourcesV2 is the calibrated multi-source path. Detection Quality v3
 // builds on this pipeline by persisting cluster memberships for human replay
@@ -35,13 +36,17 @@ func (s *Scanner) RunWithSourcesV2(ctx context.Context, live *recent.Store, extr
 		}
 	}
 	if live != nil {
-		stream := live.Recent(time.Time{})
-		if len(stream) > maxStreamingDiscoverySignals {
-			stream = stream[len(stream)-maxStreamingDiscoverySignals:]
-		}
+		stream := live.RecentLimit(time.Time{}, maxStreamingDiscoverySignals)
 		discovery = append(discovery, stream...)
 	}
-	extraSignals, extraWarnings := discoverExtraSources(ctx, extra)
+	// Leave time for clustering and durable scoring after a slow discovery.
+	discoveryBudget := 60 * time.Second
+	if deadline, ok := ctx.Deadline(); ok {
+		discoveryBudget = min(discoveryBudget, time.Until(deadline)/2)
+	}
+	discoveryCtx, cancelDiscovery := context.WithTimeout(ctx, discoveryBudget)
+	extraSignals, extraWarnings := discoverExtraSources(discoveryCtx, extra)
+	cancelDiscovery()
 	discovery = append(discovery, extraSignals...)
 	warnings = append(warnings, extraWarnings...)
 	discovery = deduplicateSignals(discovery)
@@ -130,11 +135,12 @@ func (s *Scanner) RunWithSourcesV2(ctx context.Context, live *recent.Store, extr
 			continue
 		}
 
-		historical, err := s.history.TrendSignals(ctx, entity.ID, now.Add(-rollingEvidenceWindow), 1000)
+		historical, err := s.history.TrendSignals(ctx, entity.ID, now.Add(-rollingEvidenceWindow), maxRollingEvidenceSignals)
 		if err != nil {
 			warnings = append(warnings, fmt.Sprintf("rolling evidence %s: %v", entity.ID, err))
 			historical = nil
 		}
+		historical = model.CompactSignals(historical, maxRollingEvidenceSignals)
 		related := relatedEvidence(cluster.Signals, historical, s.config.ClusterThreshold)
 		evidenceSignals := deduplicateSignals(append(append([]model.Signal(nil), cluster.Signals...), related...))
 		current := cluster
