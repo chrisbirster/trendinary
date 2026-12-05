@@ -5,6 +5,15 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.6.6] - 2026-12-04
+
+### Fixed
+
+- Production smoke diagnostics now probe the Cloudflare edge and Fly origin separately when the public health check fails, and the six-hour production smoke schedule is refreshed.
+- Production Node dependencies moved from pre-release Solid packages to the stable Solid router 2.0.1, Solid web 2.0.4, solid-js 2.0.4 and Solid Vite plugin 3.0.1, clearing the npm audit findings.
+- Go 1.27.4, golang.org/x/net 0.62.0 and github.com/klauspost/compress 1.20.2 clear the govulncheck findings.
+- CI and release workflows run on ubuntu-24.04 because Playwright 1.55.0 does not support ubuntu-latest (26.04).
+
 ## [0.6.5] - 2026-09-14
 
 ### Changed
