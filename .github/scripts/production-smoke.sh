@@ -51,12 +51,12 @@ check_runtime_health() {
 def epoch: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601;
 .data as $d |
 ($d | type == "object" and has("jetstream") and has("scanner") and has("window")) and
-($d.jetstream.enabled != true or (
+($d.jetstream.enabled == true and (
   $d.jetstream.connected == true and
   ($d.jetstream.last_event_at? | type == "string") and
   (($d.jetstream.last_event_at | epoch) >= (now - 600))
 )) and
-($d.scanner.enabled != true or (
+($d.scanner.enabled == true and (
   ($d.scanner.last_success_at? | type == "string") and
   (($d.scanner.last_success_at | epoch) >= (now - 900)) and
   ($d.scanner.signals // 0) >= 20 and
@@ -79,15 +79,40 @@ JQ
     fi
   done
 
-  echo "::error::Trendinary runtime is degraded: Jetstream must be connected with a real event <10m old; scanner success must be <15m old and contain a meaningful discovery batch."
+  echo "::error::Trendinary runtime is degraded: scanner and Jetstream must both be enabled; Jetstream must be connected with a real event <10m old; scanner success must be <15m old and contain a meaningful discovery batch."
   jq . "$output" || cat "$output"
+  return 1
+}
+
+# Allow a bounded cold-start window, but keep the exact same chart predicate.
+check_chart() {
+  local filter="$1"
+  local output="$workdir/chart.json"
+  local attempts="${TRENDINARY_SMOKE_CHART_ATTEMPTS:-24}"
+  local delay="${TRENDINARY_SMOKE_CHART_DELAY_SECONDS:-5}"
+  local attempt
+  for attempt in $(seq 1 "$attempts"); do
+    echo "smoke: GET ${BASE_URL}/api/v1/trends (chart attempt ${attempt}/${attempts})"
+    if curl --fail --show-error --silent --connect-timeout 5 --max-time 10 \
+      "${BASE_URL}/api/v1/trends" >"$output" && jq -e "$filter" "$output" >/dev/null; then
+      jq -c . "$output"
+      return 0
+    fi
+    if [ "$attempt" -lt "$attempts" ]; then
+      sleep "$delay"
+    fi
+  done
+  echo "::error::Production chart did not satisfy all quality assertions within the warm-up budget."
+  if [ -s "$output" ]; then
+    jq . "$output" || cat "$output"
+  fi
   return 1
 }
 
 check_json "/api/v1/healthz" '.ok == true and .service == "trendinary" and .api_version == "v1" and ($expected_release == "" or .release == $expected_release) and ($expected_commit == "" or .commit == $expected_commit) and .following == true and .web_push == true'
 check_json "/api/v1/readyz" '.ok == true and .service == "trendinary" and .api_version == "v1" and ($expected_release == "" or .release == $expected_release) and ($expected_commit == "" or .commit == $expected_commit) and .database == "ready"'
 check_runtime_health
-check_json "/api/v1/trends" '
+check_chart '
   (.data | type == "array") and
   (.data | length) == 20 and
   ([.data[].rank] == [range(1; 21)]) and
@@ -112,6 +137,7 @@ check_json "/api/v1/trends" '
       (($domains | length) != 1 or $domains[0] != "wikipedia.org"))
   )
 '
+check_runtime_health
 check_json "/api/v1/following/push/public-key" '.data.public_key | type == "string" and length > 40'
 
 echo "smoke: production API healthy; Top 20 ranks, provenance, confidence, and chart movement satisfy release invariants"
