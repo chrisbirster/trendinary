@@ -5,6 +5,15 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.6.7] - 2026-12-05
+
+### Fixed
+
+- Bound scanner discovery concurrency, source response bodies, retained signals, and rolling evidence for the existing 256 MB Fly machines.
+- Bound Jetstream batches, archive download parallelism, recent-window storage, and Bluesky profile cache entries; use a lower-memory live stream configuration.
+- Set a soft Go runtime memory budget and log scanner memory before and after each run.
+- Require scanner and Jetstream to be enabled during production smoke; allow bounded chart warm-up without weakening the Top 20 quality assertions.
+
 ## [0.6.6] - 2026-12-04
 
 ### Fixed

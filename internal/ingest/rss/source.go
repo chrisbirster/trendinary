@@ -6,13 +6,13 @@ import (
 	"encoding/hex"
 	"encoding/xml"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
@@ -50,11 +50,12 @@ func NewFeed(client *http.Client, name, feed string, limit int) *Source {
 
 func newSource(client *http.Client, name string, feeds []string, limit int) *Source {
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
+		client = httpbudget.NewClient(10 * time.Second)
 	}
 	if limit <= 0 {
 		limit = 40
 	}
+	limit = min(limit, 250)
 	return &Source{client: client, feeds: feeds, limit: limit, name: name, cache: map[string]feedCache{}}
 }
 
@@ -156,7 +157,7 @@ func (s *Source) fetch(ctx context.Context, feed string) ([]model.Signal, error)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return cloneSignals(cached.Signals), fmt.Errorf("%s returned HTTP %d", feed, resp.StatusCode)
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	data, err := httpbudget.ReadAll(resp.Body, httpbudget.MaxFeedBytes)
 	if err != nil {
 		return cloneSignals(cached.Signals), err
 	}
@@ -165,6 +166,7 @@ func (s *Source) fetch(ctx context.Context, feed string) ([]model.Signal, error)
 	if err != nil {
 		return cloneSignals(cached.Signals), err
 	}
+	values = model.CompactSignals(values, s.limit)
 	next := feedCache{
 		ETag:         strings.TrimSpace(resp.Header.Get("ETag")),
 		LastModified: strings.TrimSpace(resp.Header.Get("Last-Modified")),

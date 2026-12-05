@@ -43,7 +43,7 @@ func HackerNews(items []hackernews.Item) []model.Signal {
 			},
 		})
 	}
-	return out
+	return model.CompactSignals(out, len(out))
 }
 
 func hackerNewsPublisher(originalURL, link string) model.Source {
@@ -97,7 +97,7 @@ func Bluesky(posts []bluesky.Post) []model.Signal {
 			},
 		})
 	}
-	return out
+	return model.CompactSignals(out, len(out))
 }
 
 func actorProfile(author bluesky.Author) *model.ActorProfile {

@@ -47,8 +47,10 @@ jobs:
           fi
       - name: Validate Goose migrations
         run: npm run db:schema:local:plan
-      - name: Verify production smoke syntax
-        run: bash -n .github/scripts/production-smoke.sh
+      - name: Verify production smoke syntax and behavior
+        run: |
+          bash -n .github/scripts/production-smoke.sh
+          bash scripts/test-production-smoke.sh
       - name: Verify migration and test scripts
         run: |
           bash -n scripts/verify-supply-chain.sh

@@ -2,7 +2,6 @@ package bluesky
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -10,12 +9,15 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 )
 
 const (
 	defaultBaseEndpoint = "https://public.api.bsky.app"
 	defaultEndpoint     = defaultBaseEndpoint + "/xrpc/app.bsky.feed.searchPosts"
 	profileCacheTTL     = 15 * time.Minute
+	maxCachedProfiles   = 1024
 )
 
 type Author struct {
@@ -57,11 +59,11 @@ type cachedProfile struct {
 }
 
 type Client struct {
-	http       *http.Client
-	endpoint   string
-	base       string
-	profileMu  sync.RWMutex
-	profiles   map[string]cachedProfile
+	http      *http.Client
+	endpoint  string
+	base      string
+	profileMu sync.RWMutex
+	profiles  map[string]cachedProfile
 }
 
 func NewClient(client *http.Client) *Client {
@@ -70,7 +72,7 @@ func NewClient(client *http.Client) *Client {
 
 func NewClientWithEndpoint(client *http.Client, endpoint string) *Client {
 	if client == nil {
-		client = &http.Client{Timeout: 8 * time.Second}
+		client = httpbudget.NewClient(8 * time.Second)
 	}
 	base := defaultBaseEndpoint
 	if parsed, err := url.Parse(endpoint); err == nil && parsed.Scheme != "" && parsed.Host != "" {
@@ -207,7 +209,7 @@ func (c *Client) getJSON(ctx context.Context, endpoint string, target any) error
 	if res.StatusCode != http.StatusOK {
 		return fmt.Errorf("unexpected status %d", res.StatusCode)
 	}
-	if err := json.NewDecoder(res.Body).Decode(target); err != nil {
+	if err := httpbudget.DecodeJSON(res.Body, target); err != nil {
 		return err
 	}
 	return nil
@@ -224,16 +226,40 @@ func (c *Client) cachedProfile(actor string) (Author, bool) {
 }
 
 func (c *Client) rememberProfile(profile Author) {
-	if profile.DID == "" && profile.Handle == "" {
+	if (profile.DID == "" && profile.Handle == "") || len(profile.DID) > 512 || len(profile.Handle) > 512 {
 		return
 	}
-	entry := cachedProfile{profile: profile, expiresAt: time.Now().UTC().Add(profileCacheTTL)}
+	profile.DID = strings.Clone(profile.DID)
+	profile.Handle = strings.Clone(profile.Handle)
+	profile.DisplayName = strings.Clone(strings.ToValidUTF8(profile.DisplayName[:min(len(profile.DisplayName), 512)], ""))
+	if len(profile.Avatar) > 4096 {
+		profile.Avatar = ""
+	}
+	profile.Avatar = strings.Clone(profile.Avatar)
+	now := time.Now().UTC()
+	entry := cachedProfile{profile: profile, expiresAt: now.Add(profileCacheTTL)}
 	c.profileMu.Lock()
 	if profile.DID != "" {
 		c.profiles[profile.DID] = entry
 	}
 	if profile.Handle != "" {
 		c.profiles[profile.Handle] = entry
+	}
+	if len(c.profiles) > maxCachedProfiles {
+		for key, cached := range c.profiles {
+			if !now.Before(cached.expiresAt) {
+				delete(c.profiles, key)
+			}
+		}
+	}
+	// Bound alias entries even when all cached profiles are still fresh.
+	for key := range c.profiles {
+		if len(c.profiles) <= maxCachedProfiles {
+			break
+		}
+		if key != profile.DID && key != profile.Handle {
+			delete(c.profiles, key)
+		}
 	}
 	c.profileMu.Unlock()
 }

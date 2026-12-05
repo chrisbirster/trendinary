@@ -2,7 +2,6 @@ package github
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -11,12 +10,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
 const (
-	defaultEndpoint    = "https://api.github.com/search/repositories"
-	minimumTrendStars  = 20
+	defaultEndpoint   = "https://api.github.com/search/repositories"
+	minimumTrendStars = 20
 )
 
 var githubSource = model.Source{Name: "GitHub", Domain: "github.com", URL: "https://github.com/"}
@@ -58,7 +58,7 @@ func New(client *http.Client, token string, limit int) *Discovery {
 
 func NewWithEndpoint(client *http.Client, endpoint, token string, limit int) *Discovery {
 	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
+		client = httpbudget.NewClient(10 * time.Second)
 	}
 	if limit <= 0 {
 		limit = 40
@@ -112,7 +112,7 @@ func (d *Discovery) Discover(ctx context.Context) ([]model.Signal, error) {
 		return nil, fmt.Errorf("github search status %d", res.StatusCode)
 	}
 	var payload searchResponse
-	if err := json.NewDecoder(res.Body).Decode(&payload); err != nil {
+	if err := httpbudget.DecodeJSON(res.Body, &payload); err != nil {
 		return nil, err
 	}
 
@@ -139,6 +139,7 @@ func (d *Discovery) Discover(ctx context.Context) ([]model.Signal, error) {
 			},
 		})
 	}
+	values = model.CompactSignals(values, d.limit)
 	d.cachedAt = time.Now().UTC()
 	d.cached = cloneSignals(values)
 	return values, nil

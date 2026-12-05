@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -13,6 +12,7 @@ import (
 	"time"
 
 	"github.com/chrisbirster/trendinary/internal/history"
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
@@ -68,7 +68,7 @@ func New(client *http.Client, quota quotaStore, recorder signalRecorder, apiKey 
 
 func NewWithEndpoint(client *http.Client, endpoint string, quota quotaStore, recorder signalRecorder, apiKey string, dailyLimit int, category string) *Source {
 	if client == nil {
-		client = &http.Client{Timeout: 12 * time.Second}
+		client = httpbudget.NewClient(12 * time.Second)
 	}
 	if dailyLimit <= 0 {
 		dailyLimit = 200
@@ -132,7 +132,7 @@ func (s *Source) Discover(ctx context.Context) ([]model.Signal, error) {
 	}
 
 	var payload response
-	if err := json.NewDecoder(res.Body).Decode(&payload); err != nil {
+	if err := httpbudget.DecodeJSON(res.Body, &payload); err != nil {
 		return nil, fmt.Errorf("decode newsdata: %w", err)
 	}
 	if payload.Status != "" && !strings.EqualFold(payload.Status, "success") {
@@ -172,6 +172,7 @@ func (s *Source) Discover(ctx context.Context) ([]model.Signal, error) {
 			PublishedAt:      parsePublished(item.PubDate),
 		})
 	}
+	values = model.CompactSignals(values, 10)
 	if len(values) > 0 && s.recorder != nil {
 		if err := s.recorder.RecordSignals(ctx, values); err != nil {
 			return nil, fmt.Errorf("persist newsdata signals: %w", err)
@@ -193,48 +194,72 @@ func mergeCache(existing, incoming []model.Signal, limit int) []model.Signal {
 	byID := make(map[string]model.Signal, len(existing)+len(incoming))
 	order := make([]string, 0, len(existing)+len(incoming))
 	for _, value := range existing {
-		if value.ID == "" { continue }
-		if _, ok := byID[value.ID]; !ok { order = append(order, value.ID) }
+		if value.ID == "" {
+			continue
+		}
+		if _, ok := byID[value.ID]; !ok {
+			order = append(order, value.ID)
+		}
 		byID[value.ID] = value
 	}
 	for _, value := range incoming {
-		if value.ID == "" { continue }
-		if _, ok := byID[value.ID]; !ok { order = append(order, value.ID) }
+		if value.ID == "" {
+			continue
+		}
+		if _, ok := byID[value.ID]; !ok {
+			order = append(order, value.ID)
+		}
 		byID[value.ID] = value
 	}
-	if limit > 0 && len(order) > limit { order = order[len(order)-limit:] }
+	if limit > 0 && len(order) > limit {
+		order = order[len(order)-limit:]
+	}
 	out := make([]model.Signal, 0, len(order))
-	for _, id := range order { out = append(out, byID[id]) }
+	for _, id := range order {
+		out = append(out, byID[id])
+	}
 	return out
 }
 
 func parsePublished(value string) string {
 	value = strings.TrimSpace(value)
-	if value == "" { return "" }
+	if value == "" {
+		return ""
+	}
 	for _, layout := range []string{"2006-01-02 15:04:05", time.RFC3339, time.RFC3339Nano} {
-		if parsed, err := time.Parse(layout, value); err == nil { return parsed.UTC().Format(time.RFC3339) }
+		if parsed, err := time.Parse(layout, value); err == nil {
+			return parsed.UTC().Format(time.RFC3339)
+		}
 	}
 	return ""
 }
 
 func hostname(raw string) string {
 	parsed, err := url.Parse(raw)
-	if err != nil { return "" }
+	if err != nil {
+		return ""
+	}
 	return strings.ToLower(strings.TrimPrefix(parsed.Hostname(), "www."))
 }
 
 func firstNonEmpty(values ...string) string {
 	for _, value := range values {
-		if strings.TrimSpace(value) != "" { return strings.TrimSpace(value) }
+		if strings.TrimSpace(value) != "" {
+			return strings.TrimSpace(value)
+		}
 	}
 	return ""
 }
 
 func truncate(value string, limit int) string {
-	if limit > 0 && len(value) > limit { return strings.TrimSpace(value[:limit]) + "…" }
+	if limit > 0 && len(value) > limit {
+		return strings.TrimSpace(value[:limit]) + "…"
+	}
 	return value
 }
 
 func cloneSignals(values []model.Signal) []model.Signal {
-	out := make([]model.Signal, len(values)); copy(out, values); return out
+	out := make([]model.Signal, len(values))
+	copy(out, values)
+	return out
 }

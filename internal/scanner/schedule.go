@@ -166,7 +166,7 @@ func (s *ScheduledSource) Discover(ctx context.Context) ([]model.Signal, error) 
 		s.next = now.Add(delay + sourceJitter(s.meta.ID, delay))
 		return cloneScheduledSignals(s.cached), err
 	}
-	s.cached = cloneScheduledSignals(values)
+	s.cached = model.CompactSignals(values, maxSignalsPerSource)
 	s.success = now
 	s.successes++
 	s.signalsProduced += int64(len(values))

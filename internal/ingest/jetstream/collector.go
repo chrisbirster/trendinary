@@ -12,6 +12,7 @@ import (
 
 	bskyjetstream "github.com/bluesky-social/jetstream"
 	"github.com/chrisbirster/trendinary/internal/history"
+	"github.com/chrisbirster/trendinary/internal/ingest/httpbudget"
 	"github.com/chrisbirster/trendinary/internal/model"
 	"github.com/chrisbirster/trendinary/internal/recent"
 	"github.com/chrisbirster/trendinary/internal/runtimeinfo"
@@ -54,8 +55,9 @@ func New(historical *history.Store, recentSignals *recent.Store, config Config) 
 		config.Host = defaultHost
 	}
 	if config.BatchSize <= 0 {
-		config.BatchSize = 128
+		config.BatchSize = 32
 	}
+	config.BatchSize = min(config.BatchSize, 32)
 	if config.StaleAfter <= 0 {
 		config.StaleAfter = defaultStreamStaleAfter
 	}
@@ -78,6 +80,10 @@ func (c *Collector) subscriptionOptions(cursor uint64, hasCursor bool) ([]bskyje
 		bskyjetstream.WithKinds([]bskyjetstream.Kind{bskyjetstream.KindCommit}),
 		bskyjetstream.WithCollection(postsCollection),
 		bskyjetstream.WithBatchSize(c.config.BatchSize),
+		bskyjetstream.WithDownloadConcurrency(1),
+		bskyjetstream.WithSegmentStripes(1),
+		bskyjetstream.WithZstdCompression(false),
+		bskyjetstream.WithHTTPClient(httpbudget.NewStreamClient()),
 	}
 	if !hasCursor {
 		return opts, "live"
@@ -467,7 +473,7 @@ func signalID(did, rkey string) string {
 func postURI(did, rkey string) string {
 	did = strings.TrimSpace(did)
 	rkey = strings.TrimSpace(rkey)
-	if did == "" || rkey == "" {
+	if did == "" || rkey == "" || len(did) > 512 || len(rkey) > 256 {
 		return ""
 	}
 	return fmt.Sprintf("at://%s/%s/%s", did, postsCollection, rkey)

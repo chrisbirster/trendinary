@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -68,7 +69,7 @@ func main() {
 	port := envString("PORT", "8080")
 	memory := store.NewMemory()
 	streamWindow := recent.New(
-		envInt("TRENDINARY_RECENT_SIGNAL_LIMIT", 50_000),
+		min(envInt("TRENDINARY_RECENT_SIGNAL_LIMIT", 3000), 3000),
 		envDuration("TRENDINARY_RECENT_SIGNAL_TTL", 30*time.Minute),
 	)
 	discoverySources, inactiveSources := buildDiscoverySources(historical)
@@ -122,7 +123,7 @@ func main() {
 			streamWindow,
 			jetstreaming.Config{
 				Host:      envString("TRENDINARY_JETSTREAM_HOST", "https://jetstream.us-east.bsky.network"),
-				BatchSize: envInt("TRENDINARY_JETSTREAM_BATCH_SIZE", 128),
+				BatchSize: envInt("TRENDINARY_JETSTREAM_BATCH_SIZE", 32),
 				Status:    runtimeStatus,
 			},
 		)
@@ -313,6 +314,8 @@ func runScanner(ctx context.Context, scan *scanner.Scanner, streamWindow *recent
 	scanTimeout := envDuration("TRENDINARY_SCAN_TIMEOUT", 90*time.Second)
 	run := func() {
 		status.ScanStarted(time.Now().UTC())
+		logScannerMemory("before")
+		defer logScannerMemory("after")
 		runCtx, cancel := context.WithTimeout(ctx, scanTimeout)
 		defer cancel()
 		result, err := scan.RunWithSourcesV2(runCtx, streamWindow, sources)
@@ -339,6 +342,14 @@ func runScanner(ctx context.Context, scan *scanner.Scanner, streamWindow *recent
 			run()
 		}
 	}
+}
+
+// Go's memory limit is soft; these logs help correlate scan stages with Fly RSS.
+func logScannerMemory(phase string) {
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	slog.Info("scanner memory", "phase", phase, "heap_bytes", m.HeapAlloc,
+		"go_runtime_bytes", m.Sys-m.HeapReleased, "gc_cycles", m.NumGC)
 }
 
 func envString(name, fallback string) string {
