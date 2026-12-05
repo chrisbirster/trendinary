@@ -5,6 +5,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [1.0.0-rc.1] - 2026-12-05
+
+### Added
+
+- Release candidate for v1.0.0.
+- Read-only production verification script (scripts/verify-production.sh) and API compatibility check (scripts/verify-api-compatibility.mjs).
+- v1 release checklist (docs/release-v1.md).
+
 ## [0.9.0] - 2026-12-05
 
 ### Added
