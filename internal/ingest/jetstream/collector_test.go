@@ -27,8 +27,8 @@ func TestSubscriptionModeFallsBackToPublicLiveResumeWithoutAPIKey(t *testing.T) 
 	if mode != "live-resume" {
 		t.Fatalf("mode = %q, want live-resume", mode)
 	}
-	if len(opts) != 4 {
-		t.Fatalf("options = %d, want base options plus live cursor", len(opts))
+	if len(opts) != 8 {
+		t.Fatalf("options = %d, want seven base options plus live cursor", len(opts))
 	}
 }
 
@@ -39,8 +39,8 @@ func TestSubscriptionModeUsesCurrentLiveTipWithoutCursor(t *testing.T) {
 	if mode != "live" {
 		t.Fatalf("mode = %q, want live", mode)
 	}
-	if len(opts) != 3 {
-		t.Fatalf("options = %d, want only base live options", len(opts))
+	if len(opts) != 7 {
+		t.Fatalf("options = %d, want seven base live options", len(opts))
 	}
 }
 
@@ -50,8 +50,8 @@ func TestSubscriptionModeUsesAuthenticatedArchiveReplayWhenConfigured(t *testing
 	if mode != "archive-replay" {
 		t.Fatalf("mode = %q, want archive-replay", mode)
 	}
-	if len(opts) != 5 {
-		t.Fatalf("options = %d, want base options plus api key and replay cursor", len(opts))
+	if len(opts) != 9 {
+		t.Fatalf("options = %d, want seven base options plus api key and replay cursor", len(opts))
 	}
 }
 
@@ -171,7 +171,7 @@ func TestApplyBatchLastMutationWins(t *testing.T) {
 
 func TestNormalizePostUsesStableATURIIdentity(t *testing.T) {
 	event := bskyjetstream.Event{
-		DID: "did:plc:test",
+		DID:  "did:plc:test",
 		Kind: bskyjetstream.KindCommit,
 		Commit: &bskyjetstream.Commit{
 			Operation:  bskyjetstream.OpCreate,
