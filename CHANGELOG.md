@@ -5,6 +5,30 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.6.8] - 2026-12-05
+
+### Fixed
+
+- Prevent startup-context Turso connections from being retained in the runtime idle connection pool.
+- Bound Hacker News discovery and optional Bluesky enrichment so upstream requests cannot consume the complete scanner processing budget.
+- Preserve successfully collected Hacker News items when subsequent upstream requests fail.
+- Refresh discovery source telemetry during active scans instead of waiting for the complete scan to return.
+- Report actual Hacker News attempts, HTTP requests, successes, failures, latency, and collected items.
+- Prevent overlapping requests against scheduled discovery adapters that have not completed earlier attempts.
+- Avoid excessive source backoff when a discovery context expires.
+- Report Jetstream connectivity only after genuine event activity rather than client construction.
+- Bound Jetstream cursor reads and checkpoints and report observed stream activity independently from successful durable cursor writes.
+- Recycle Jetstream subscriptions that fail to deliver their first event or cease making progress.
+- Preserve the existing 256 MB Fly machine allocation, scanner memory budgets, and Top 20 production quality assertions.
+
+### Added
+
+- Startup, shutdown, and scanner memory diagnostics with machine and process identifiers.
+- A 120-second scanner liveness watchdog reporting Go memory statistics, database connection pool contention, and a bounded goroutine dump.
+- Structured scanner stage logs for discovery, clustering, enrichment, identity resolution, evidence loading, scoring, persistence, and chart publication.
+- Jetstream subscription, event, normalized signal, and durable checkpoint telemetry.
+- Regression coverage for active source attempts, overlapping polls, cancellation, startup connection pooling, partial Hacker News results, cursor deadlines, and event-before-checkpoint reporting.
+
 ## [0.6.7] - 2026-12-05
 
 ### Fixed
