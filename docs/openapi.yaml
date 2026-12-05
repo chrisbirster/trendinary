@@ -1,0 +1,1766 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Trendinary Public API",
+    "version": "1.0.0",
+    "description": "Versioned internet trend discovery, chart intelligence, source metadata and personal Following radar API. The contract is provisional until the v1.0.0 stable release."
+  },
+  "servers": [
+    {
+      "url": "https://trendinary.com"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {"name": "Health"},
+    {"name": "Trends"},
+    {"name": "Discovery"},
+    {"name": "Methodology"},
+    {"name": "Following"}
+  ],
+  "paths": {
+    "/api/v1/healthz": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": ["Health"],
+        "summary": "Application liveness and build identity",
+        "responses": {
+          "200": {
+            "description": "Application is responding",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Health"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/readyz": {
+      "get": {
+        "operationId": "getReadiness",
+        "tags": ["Health"],
+        "summary": "Database and application readiness",
+        "responses": {
+          "200": {
+            "description": "Database ready",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/Ready"}
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable or schema not ready",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/NotReady"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/streams": {
+      "get": {
+        "operationId": "getStreamHealth",
+        "tags": ["Health"],
+        "summary": "Process-local ingestion telemetry",
+        "description": "Counters and runtime status belong to the serving process. Load-balanced requests may observe different machines.",
+        "responses": {
+          "200": {
+            "description": "Runtime status",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/StreamHealthResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trends": {
+      "get": {
+        "operationId": "listTrends",
+        "tags": ["Trends"],
+        "summary": "Current ranked trend chart",
+        "description": "Returns the current chart snapshot in rank order. The production target is 20 entries; an empty or shorter chart is possible during startup or insufficient evidence.",
+        "responses": {
+          "200": {"$ref": "#/components/responses/TrendList"}
+        }
+      }
+    },
+    "/api/v1/trends/{slug}": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Slug"}
+      ],
+      "get": {
+        "operationId": "getTrend",
+        "tags": ["Trends"],
+        "summary": "Get a trend by slug",
+        "responses": {
+          "200": {
+            "description": "Trend",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/TrendResponse"}
+              }
+            }
+          },
+          "404": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/trends/{slug}/history": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Slug"}
+      ],
+      "get": {
+        "operationId": "getTrendHistory",
+        "tags": ["Trends"],
+        "summary": "Chronological trend score history",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 48
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historical snapshots, oldest to newest within the selected window",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/HistoryResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "500": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/trends/{slug}/propagation": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Slug"}
+      ],
+      "get": {
+        "operationId": "getTrendPropagation",
+        "tags": ["Trends"],
+        "summary": "Observed source propagation path",
+        "responses": {
+          "200": {
+            "description": "Observed propagation, not proof of causality",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/PropagationResponse"}
+              }
+            }
+          },
+          "500": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/trends/{slug}/explanation": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Slug"}
+      ],
+      "get": {
+        "operationId": "getTrendExplanation",
+        "tags": ["Trends"],
+        "summary": "Evidence-based trend explanation",
+        "responses": {
+          "200": {
+            "description": "Explanation",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ExplanationResponse"}
+              }
+            }
+          },
+          "404": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/trends/{slug}/ask": {
+      "parameters": [
+        {"$ref": "#/components/parameters/Slug"}
+      ],
+      "post": {
+        "operationId": "askTrend",
+        "tags": ["Trends"],
+        "summary": "Ask a question about a trend",
+        "description": "Uses existing trend evidence. Does not promise external AI inference. Question length is limited to 500 UTF-8 bytes; body reading is limited to 32 KiB.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/AskRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evidence-based answer",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AnswerResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/peep": {
+      "get": {
+        "operationId": "listPeep",
+        "tags": ["Discovery"],
+        "summary": "Early-signal chart",
+        "description": "Ranks eligible emerging and rising trends by PEEP score, then ordinary score and slug.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked early signals",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/PeepResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/fomo": {
+      "get": {
+        "operationId": "listFomo",
+        "tags": ["Discovery"],
+        "summary": "Finite history-backed catch-up briefing",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 7
+            }
+          },
+          {
+            "name": "hours",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 168,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catch-up briefing",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/FomoResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "500": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/signals/hacker-news": {
+      "get": {
+        "operationId": "listHackerNewsSignals",
+        "tags": ["Discovery"],
+        "summary": "Normalized live Hacker News observations",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized source observations",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/HackerNewsResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "502": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/signals/bluesky": {
+      "get": {
+        "operationId": "searchBlueskySignals",
+        "tags": ["Discovery"],
+        "summary": "Normalized live Bluesky search observations",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized observations",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/BlueskyResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "502": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/sources/{domain}": {
+      "parameters": [
+        {
+          "name": "domain",
+          "in": "path",
+          "required": true,
+          "schema": {"type": "string"}
+        }
+      ],
+      "get": {
+        "operationId": "getSource",
+        "tags": ["Discovery"],
+        "summary": "Known source and bias assessment",
+        "responses": {
+          "200": {
+            "description": "Known source",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/SourceResponse"}
+              }
+            }
+          },
+          "404": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/methodology/bias": {
+      "get": {
+        "operationId": "getBiasMethodology",
+        "tags": ["Methodology"],
+        "responses": {
+          "200": {
+            "description": "Bias labeling methodology",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/BiasMethodologyResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/methodology/score": {
+      "get": {
+        "operationId": "getScoreMethodology",
+        "tags": ["Methodology"],
+        "responses": {
+          "200": {
+            "description": "Current scoring-model methodology",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/ScoreMethodologyResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/following/radar": {
+      "post": {
+        "operationId": "createRadar",
+        "tags": ["Following"],
+        "summary": "Create an anonymous radar and return its private sync key",
+        "responses": {
+          "201": {
+            "description": "Radar created",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/CreateRadarResponse"}
+              }
+            }
+          },
+          "500": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "operationId": "deleteRadar",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "204": {"$ref": "#/components/responses/NoContent"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/state": {
+      "get": {
+        "operationId": "getRadarState",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "200": {"$ref": "#/components/responses/RadarState"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/check": {
+      "post": {
+        "operationId": "checkRadar",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "200": {"$ref": "#/components/responses/RadarState"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/follows": {
+      "post": {
+        "operationId": "addFollow",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/AddFollowRequest"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Follow created",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/FollowResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/follows/{id}": {
+      "parameters": [
+        {"$ref": "#/components/parameters/ID"}
+      ],
+      "delete": {
+        "operationId": "removeFollow",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "204": {"$ref": "#/components/responses/NoContent"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/preferences": {
+      "patch": {
+        "operationId": "updateRadarPreferences",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "description": "Updates the preferences value. Send the complete preference object rather than assuming omitted fields retain their previous values.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/Preferences"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated preferences",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/PreferencesResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/alerts/feedback": {
+      "get": {
+        "operationId": "getAlertFeedback",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "200": {
+            "description": "Map of alert IDs to ratings",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AlertFeedbackResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/alerts/{id}/feedback": {
+      "parameters": [
+        {"$ref": "#/components/parameters/ID"}
+      ],
+      "post": {
+        "operationId": "setAlertFeedback",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/Rating"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded rating",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/RatingResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/quality": {
+      "get": {
+        "operationId": "getRadarQuality",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "200": {
+            "description": "Personal alert quality metrics",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AlertQualityResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/briefing": {
+      "get": {
+        "operationId": "getRadarBriefing",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "200": {
+            "description": "Personal catch-up briefing",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/BriefingResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/briefing/seen": {
+      "post": {
+        "operationId": "markRadarBriefingSeen",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "204": {"$ref": "#/components/responses/NoContent"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/alerts/read": {
+      "post": {
+        "operationId": "markRadarAlertsRead",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "204": {"$ref": "#/components/responses/NoContent"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/alerts": {
+      "delete": {
+        "operationId": "clearRadarAlerts",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "responses": {
+          "204": {"$ref": "#/components/responses/NoContent"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/push/public-key": {
+      "get": {
+        "operationId": "getPushPublicKey",
+        "tags": ["Following"],
+        "responses": {
+          "200": {
+            "description": "Public VAPID key",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/PushKeyResponse"}
+              }
+            }
+          },
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    },
+    "/api/v1/following/push/subscription": {
+      "put": {
+        "operationId": "putPushSubscription",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/PushSubscriptionRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subscription identifier",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/IDResponse"}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      },
+      "delete": {
+        "operationId": "deletePushSubscription",
+        "tags": ["Following"],
+        "security": [{"RadarBearer": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/PushDeleteRequest"}
+            }
+          }
+        },
+        "responses": {
+          "204": {"$ref": "#/components/responses/NoContent"},
+          "400": {"$ref": "#/components/responses/Error"},
+          "401": {"$ref": "#/components/responses/Error"},
+          "404": {"$ref": "#/components/responses/Error"},
+          "503": {"$ref": "#/components/responses/Error"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "RadarBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque radar sync key",
+        "description": "Private sync key returned when a radar is created. Treat it as a credential."
+      }
+    },
+    "parameters": {
+      "Slug": {
+        "name": "slug",
+        "in": "path",
+        "required": true,
+        "schema": {"type": "string"}
+      },
+      "ID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {"type": "string"}
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Application-level error",
+        "content": {
+          "application/json": {
+            "schema": {"$ref": "#/components/schemas/Error"}
+          }
+        }
+      },
+      "NoContent": {
+        "description": "Successful operation with no response body"
+      },
+      "TrendList": {
+        "description": "Ranked trends",
+        "content": {
+          "application/json": {
+            "schema": {"$ref": "#/components/schemas/TrendListResponse"}
+          }
+        }
+      },
+      "RadarState": {
+        "description": "Private radar state",
+        "content": {
+          "application/json": {
+            "schema": {"$ref": "#/components/schemas/RadarStateResponse"}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {"type": "string"}
+        }
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time",
+        "description": "RFC3339 timestamp; the Go zero timestamp is permitted."
+      },
+      "Strings": {
+        "type": ["array", "null"],
+        "items": {"type": "string"}
+      },
+      "ScoreValue": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "Normalized": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "Identity": {
+        "type": "object",
+        "required": [
+          "service", "version", "api_version", "release", "commit", "time"
+        ],
+        "properties": {
+          "service": {"type": "string", "const": "trendinary"},
+          "version": {"type": "string", "const": "v1"},
+          "api_version": {"type": "string", "const": "v1"},
+          "release": {"type": "string"},
+          "commit": {"type": "string"},
+          "time": {"$ref": "#/components/schemas/Timestamp"}
+        }
+      },
+      "Health": {
+        "allOf": [
+          {"$ref": "#/components/schemas/Identity"},
+          {
+            "type": "object",
+            "required": ["ok", "history", "following", "web_push"],
+            "properties": {
+              "ok": {"type": "boolean", "const": true},
+              "history": {"type": "boolean"},
+              "following": {"type": "boolean"},
+              "web_push": {"type": "boolean"}
+            }
+          }
+        ]
+      },
+      "Ready": {
+        "allOf": [
+          {"$ref": "#/components/schemas/Identity"},
+          {
+            "type": "object",
+            "required": ["ok", "database"],
+            "properties": {
+              "ok": {"type": "boolean", "const": true},
+              "database": {"type": "string", "const": "ready"}
+            }
+          }
+        ]
+      },
+      "NotReady": {
+        "allOf": [
+          {"$ref": "#/components/schemas/Identity"},
+          {
+            "type": "object",
+            "required": ["ok", "database"],
+            "properties": {
+              "ok": {"type": "boolean", "const": false},
+              "database": {"type": "string", "const": "not_ready"}
+            }
+          }
+        ]
+      },
+      "BiasAssessment": {
+        "type": "object",
+        "required": ["label", "provider"],
+        "properties": {
+          "label": {"type": "string"},
+          "provider": {"type": "string"},
+          "score": {"type": "number"},
+          "confidence": {"type": "string"},
+          "scope": {"type": "string"},
+          "methodology_url": {"type": "string"},
+          "rating_url": {"type": "string"},
+          "as_of": {"type": "string"}
+        }
+      },
+      "Source": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "domain": {"type": "string"},
+          "url": {"type": "string"},
+          "bias": {"$ref": "#/components/schemas/BiasAssessment"}
+        }
+      },
+      "ActorProfile": {
+        "type": "object",
+        "properties": {
+          "did": {"type": "string"},
+          "handle": {"type": "string"},
+          "display_name": {"type": "string"},
+          "avatar": {"type": "string"}
+        }
+      },
+      "Engagement": {
+        "type": "object",
+        "properties": {
+          "score": {"type": "integer"},
+          "replies": {"type": "integer"},
+          "likes": {"type": "integer"},
+          "reposts": {"type": "integer"},
+          "quotes": {"type": "integer"}
+        }
+      },
+      "Signal": {
+        "type": "object",
+        "required": ["id", "source", "engagement"],
+        "properties": {
+          "id": {"type": "string"},
+          "source": {"$ref": "#/components/schemas/Source"},
+          "discovery_channel": {"type": "string"},
+          "title": {"type": "string"},
+          "text": {"type": "string"},
+          "url": {"type": "string"},
+          "author": {"type": "string"},
+          "author_id": {"type": "string"},
+          "actor": {"$ref": "#/components/schemas/ActorProfile"},
+          "published_at": {"type": "string"},
+          "engagement": {"$ref": "#/components/schemas/Engagement"}
+        }
+      },
+      "TimelineEvent": {
+        "type": "object",
+        "required": ["time", "label", "text"],
+        "properties": {
+          "time": {"type": "string"},
+          "label": {"type": "string"},
+          "text": {"type": "string"}
+        }
+      },
+      "PropagationHop": {
+        "type": "object",
+        "required": [
+          "source", "first_seen", "last_seen", "signal_count", "engagement"
+        ],
+        "properties": {
+          "source": {"$ref": "#/components/schemas/Source"},
+          "first_seen": {"type": "string"},
+          "last_seen": {"type": "string"},
+          "signal_count": {"type": "integer"},
+          "engagement": {"type": "integer"},
+          "delay_minutes": {"type": "integer"},
+          "delay_label": {"type": "string"}
+        }
+      },
+      "Perspective": {
+        "type": "object",
+        "required": [
+          "rated_sources", "total_sources", "left", "lean_left",
+          "center", "lean_right", "right", "mixed", "unrated", "note"
+        ],
+        "properties": {
+          "rated_sources": {"type": "integer"},
+          "total_sources": {"type": "integer"},
+          "left": {"type": "integer"},
+          "lean_left": {"type": "integer"},
+          "center": {"type": "integer"},
+          "lean_right": {"type": "integer"},
+          "right": {"type": "integer"},
+          "mixed": {"type": "integer"},
+          "unrated": {"type": "integer"},
+          "note": {"type": "string"}
+        }
+      },
+      "Evidence": {
+        "type": "object",
+        "required": ["source", "title"],
+        "properties": {
+          "source": {"$ref": "#/components/schemas/Source"},
+          "title": {"type": "string"},
+          "url": {"type": "string"},
+          "author": {"type": "string"},
+          "published_at": {"type": "string"}
+        }
+      },
+      "EvidenceList": {
+        "type": ["array", "null"],
+        "items": {"$ref": "#/components/schemas/Evidence"}
+      },
+      "Explanation": {
+        "type": "object",
+        "required": [
+          "summary", "what_changed", "lore", "confidence", "mode", "evidence"
+        ],
+        "properties": {
+          "summary": {"type": "string"},
+          "what_changed": {"type": "string"},
+          "lore": {"type": "string"},
+          "confidence": {"type": "string"},
+          "mode": {"type": "string"},
+          "evidence": {"$ref": "#/components/schemas/EvidenceList"}
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "required": ["answer", "mode", "evidence"],
+        "properties": {
+          "answer": {"type": "string"},
+          "mode": {"type": "string"},
+          "evidence": {"$ref": "#/components/schemas/EvidenceList"}
+        }
+      },
+      "TrendQuality": {
+        "type": "object",
+        "required": [
+          "attention", "velocity", "source_breadth", "community_breadth",
+          "publisher_breadth", "platform_breadth", "novelty", "confidence",
+          "peep_score"
+        ],
+        "properties": {
+          "attention": {"$ref": "#/components/schemas/Normalized"},
+          "velocity": {"$ref": "#/components/schemas/Normalized"},
+          "source_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "community_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "publisher_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "platform_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "novelty": {"$ref": "#/components/schemas/Normalized"},
+          "confidence": {"$ref": "#/components/schemas/Normalized"},
+          "peep_score": {"$ref": "#/components/schemas/ScoreValue"},
+          "why_watching": {"$ref": "#/components/schemas/Strings"}
+        }
+      },
+      "Provenance": {
+        "type": "object",
+        "required": ["publisher_count", "platform_count", "signal_count"],
+        "properties": {
+          "publisher_count": {"type": "integer", "minimum": 0},
+          "platform_count": {"type": "integer", "minimum": 0},
+          "signal_count": {"type": "integer", "minimum": 0},
+          "publishers": {"$ref": "#/components/schemas/Strings"},
+          "platforms": {"$ref": "#/components/schemas/Strings"},
+          "discovery_channels": {"$ref": "#/components/schemas/Strings"}
+        }
+      },
+      "Chart": {
+        "type": "object",
+        "required": ["movement"],
+        "properties": {
+          "movement": {"type": "string"},
+          "status": {"type": "string"},
+          "previous_rank": {"type": "integer"},
+          "peak_rank": {"type": "integer"},
+          "total_scans": {"type": "integer"},
+          "consecutive_scans": {"type": "integer"},
+          "number_one_scans": {"type": "integer"}
+        }
+      },
+      "Trend": {
+        "type": "object",
+        "required": [
+          "slug", "rank", "name", "category", "score", "change",
+          "status", "confidence_tier", "reason", "started", "vibe",
+          "quality", "provenance", "chart", "sources", "perspective"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "slug": {"type": "string"},
+          "aliases": {"$ref": "#/components/schemas/Strings"},
+          "rank": {"type": "integer", "minimum": 1},
+          "name": {"type": "string"},
+          "category": {
+            "type": "string",
+            "description": "Extensible category, including INTERNET, MEME, VIRAL_SOUND, VIRAL_MOMENT, PARTICIPATORY and SEASONAL."
+          },
+          "score": {"$ref": "#/components/schemas/ScoreValue"},
+          "change": {"type": "string"},
+          "status": {"type": "string"},
+          "confidence_tier": {"type": "string"},
+          "reason": {"type": "string"},
+          "started": {"type": "string"},
+          "vibe": {"type": "string"},
+          "quality": {"$ref": "#/components/schemas/TrendQuality"},
+          "provenance": {"$ref": "#/components/schemas/Provenance"},
+          "chart": {"$ref": "#/components/schemas/Chart"},
+          "sources": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/Source"}
+          },
+          "timeline": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/TimelineEvent"}
+          },
+          "top_voices": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/ActorProfile"}
+          },
+          "propagation": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/PropagationHop"}
+          },
+          "perspective": {"$ref": "#/components/schemas/Perspective"},
+          "explanation": {"$ref": "#/components/schemas/Explanation"},
+          "lore": {"type": "string"},
+          "why": {"type": "string"}
+        }
+      },
+      "TrendList": {
+        "type": ["array", "null"],
+        "items": {"$ref": "#/components/schemas/Trend"}
+      },
+      "TrendResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Trend"}
+        }
+      },
+      "TrendListResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/TrendList"}
+        }
+      },
+      "ScoreBreakdown": {
+        "type": "object",
+        "required": [
+          "version", "score", "attention", "velocity",
+          "source_breadth", "community_breadth",
+          "publisher_breadth", "platform_breadth",
+          "novelty", "confidence"
+        ],
+        "properties": {
+          "version": {"type": "string"},
+          "score": {"$ref": "#/components/schemas/ScoreValue"},
+          "attention": {"$ref": "#/components/schemas/Normalized"},
+          "velocity": {"$ref": "#/components/schemas/Normalized"},
+          "source_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "community_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "publisher_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "platform_breadth": {"$ref": "#/components/schemas/Normalized"},
+          "novelty": {"$ref": "#/components/schemas/Normalized"},
+          "confidence": {"$ref": "#/components/schemas/Normalized"}
+        }
+      },
+      "RawMetrics": {
+        "type": "object",
+        "required": [
+          "signal_count", "source_count", "community_count",
+          "raw_attention", "raw_engagement"
+        ],
+        "properties": {
+          "signal_count": {"type": "integer"},
+          "source_count": {"type": "integer"},
+          "community_count": {"type": "integer"},
+          "raw_attention": {"type": "number"},
+          "raw_engagement": {"type": "number"}
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "required": ["trend_key", "observed_at", "lifecycle", "score", "raw"],
+        "properties": {
+          "trend_key": {"type": "string"},
+          "observed_at": {"$ref": "#/components/schemas/Timestamp"},
+          "lifecycle": {"type": "string"},
+          "score": {"$ref": "#/components/schemas/ScoreBreakdown"},
+          "raw": {"$ref": "#/components/schemas/RawMetrics"}
+        }
+      },
+      "HistoryResponse": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/Snapshot"}
+          },
+          "meta": {
+            "type": "object",
+            "required": ["trend_key", "slug", "score_version"],
+            "properties": {
+              "trend_key": {"type": "string"},
+              "slug": {"type": "string"},
+              "score_version": {"type": "string"}
+            }
+          }
+        }
+      },
+      "PropagationResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/PropagationHop"}
+          }
+        }
+      },
+      "ExplanationResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Explanation"}
+        }
+      },
+      "AskRequest": {
+        "type": "object",
+        "required": ["question"],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "AnswerResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Answer"}
+        }
+      },
+      "PeepResponse": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/TrendList"},
+          "meta": {
+            "type": "object",
+            "required": ["principle", "score"],
+            "properties": {
+              "principle": {"type": "string"},
+              "score": {"type": "string"}
+            }
+          }
+        }
+      },
+      "FomoItem": {
+        "type": "object",
+        "required": [
+          "trend_key", "slug", "name", "peak_score",
+          "first_seen", "last_seen", "max_velocity",
+          "source_breadth", "novelty", "summary"
+        ],
+        "properties": {
+          "trend_key": {"type": "string"},
+          "slug": {"type": "string"},
+          "name": {"type": "string"},
+          "peak_score": {"$ref": "#/components/schemas/ScoreValue"},
+          "first_seen": {"type": "string"},
+          "last_seen": {"type": "string"},
+          "max_velocity": {"type": "number"},
+          "source_breadth": {"type": "number"},
+          "novelty": {"type": "number"},
+          "summary": {"type": "string"}
+        }
+      },
+      "FomoResponse": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/FomoItem"}
+          },
+          "meta": {
+            "type": "object",
+            "required": ["hours", "limit", "rule"],
+            "properties": {
+              "hours": {"type": "integer"},
+              "limit": {"type": "integer"},
+              "rule": {"type": "string"}
+            }
+          }
+        }
+      },
+      "SignalList": {
+        "type": ["array", "null"],
+        "items": {"$ref": "#/components/schemas/Signal"}
+      },
+      "HackerNewsResponse": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/SignalList"},
+          "meta": {
+            "type": "object",
+            "required": ["source", "live", "normalized"],
+            "properties": {
+              "source": {"type": "string", "const": "Hacker News"},
+              "live": {"type": "boolean", "const": true},
+              "normalized": {"type": "boolean", "const": true}
+            }
+          }
+        }
+      },
+      "BlueskyResponse": {
+        "type": "object",
+        "required": ["data", "meta"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/SignalList"},
+          "meta": {
+            "type": "object",
+            "required": ["source", "live", "normalized", "query", "hits_total"],
+            "properties": {
+              "source": {"type": "string", "const": "Bluesky"},
+              "live": {"type": "boolean", "const": true},
+              "normalized": {"type": "boolean", "const": true},
+              "query": {"type": "string"},
+              "hits_total": {"type": ["integer", "null"]}
+            }
+          }
+        }
+      },
+      "SourceResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Source"}
+        }
+      },
+      "BiasMethodologyResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "principle", "labels", "display_rules", "initial_provider"
+            ],
+            "properties": {
+              "principle": {"type": "string"},
+              "labels": {"$ref": "#/components/schemas/Strings"},
+              "display_rules": {"$ref": "#/components/schemas/Strings"},
+              "initial_provider": {"type": "string"}
+            }
+          }
+        }
+      },
+      "ScoreMethodologyResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "version", "range", "principle", "weights", "peep", "calibration"
+            ],
+            "properties": {
+              "version": {"type": "string"},
+              "range": {"type": "string"},
+              "principle": {"type": "string"},
+              "weights": {
+                "type": "object",
+                "required": [
+                  "attention", "velocity", "source_breadth",
+                  "community_breadth", "novelty", "confidence"
+                ],
+                "properties": {
+                  "attention": {"type": "number"},
+                  "velocity": {"type": "number"},
+                  "source_breadth": {"type": "number"},
+                  "community_breadth": {"type": "number"},
+                  "novelty": {"type": "number"},
+                  "confidence": {"type": "number"}
+                },
+                "additionalProperties": {"type": "number"}
+              },
+              "peep": {"type": "string"},
+              "calibration": {"type": "string"}
+            }
+          }
+        }
+      },
+      "StreamSnapshot": {
+        "type": "object",
+        "required": [
+          "enabled", "connected", "reconnects", "attempts", "successes",
+          "failures", "signals_produced", "batches", "events_observed",
+          "last_checkpoint_cursor", "checkpoint_failures"
+        ],
+        "properties": {
+          "enabled": {"type": "boolean"},
+          "connected": {"type": "boolean"},
+          "host": {"type": "string"},
+          "last_event_at": {"$ref": "#/components/schemas/Timestamp"},
+          "last_cursor": {"type": "integer"},
+          "last_batch_size": {"type": "integer"},
+          "last_error": {"type": "string"},
+          "retry_in": {"type": "integer", "description": "Nanoseconds"},
+          "reconnects": {"type": "integer"},
+          "last_attempt_at": {"$ref": "#/components/schemas/Timestamp"},
+          "attempts": {"type": "integer"},
+          "successes": {"type": "integer"},
+          "failures": {"type": "integer"},
+          "signals_produced": {"type": "integer"},
+          "batches": {"type": "integer"},
+          "events_observed": {"type": "integer"},
+          "last_checkpoint_cursor": {"type": "integer"},
+          "last_checkpoint_at": {"$ref": "#/components/schemas/Timestamp"},
+          "checkpoint_failures": {"type": "integer"},
+          "last_checkpoint_error": {"type": "string"}
+        }
+      },
+      "ScannerSnapshot": {
+        "type": "object",
+        "required": [
+          "enabled", "running", "signals", "clusters", "trends", "warnings"
+        ],
+        "properties": {
+          "enabled": {"type": "boolean"},
+          "running": {"type": "boolean"},
+          "last_started_at": {"$ref": "#/components/schemas/Timestamp"},
+          "last_success_at": {"$ref": "#/components/schemas/Timestamp"},
+          "last_error": {"type": "string"},
+          "signals": {"type": "integer"},
+          "clusters": {"type": "integer"},
+          "trends": {"type": "integer"},
+          "warnings": {"type": "integer"}
+        }
+      },
+      "SourceSnapshot": {
+        "type": "object",
+        "required": [
+          "id", "name", "kind", "enabled", "cadence", "failures",
+          "cached_signals", "attempts", "successes", "signals_produced",
+          "last_duration", "average_duration", "http_requests",
+          "not_modified", "in_flight"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "kind": {"type": "string"},
+          "policy": {"type": "string"},
+          "url": {"type": "string"},
+          "terms_url": {"type": "string"},
+          "enabled": {"type": "boolean"},
+          "cadence": {"type": "integer", "description": "Nanoseconds"},
+          "last_attempt_at": {"$ref": "#/components/schemas/Timestamp"},
+          "last_success_at": {"$ref": "#/components/schemas/Timestamp"},
+          "next_run_at": {"$ref": "#/components/schemas/Timestamp"},
+          "last_error": {"type": "string"},
+          "failures": {"type": "integer"},
+          "cached_signals": {"type": "integer"},
+          "attempts": {"type": "integer"},
+          "successes": {"type": "integer"},
+          "signals_produced": {"type": "integer"},
+          "last_duration": {"type": "integer", "description": "Nanoseconds"},
+          "average_duration": {"type": "integer", "description": "Nanoseconds"},
+          "http_requests": {"type": "integer"},
+          "not_modified": {"type": "integer"},
+          "in_flight": {"type": "boolean"}
+        }
+      },
+      "StreamHealthResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["jetstream", "scanner", "sources", "window"],
+            "properties": {
+              "jetstream": {"$ref": "#/components/schemas/StreamSnapshot"},
+              "scanner": {"$ref": "#/components/schemas/ScannerSnapshot"},
+              "sources": {
+                "type": ["array", "null"],
+                "items": {"$ref": "#/components/schemas/SourceSnapshot"}
+              },
+              "window": {
+                "type": "object",
+                "required": ["signals"],
+                "properties": {
+                  "signals": {"type": "integer"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "Preferences": {
+        "type": "object",
+        "required": [
+          "sensitivity", "lifecycle", "velocity", "corroboration", "resurfacing"
+        ],
+        "properties": {
+          "sensitivity": {"type": "string"},
+          "lifecycle": {"type": "boolean"},
+          "velocity": {"type": "boolean"},
+          "corroboration": {"type": "boolean"},
+          "resurfacing": {"type": "boolean"}
+        }
+      },
+      "Follow": {
+        "type": "object",
+        "required": ["id", "kind", "value", "display_name", "created_at"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string"},
+          "value": {"type": "string"},
+          "display_name": {"type": "string"},
+          "created_at": {"$ref": "#/components/schemas/Timestamp"}
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "required": [
+          "id", "follow_id", "trend_key", "slug", "name",
+          "kind", "title", "body", "created_at", "read"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "follow_id": {"type": "string"},
+          "trend_key": {"type": "string"},
+          "slug": {"type": "string"},
+          "name": {"type": "string"},
+          "kind": {"type": "string"},
+          "title": {"type": "string"},
+          "body": {"type": "string"},
+          "created_at": {"$ref": "#/components/schemas/Timestamp"},
+          "read": {"type": "boolean"}
+        }
+      },
+      "RadarState": {
+        "type": "object",
+        "required": ["preferences", "follows", "alerts"],
+        "properties": {
+          "preferences": {"$ref": "#/components/schemas/Preferences"},
+          "follows": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/Follow"}
+          },
+          "alerts": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/Alert"}
+          }
+        }
+      },
+      "RadarStateResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/RadarState"}
+        }
+      },
+      "CreateRadarResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["sync_key", "state"],
+            "properties": {
+              "sync_key": {"type": "string", "minLength": 1},
+              "state": {"$ref": "#/components/schemas/RadarState"}
+            }
+          }
+        }
+      },
+      "AddFollowRequest": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": {"type": "string"},
+          "value": {"type": "string", "minLength": 1},
+          "display_name": {"type": "string"}
+        },
+        "additionalProperties": false
+      },
+      "FollowResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Follow"}
+        }
+      },
+      "PreferencesResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Preferences"}
+        }
+      },
+      "Rating": {
+        "type": "object",
+        "required": ["rating"],
+        "properties": {
+          "rating": {"type": "string"}
+        }
+      },
+      "RatingResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Rating"}
+        }
+      },
+      "AlertFeedbackResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": ["object", "null"],
+            "additionalProperties": {"type": "string"}
+          }
+        }
+      },
+      "AlertQuality": {
+        "type": "object",
+        "required": [
+          "total_alerts", "rated", "useful", "noise", "too_late",
+          "useful_rate", "push_attempts", "delivered_alerts", "failed_deliveries"
+        ],
+        "properties": {
+          "total_alerts": {"type": "integer"},
+          "rated": {"type": "integer"},
+          "useful": {"type": "integer"},
+          "noise": {"type": "integer"},
+          "too_late": {"type": "integer"},
+          "useful_rate": {"type": "number"},
+          "push_attempts": {"type": "integer"},
+          "delivered_alerts": {"type": "integer"},
+          "failed_deliveries": {"type": "integer"}
+        }
+      },
+      "AlertQualityResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/AlertQuality"}
+        }
+      },
+      "AlertContext": {
+        "type": "object",
+        "required": [
+          "alert_id", "lifecycle_before", "lifecycle_after",
+          "score_before", "score_after", "velocity_before",
+          "velocity_after", "source_count_before", "source_count_after",
+          "source_breadth_before", "source_breadth_after", "observed_at"
+        ],
+        "properties": {
+          "alert_id": {"type": "string"},
+          "lifecycle_before": {"type": "string"},
+          "lifecycle_after": {"type": "string"},
+          "score_before": {"type": "integer"},
+          "score_after": {"type": "integer"},
+          "velocity_before": {"type": "number"},
+          "velocity_after": {"type": "number"},
+          "source_count_before": {"type": "integer"},
+          "source_count_after": {"type": "integer"},
+          "source_breadth_before": {"type": "number"},
+          "source_breadth_after": {"type": "number"},
+          "observed_at": {"type": "string"}
+        }
+      },
+      "BriefingItem": {
+        "type": "object",
+        "required": [
+          "trend_key", "slug", "name", "latest_at",
+          "alert_count", "kinds", "changes"
+        ],
+        "properties": {
+          "trend_key": {"type": "string"},
+          "slug": {"type": "string"},
+          "name": {"type": "string"},
+          "latest_at": {"type": "string"},
+          "alert_count": {"type": "integer"},
+          "kinds": {"$ref": "#/components/schemas/Strings"},
+          "changes": {"$ref": "#/components/schemas/Strings"},
+          "latest_context": {"$ref": "#/components/schemas/AlertContext"}
+        }
+      },
+      "Briefing": {
+        "type": "object",
+        "required": ["since", "generated_at", "quiet", "items"],
+        "properties": {
+          "since": {"type": "string"},
+          "generated_at": {"type": "string"},
+          "quiet": {"type": "boolean"},
+          "items": {
+            "type": ["array", "null"],
+            "items": {"$ref": "#/components/schemas/BriefingItem"}
+          }
+        }
+      },
+      "BriefingResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {"$ref": "#/components/schemas/Briefing"}
+        }
+      },
+      "PushSubscriptionRequest": {
+        "type": "object",
+        "required": ["endpoint", "p256dh", "auth"],
+        "properties": {
+          "id": {"type": "string"},
+          "endpoint": {"type": "string"},
+          "p256dh": {"type": "string"},
+          "auth": {"type": "string"}
+        },
+        "additionalProperties": false
+      },
+      "PushDeleteRequest": {
+        "type": "object",
+        "required": ["endpoint"],
+        "properties": {
+          "endpoint": {"type": "string"}
+        },
+        "additionalProperties": false
+      },
+      "PushKeyResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["public_key"],
+            "properties": {
+              "public_key": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      },
+      "IDResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
