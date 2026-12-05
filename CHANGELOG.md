@@ -5,6 +5,13 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [0.6.9] - 2026-12-05
+
+### Fixed
+
+- Permanently prohibit Jetstream archive replay. Jetstream v0.2.1 allocates an entire archive segment (about 246 MiB) before yielding events, which crashed every 256 MiB machine with a fatal out-of-memory error one second after start. A configured API key can no longer select replay; a stored cursor now only resumes the public live tail, and stale cursors fall back to the current live tip.
+- Remove the database cursor fallback from the stream health endpoint so it reports only observed in-memory state.
+
 ## [0.6.8] - 2026-12-05
 
 ### Fixed

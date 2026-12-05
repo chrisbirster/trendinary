@@ -206,11 +206,6 @@ func (s *Server) streamHealth(w http.ResponseWriter, r *http.Request) {
 	if s.recent != nil {
 		windowSize = s.recent.Len()
 	}
-	if s.history != nil && snapshot.Stream.LastCursor == 0 {
-		if cursor, ok, err := s.history.Cursor(r.Context(), "atproto-jetstream-v2-posts"); err == nil && ok {
-			snapshot.Stream.LastCursor = cursor
-		}
-	}
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, http.StatusOK, map[string]any{
 		"data": map[string]any{
