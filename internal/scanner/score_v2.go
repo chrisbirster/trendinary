@@ -12,8 +12,12 @@ import (
 	"github.com/chrisbirster/trendinary/internal/model"
 )
 
-// scoreClusterV3 provides the v4 chart semantics while retaining
-// the existing scanner call path.
+// scoreClusterV3 provides the v4 chart semantics with
+// bounded social participation evidence.
+//
+// Raw engagement and historical attention remain
+// unchanged. The participation adjustment applies
+// only to the normalized attention dimension.
 func (s *Scanner) scoreClusterV3(
 	ctx context.Context,
 	current, evidence engine.Cluster,
@@ -58,11 +62,12 @@ func (s *Scanner) scoreClusterV3(
 		),
 	)
 
-	scoringEvidenceProvenance := scoringProvenance(
-		provenanceSummary(
-			evidenceIndependent,
-		),
-	)
+	scoringEvidenceProvenance :=
+		scoringProvenance(
+			provenanceSummary(
+				evidenceIndependent,
+			),
+		)
 
 	displayProvenance :=
 		provenanceSummary(
@@ -97,6 +102,7 @@ func (s *Scanner) scoreClusterV3(
 
 	if calibration.Observations >= 50 &&
 		calibration.AttentionP75 > 0 {
+
 		scale = math.Max(
 			60,
 			math.Min(
@@ -106,11 +112,38 @@ func (s *Scanner) scoreClusterV3(
 		)
 	}
 
-	attention := saturating(
+	baseAttention := saturating(
 		raw.RawAttention,
 		scale,
 	)
 
+	// Use only current observations for participation.
+	// Old rolling evidence may corroborate an entity,
+	// but must not manufacture current social activity.
+	participation :=
+		culturalAttentionForCluster(
+			engine.Cluster{
+				Key:     current.Key,
+				Signals: currentIndependent,
+			},
+			now,
+		)
+
+	attention := baseAttention
+
+	if chartCandidateCluster(current) {
+		attention = adjustCulturalAttention(
+			baseAttention,
+			participation,
+		)
+	}
+
+	// Preserve historical velocity semantics.
+	//
+	// The retained social sample does not establish
+	// complete platform-wide time-window coverage.
+	// Missing older observations therefore must not
+	// produce an additional acceleration bonus.
 	velocity := velocityScore(
 		raw.RawAttention,
 		baseline.AverageAttention,
@@ -188,12 +221,37 @@ func (s *Scanner) scoreClusterV3(
 
 	name := clusterName(current)
 
-	// Classification describes the current trend. It does not
-	// alter attention, confidence or the numerical score.
 	classification := culture.Classify(
 		name,
 		currentIndependent,
 	)
+
+	reason := rollingReasonLabel(
+		raw,
+		evidenceRaw,
+		baseline,
+		velocity,
+	)
+
+	if attention > baseAttention {
+		reason += fmt.Sprintf(
+			" Recent retained social evidence includes "+
+				"%d distinct accounts sharing a topic reference.",
+			participation.SharedActors,
+		)
+	}
+
+	quality := qualityBreakdown(score)
+
+	if attention > baseAttention {
+		quality.WhyWatching = append(
+			quality.WhyWatching,
+			fmt.Sprintf(
+				"%d accounts discussing a shared topic",
+				participation.SharedActors,
+			),
+		)
+	}
 
 	trend := model.Trend{
 		Slug:     current.Key,
@@ -220,12 +278,7 @@ func (s *Scanner) scoreClusterV3(
 			novelty,
 		),
 
-		Reason: rollingReasonLabel(
-			raw,
-			evidenceRaw,
-			baseline,
-			velocity,
-		),
+		Reason: reason,
 
 		Sources: uniqueSources(
 			evidence.Signals,
@@ -236,7 +289,7 @@ func (s *Scanner) scoreClusterV3(
 			now,
 		),
 
-		Quality: qualityBreakdown(score),
+		Quality: quality,
 
 		Provenance: displayProvenance,
 	}
@@ -246,6 +299,9 @@ func (s *Scanner) scoreClusterV3(
 		confidence,
 	)
 
+	// Persist original measured raw attention and
+	// engagement. Do not write the social participation
+	// adjustment into historical engagement metrics.
 	snapshotRaw := raw
 
 	snapshotRaw.SourceCount =

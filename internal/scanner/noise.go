@@ -17,12 +17,8 @@ type noiseResult struct {
 	Suppressed int
 }
 
-// filterDiscoveryNoise applies conservative source-flood and repeated-text
-// controls before O(n²) clustering.
-//
-// Accelerating social observations receive bounded priority within the
-// existing platform flood budget. All original source, author and repeated
-// content controls remain in effect.
+// filterDiscoveryNoise applies conservative source-flood
+// and repeated-text controls before clustering.
 func filterDiscoveryNoise(
 	values []model.Signal,
 ) noiseResult {
@@ -32,7 +28,8 @@ func filterDiscoveryNoise(
 	)
 }
 
-// filterDiscoveryNoiseAt exposes a deterministic clock for replay and tests.
+// filterDiscoveryNoiseAt exposes a deterministic clock
+// for replay and tests.
 func filterDiscoveryNoiseAt(
 	values []model.Signal,
 	now time.Time,
@@ -125,9 +122,6 @@ func filterDiscoveryNoiseAt(
 			continue
 		}
 
-		// Preserve the existing domain flood limit. Promoted social
-		// observations compete within the same allowance instead of
-		// expanding it or displacing other publishers.
 		if domain != "" &&
 			byDomain[domain] >= 60 {
 			suppressed++
@@ -161,9 +155,8 @@ func filterDiscoveryNoiseAt(
 	}
 }
 
-// candidateClusterV2 remains the strict corroboration gate used for quality
-// evaluation and confidence semantics. NewsData may corroborate a fresher
-// observation but may not independently confirm a public trend.
+// candidateClusterV2 remains the strict corroboration
+// gate used for quality evaluation and confidence.
 func candidateClusterV2(
 	cluster engine.Cluster,
 ) bool {
@@ -194,10 +187,10 @@ func candidateClusterV2(
 	return candidateCluster(cluster)
 }
 
-// chartCandidateCluster is deliberately broader than the confirmation gate.
-// The Top 20 is a chart of attention, not a list of already-confirmed facts.
-// Single-source items may chart as EMERGING, while context-only and low-value
-// social observations still cannot manufacture an entry.
+// chartCandidateCluster is broader than the strict
+// confirmation gate. Single-source candidates may
+// chart as emerging, but context-only signals cannot
+// independently manufacture a chart entry.
 func chartCandidateCluster(
 	cluster engine.Cluster,
 ) bool {
@@ -229,46 +222,120 @@ func chartCandidateCluster(
 		hasFreshSignal
 }
 
-// strongestClusters chooses the cheap pre-score shortlist while preventing one
-// closed/algorithmic platform from crowding every other discovery surface out
-// of the durable scoring budget.
-//
-// The cap is soft: when there are not enough alternatives, overflow candidates
-// are backfilled so a single-platform event can still fill an otherwise sparse
-// chart. Open-web candidates are not capped because Web already represents many
-// independent publishers.
+type weightedCandidate struct {
+	cluster engine.Cluster
+	weight  int
+	bucket  string
+}
+
+// strongestClusters preserves the existing call path.
+// The deterministic implementation is also used by
+// the offline replay corpus.
 func strongestClusters(
 	values []engine.Cluster,
 	limit int,
 ) []engine.Cluster {
-	out := append(
-		[]engine.Cluster(nil),
-		values...,
+	return strongestClustersAt(
+		values,
+		limit,
+		time.Now().UTC(),
+	)
+}
+
+func strongestClustersAt(
+	values []engine.Cluster,
+	limit int,
+	now time.Time,
+) []engine.Cluster {
+	if len(values) == 0 {
+		return nil
+	}
+
+	// Calculate every candidate's ranking weight once.
+	// Never run attention extraction inside the sort
+	// comparator.
+	weighted := make(
+		[]weightedCandidate,
+		0,
+		len(values),
 	)
 
+	for _, cluster := range values {
+		base := top20CandidateWeight(
+			cluster,
+		)
+
+		bonus := 0
+
+		if chartCandidateCluster(cluster) {
+			// Avoid attention analysis when a cluster
+			// cannot possibly contain enough evidence.
+			if len(cluster.Signals) >=
+				minCulturalRankingActors {
+
+				attention :=
+					culturalAttentionForCluster(
+						cluster,
+						now,
+					)
+
+				bonus = culturalShortlistBonus(
+					attention,
+				)
+			}
+		}
+
+		weighted = append(
+			weighted,
+			weightedCandidate{
+				cluster: cluster,
+				weight:  base + bonus,
+				bucket: singlePlatformCandidateBucket(
+					cluster,
+				),
+			},
+		)
+	}
+
 	sort.SliceStable(
-		out,
+		weighted,
 		func(i, j int) bool {
-			left :=
-				top20CandidateWeight(out[i])
+			left := weighted[i]
+			right := weighted[j]
 
-			right :=
-				top20CandidateWeight(out[j])
-
-			if left == right {
-				return out[i].Key <
-					out[j].Key
+			if left.weight == right.weight {
+				return left.cluster.Key <
+					right.cluster.Key
 			}
 
-			return left > right
+			return left.weight > right.weight
 		},
 	)
 
 	if limit <= 0 ||
-		len(out) <= limit {
+		len(weighted) <= limit {
+
+		out := make(
+			[]engine.Cluster,
+			0,
+			len(weighted),
+		)
+
+		for _, candidate := range weighted {
+			out = append(
+				out,
+				candidate.cluster,
+			)
+		}
+
 		return out
 	}
 
+	// Preserve the existing approximately 20% cap
+	// per single-platform bucket.
+	//
+	// This remains a soft cap: sparse charts can
+	// backfill from the overflow candidates.
 	perPlatformLimit := (limit + 4) / 5
 
 	if perPlatformLimit < 1 {
@@ -288,17 +355,16 @@ func strongestClusters(
 
 	platformCounts := map[string]int{}
 
-	for _, cluster := range out {
-		bucket :=
-			singlePlatformCandidateBucket(
-				cluster,
-			)
+	for _, candidate := range weighted {
+		bucket := candidate.bucket
 
 		if bucket != "" &&
-			platformCounts[bucket] >= perPlatformLimit {
+			platformCounts[bucket] >=
+				perPlatformLimit {
+
 			overflow = append(
 				overflow,
-				cluster,
+				candidate.cluster,
 			)
 
 			continue
@@ -306,7 +372,7 @@ func strongestClusters(
 
 		selected = append(
 			selected,
-			cluster,
+			candidate.cluster,
 		)
 
 		if bucket != "" {
@@ -362,6 +428,11 @@ func singlePlatformCandidateBucket(
 	return platform
 }
 
+// top20CandidateWeight retains the original baseline
+// ranking calculation.
+//
+// Cultural participation is evaluated separately by
+// strongestClustersAt and does not mutate this formula.
 func top20CandidateWeight(
 	cluster engine.Cluster,
 ) int {
@@ -370,10 +441,9 @@ func top20CandidateWeight(
 			cluster.Signals,
 		)
 
-	provenance :=
-		scoringProvenance(
-			provenanceSummary(values),
-		)
+	provenance := scoringProvenance(
+		provenanceSummary(values),
+	)
 
 	engagement := 0
 
