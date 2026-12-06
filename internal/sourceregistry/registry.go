@@ -67,14 +67,17 @@ func Default() []Entry {
 		{ID: "abc-business", Name: "ABC News · Business", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/moneyheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
 		{ID: "abc-technology", Name: "ABC News · Technology", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/technologyheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
 		{ID: "abc-health", Name: "ABC News · Health", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/healthheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
-		{ID: "abc-most-read", Name: "ABC News · Most Read", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/mostreadstories", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 20 * time.Minute, Enabled: true},
+		// Candidate feeds remain inactive until bounded live endpoint and policy checks pass.
+		{ID: "abc-entertainment", Name: "ABC News · Entertainment", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/entertainmentheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: false},
+		{ID: "abc-gma", Name: "ABC News · Good Morning America", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/gma", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyTermsReview, Cadence: time.Hour, Enabled: false},
+		{ID: "abc-most-read", Name: "ABC News · Most Read", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/mostreadstories", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 20 * time.Minute, Enabled: false},
 
 		// Publisher and public-sector feeds with explicit syndication endpoints.
 		{ID: "techcrunch", Name: "TechCrunch", Kind: "rss", URL: "https://techcrunch.com/feed/", TermsURL: "https://techcrunch.com/rss-terms-of-use/", Policy: PolicyOfficialRSS, Cadence: 20 * time.Minute, Enabled: true},
 		{ID: "nist-news", Name: "NIST · News", Kind: "rss", URL: "https://www.nist.gov/news-events/news/rss.xml", TermsURL: "https://www.nist.gov/coo/nist-rss-feeds", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
 		{ID: "nist-cyber", Name: "NIST · Cybersecurity", Kind: "rss", URL: "https://www.nist.gov/news-events/cybersecurity/rss.xml", TermsURL: "https://www.nist.gov/coo/nist-rss-feeds", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
 		{ID: "nist-it", Name: "NIST · Information Technology", Kind: "rss", URL: "https://www.nist.gov/news-events/information%20technology/rss.xml", TermsURL: "https://www.nist.gov/coo/nist-rss-feeds", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
-		{ID: "jpl-news", Name: "NASA JPL · News", Kind: "rss", URL: "https://www.jpl.nasa.gov/feeds/news/", TermsURL: "https://www.jpl.nasa.gov/rss/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
+		{ID: "jpl-news", Name: "NASA JPL · News", Kind: "rss", URL: "https://www.jpl.nasa.gov/feeds/news/", TermsURL: "https://www.jpl.nasa.gov/rss/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: false},
 		{ID: "jpl-cneos", Name: "NASA JPL · CNEOS", Kind: "rss", URL: "https://cneos.jpl.nasa.gov/feed/news.xml", TermsURL: "https://cneos.jpl.nasa.gov/feed/", Policy: PolicyOfficialRSS, Cadence: 2 * time.Hour, Enabled: true},
 		{ID: "cisa-news", Name: "CISA · News", Kind: "rss", URL: "https://www.cisa.gov/news.xml", TermsURL: "https://www.cisa.gov/news-events", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
 		{ID: "cisa-advisories", Name: "CISA · Cybersecurity Advisories", Kind: "rss", URL: "https://www.cisa.gov/cybersecurity-advisories/all.xml", TermsURL: "https://www.cisa.gov/news-events/cybersecurity-advisories", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
@@ -94,7 +97,7 @@ func Default() []Entry {
 		// Developer ecosystems often surface launches before mainstream coverage.
 		{ID: "go-blog", Name: "Go Blog", Kind: "rss", URL: "https://go.dev/blog/feed.atom", TermsURL: "https://go.dev/blog/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
 		{ID: "node-blog", Name: "Node.js Blog", Kind: "rss", URL: "https://nodejs.org/en/feed/blog.xml", TermsURL: "https://nodejs.org/en/blog", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
-		{ID: "deno-blog", Name: "Deno Blog", Kind: "rss", URL: "https://deno.com/blog/feed.xml", TermsURL: "https://deno.com/blog", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
+		{ID: "deno-blog", Name: "Deno Blog", Kind: "rss", URL: "https://deno.com/blog/feed.xml", TermsURL: "https://deno.com/blog", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: false},
 		{ID: "typescript-blog", Name: "TypeScript Blog", Kind: "rss", URL: "https://devblogs.microsoft.com/typescript/feed/", TermsURL: "https://devblogs.microsoft.com/typescript/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
 		{ID: "swift-blog", Name: "Swift Blog", Kind: "rss", URL: "https://www.swift.org/atom.xml", TermsURL: "https://www.swift.org/blog/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
 		{ID: "vercel-blog", Name: "Vercel Blog", Kind: "rss", URL: "https://vercel.com/atom", TermsURL: "https://vercel.com/blog", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
@@ -103,6 +106,8 @@ func Default() []Entry {
 		{ID: "google-developers", Name: "Google Developers Blog", Kind: "rss", URL: "https://developers.googleblog.com/feeds/posts/default/", TermsURL: "https://developers.googleblog.com/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
 
 		// Visible but never called without explicit contractual/configuration work.
+		// Quarantined after repeated production source failures; explicit opt-in only.
+		{ID: "gdelt", Name: "GDELT", Kind: "api", URL: "https://api.gdeltproject.org/api/v2/doc/doc", TermsURL: "https://www.gdeltproject.org/", Policy: PolicyOfficialAPI, Cadence: 10 * time.Minute, Enabled: false},
 		{ID: "ap-media-api", Name: "Associated Press Media API", Kind: "api", URL: "https://api.ap.org/media/v/", TermsURL: "https://api.ap.org/media/v/docs/Getting_Started_API.htm", Policy: PolicyLicenseRequired, Cadence: time.Hour, Enabled: false},
 		{ID: "youtube-api", Name: "YouTube Data API", Kind: "api", URL: "https://www.googleapis.com/youtube/v3/", TermsURL: "https://developers.google.com/youtube/v3/", Policy: PolicyOfficialAPI, Cadence: time.Hour, Enabled: false},
 		{ID: "newsdata-api", Name: "NewsData", Kind: "api", URL: "https://newsdata.io/api/1/latest", TermsURL: "https://newsdata.io/documentation", Policy: PolicyOfficialAPI, Cadence: 2 * time.Hour, Enabled: false},

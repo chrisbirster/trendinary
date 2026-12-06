@@ -4,6 +4,16 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Fixed
+
+- Quarantine four failing discovery sources while retaining diagnostic identities and historical evidence.
+
+### Added
+
+- Bounded daily quality snapshots and seven-day source contribution reports with offline regression tests. Actual observation collection and Fly memory verification remain operational follow-ups.
+
 
 ## [1.0.0] - 2026-12-06
 
