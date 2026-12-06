@@ -3,7 +3,7 @@
   "info": {
     "title": "Trendinary Public API",
     "version": "1.0.0",
-    "description": "Versioned internet trend discovery, chart intelligence, source metadata and personal Following radar API. The contract is provisional until the v1.0.0 stable release."
+    "description": "Versioned internet trend discovery, chart intelligence, source metadata and personal Following radar API. The contract is stable from v1.0.0 under the compatibility promise in docs/api-stability.md."
   },
   "servers": [
     {
