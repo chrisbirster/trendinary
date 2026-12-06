@@ -1,0 +1,17 @@
+{
+  "day": "YYYY-MM-DD",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "",
+      "category": "",
+      "evidence_url": "",
+      "evidence_kind": "",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
