@@ -30,7 +30,17 @@
           "VIRAL_MOMENT",
           "PARTICIPATORY",
           "SEASONAL",
-          "ENTERTAINMENT"
+          "ENTERTAINMENT",
+          "FOOD",
+          "GAMES",
+          "MUSIC",
+          "DANCE",
+          "LIFESTYLE",
+          "AESTHETIC",
+          "CONSUMER",
+          "TECH",
+          "SECURITY",
+          "PROMOTIONAL"
         ]
       },
       "label": {
@@ -42,8 +52,16 @@
       },
       "first_seen_date": {
         "type": "string",
-        "format": "date",
-        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        "description": "Preserve supplied precision: YYYY-MM for approximate historical month, YYYY-MM-DD for observed day. Never fabricate a day.",
+        "anyOf": [
+          {
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          }
+        ]
       },
       "evidence_url": {
         "type": "string",
