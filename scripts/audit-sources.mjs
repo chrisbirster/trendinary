@@ -452,6 +452,12 @@ export function summarizeChart(rawTrends) {
       name: string(trend.name),
       category,
       publishers: [...domains].sort(),
+      discovery_channels: [...new Set(boundedArray(
+        trend.provenance?.discovery_channels ?? [], MAX_SOURCES, "discovery channels",
+      ).map(value => string(value).trim().toLowerCase()).filter(Boolean))].sort(),
+      platforms: [...new Set(boundedArray(
+        trend.provenance?.platforms ?? [], MAX_SOURCES, "platforms",
+      ).map(value => string(value).trim()).filter(Boolean))].sort(),
     });
   }
 
