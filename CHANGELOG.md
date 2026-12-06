@@ -4,6 +4,26 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+### Added
+
+- Global Voices cultural headline discovery, enabled in the registry with an hourly process-local polling guard, runtime robots check, 10-second crawl delay, 1 MiB feed cap, 20 fresh headlines maximum, original URL and author attribution, no article bodies or media, and an emergency disable switch (#140). Admission rests on operator-provided live endpoint and policy review; live response size and production contribution remain unmeasured.
+- Bounded operator RSS admission diagnostic with offline fixtures (#138), cultural source coverage and admission reviews (#129, #136), and a 30-day trend journal with evidence-linked day-one seed (#137).
+- Existing Mastodon pilot status observations can participate in bounded attention-window discovery; stable identities are platform-namespaced and aggregate tag/link observations excluded (#141). No instance, polling or network expansion.
+
+### Fixed
+
+- Context-only Wikipedia observations and low-information social reactions no longer inflate shortlist weights or bypass the single-platform diversity bucket (#139).
+
+### Evaluation and deferred work
+
+- Controlled replay verifies the newly eligible Mastodon status topic on a synthetic fixture (0/1 to 1/1); it is not live cultural recall. The journal and existing seven-day source audit provide the proposed release evaluation framework. Day one has five leads and zero verified detection outcomes; no completed seven-day comparison or measured production recall improvement is available. Accept the evaluation infrastructure and offline regression coverage for this release instead of claiming a measured live improvement; validate real contribution and recall after deployment.
+- Mastodon expansion to mastodon.online remains proposal-only (#134), pending owner approval, robots/terms review, retry handling and memory evidence.
+- Free Cloudflare WAF rule is documented (#135), not applied; direct Fly origin protection is unresolved. ABC entertainment candidates, Pitchfork, Variety, Billboard, Guardian and Polygon remain unadmitted.
+- Production memory headroom and Global Voices live health must be verified using existing logs and source audit after deployment. Existing Fly memory configuration and public API contract are unchanged. No new dependencies or paid resources.
+
+
 ## [1.0.1] - 2026-12-06
 
 ### Fixed
