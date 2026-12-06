@@ -408,7 +408,7 @@ func buildDiscoverySources(
 		)
 	}
 
-	if os.Getenv("TRENDINARY_GDELT_DISABLED") != "1" {
+	if gdeltEnabled() {
 		add(
 			gdelt.New(
 				nil,
