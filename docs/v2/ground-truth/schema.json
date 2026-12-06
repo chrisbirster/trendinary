@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trendinary v2 ground truth batch",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 200,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "topic",
+      "category",
+      "label",
+      "first_seen_date",
+      "evidence_url",
+      "evidence_kind",
+      "notes"
+    ],
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "category": {
+        "enum": [
+          "INTERNET",
+          "MEME",
+          "VIRAL_SOUND",
+          "VIRAL_MOMENT",
+          "PARTICIPATORY",
+          "SEASONAL",
+          "ENTERTAINMENT"
+        ]
+      },
+      "label": {
+        "enum": [
+          "trend",
+          "non-trend",
+          "negative"
+        ]
+      },
+      "first_seen_date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "evidence_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://[^\\s]+$",
+        "maxLength": 2048
+      },
+      "evidence_kind": {
+        "enum": [
+          "primary",
+          "secondary"
+        ]
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    }
+  }
+}
