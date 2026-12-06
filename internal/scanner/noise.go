@@ -401,10 +401,7 @@ func strongestClustersAt(
 func singlePlatformCandidateBucket(
 	cluster engine.Cluster,
 ) string {
-	values :=
-		independentEvidenceSignals(
-			cluster.Signals,
-		)
+	values := shortlistIndependentEvidence(cluster.Signals)
 
 	provenance :=
 		provenanceSummary(values)
@@ -436,10 +433,7 @@ func singlePlatformCandidateBucket(
 func top20CandidateWeight(
 	cluster engine.Cluster,
 ) int {
-	values :=
-		independentEvidenceSignals(
-			cluster.Signals,
-		)
+	values := shortlistIndependentEvidence(cluster.Signals)
 
 	provenance := scoringProvenance(
 		provenanceSummary(values),
@@ -470,4 +464,16 @@ func top20CandidateWeight(
 		len(values)*10 +
 		provenance.PublisherCount*45 +
 		provenance.PlatformCount*65
+}
+
+ // Context-only observations may explain a trend, but must not improve
+ // shortlist weight or let a single-platform cluster evade diversity.
+func shortlistIndependentEvidence(values []model.Signal) []model.Signal {
+ qualifying := make([]model.Signal,0,len(values))
+ for _, value := range values {
+  if !contextOnlyCandidateSignal(value) && !isLowInformationSocial(value) {
+   qualifying=append(qualifying,value)
+  }
+ }
+ return independentEvidenceSignals(qualifying)
 }

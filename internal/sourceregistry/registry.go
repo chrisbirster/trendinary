@@ -36,6 +36,9 @@ func Default() []Entry {
 		// enrich this feed when Trendinary receives approved access.
 		{ID: "google-trends-us", Name: "Google Trends · Trending Now (US)", Kind: "rss", URL: "https://trends.google.com/trending/rss?geo=US", TermsURL: "https://trends.google.com/trending", Policy: PolicyOfficialRSS, Cadence: 15 * time.Minute, Enabled: true},
 
+		// Operator-reviewed CC BY headline metadata; dedicated parser and polling guard.
+		{ID: "global-voices", Name: "Global Voices", Kind: "rss", URL: "https://globalvoices.org/feed/", TermsURL: "https://globalvoices.org/about/global-voices-attribution-policy/", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: true},
+
 		// WIRED publishes these feeds on its official RSS directory.
 		{ID: "wired-top", Name: "WIRED · Top Stories", Kind: "rss", URL: "https://www.wired.com/feed/rss", TermsURL: "https://www.wired.com/about/rss-feeds/", Policy: PolicyOfficialRSS, Cadence: 20 * time.Minute, Enabled: true},
 		{ID: "wired-business", Name: "WIRED · Business", Kind: "rss", URL: "https://www.wired.com/feed/category/business/latest/rss", TermsURL: "https://www.wired.com/about/rss-feeds/", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},

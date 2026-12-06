@@ -83,8 +83,10 @@ func socialObservation(signal model.Signal) bool {
 		signal.DiscoveryChannel,
 	)
 
-	return domain == "bsky.app" ||
-		channel == "bluesky"
+	if channel == "mastodon" {
+		return strings.HasPrefix(signal.ID, "mastodon-status:")
+	}
+	return domain == "bsky.app" || channel == "bluesky"
 }
 
 func observationActor(
@@ -101,7 +103,10 @@ func observationActor(
 		return ""
 	}
 
-	return actor
+	if strings.EqualFold(signal.DiscoveryChannel, "mastodon") {
+		return "mastodon:" + actor
+	}
+	return "bluesky:" + actor
 }
 
 func observationTime(
