@@ -45,7 +45,15 @@
           "BUSINESS",
           "POLITICS_ECON",
           "POLITICS_LOCAL",
-          "NEWS"
+          "NEWS",
+          "ACTIVISM",
+          "SLANG",
+          "FASHION",
+          "WORKPLACE",
+          "FINANCE",
+          "APPS",
+          "SCIENCE",
+          "SPORTS_LOCAL"
         ]
       },
       "label": {
