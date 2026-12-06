@@ -29,3 +29,20 @@ of external platforms, paid APIs, or scheduled infrastructure added.
 Day 1 is a web-researched seed, not direct TikTok observation. Production
 chart retrieval was unavailable in this session; all outcomes unknown.
 The five historical regression examples remain separate from this journal.
+
+## Day 2 — December 6, 2026
+
+Operator-supplied capture of https://trendinary.com/api/v1/trends at
+2026-12-06T12:10:53Z (07:10:53 ET). The public chart contained 12 entries,
+ranks 1–12, all labeled INTERNET. Reported examples include the joint
+Anthropic/OpenAI cryptography statement, Mike Waltz, PS5 PRO purchase,
+keyboard art, TypeScript 6.0 Beta, CISA KEV additions and Node.js 22.23.5.
+These are examples, not a reconstructed complete chart.
+
+Five secondary-report leads were selected before inspecting the chart.
+The public chart showed 0 of 5 leads at capture time. This is observed
+chart absence, not an established discovery failure or 0% observable
+recall: all five have unknown observability and unknown failure stage.
+The entry's detected=no refers only to public chart visibility at that
+instant. No raw adapter or candidate evidence was supplied. The capture
+is operator-reported, not an independently fetched audit artifact.
