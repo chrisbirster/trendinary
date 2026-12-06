@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-05",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Spotify Wrapped Audio Twin",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://newsroom.spotify.com/2026-12-02/wrapped-audio-twin/",
+      "evidence_kind": "primary launch announcement",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Vlogmas 2026",
+      "category": "SEASONAL",
+      "evidence_url": "https://lightreel.ai/blogs/whats-trending-on-tiktok",
+      "evidence_kind": "secondary weekly report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Babydoll family dance",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.convosight.com/tools/moments/us",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "2016 makeup recreations",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.convosight.com/tools/moments/us",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Elf on the Shelf nightly setups",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.convosight.com/tools/moments/trends/2026-12",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
