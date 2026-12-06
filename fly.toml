@@ -17,6 +17,7 @@ primary_region = "iad"
   TRENDINARY_ENRICH_CLUSTERS = "8"
   TRENDINARY_BLUESKY_LIMIT = "20"
   TRENDINARY_TREND_LIMIT = "20"
+  TRENDINARY_MASTODON_INSTANCES = "mastodon.social,mastodon.online"
 
 [http_service]
   internal_port = 8080

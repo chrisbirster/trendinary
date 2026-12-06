@@ -66,3 +66,7 @@ Decision: Chris must approve the second instance and request accounting
 after the outstanding policy and memory gates pass. Keep production
 TRENDINARY_MASTODON_INSTANCES unchanged. Emergency disable remains
 TRENDINARY_MASTODON_DISABLED=1.
+
+## Approved implementation — 2026-12-06
+
+Chris approved mastodon.online. Operator live checks: robots permits trends for Trendinary's non-training agent; registered-user terms reviewed for unauthenticated public trends; tags endpoint returned JSON. No account, media or timeline collection. Operator reports last-hour Fly dashboard total 209.8 MB, average used 77 MB, peak 95 MB, zero swap. These are supplied baseline observations, not post-expansion measurements. The historical proposal above is superseded for admission. Production manifest selects both origins; an existing Fly secret of the same name may override the manifest, so verify effective configuration during deployment. Keep one existing collector and verify six endpoints, deduplication, memory and rate-limit responses. Roll back to mastodon.social or disable on policy denial, repeated 429 or memory pressure. Per-process limits reset on restart; do not scale out collectors. Registered-user terms alone are not a blanket license to redistribute user posts; retain existing limited discovery purpose and review deletion/retention. Longer Retry-After handling remains follow-up; stop collection on repeated throttling.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -702,4 +703,23 @@ func TestMastodonConcurrentPollDoesNotOverlap(
 			got,
 		)
 	}
+}
+
+func TestApprovedProductionMastodonPair(t *testing.T) {
+ data, err := os.ReadFile("../../fly.toml")
+ if err != nil { t.Fatal(err) }
+ const pair = "mastodon.social,mastodon.online"
+ if !strings.Contains(string(data), "TRENDINARY_MASTODON_INSTANCES = \""+pair+"\"") { t.Fatal("approved pair missing") }
+ values, err := configuredMastodonSources(pair,false,"machine-a","machine-a",nil)
+ if err != nil || len(values)!=6 { t.Fatalf("pair: %d %v",len(values),err) }
+ seen:=map[string]bool{}
+ for _,v:=range values {
+  if seen[v.meta.ID] || v.meta.Cadence!=30*time.Minute || v.meta.DiscoveryTimeout!=mastodonDiscoveryTimeout { t.Fatalf("invalid registration %+v",v.meta) }
+  seen[v.meta.ID]=true
+ }
+ for _,host:=range []string{"mastodon.social","mastodon.online"} {
+  for _,kind:=range []string{"tags","statuses","links"} {
+   if !seen["mastodon:"+host+":"+kind] {t.Fatal("missing endpoint",host,kind)}
+  }
+ }
 }
