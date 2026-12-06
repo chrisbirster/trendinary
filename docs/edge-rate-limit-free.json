@@ -1,0 +1,12 @@
+{
+  "status": "proposed",
+  "expression": "starts_with(http.request.uri.path, \"/api/v1/\")",
+  "characteristics": [
+    "ip.src"
+  ],
+  "period": 10,
+  "requests_per_period": 100,
+  "mitigation_timeout": 10,
+  "action": "block",
+  "expected_status": 429
+}
