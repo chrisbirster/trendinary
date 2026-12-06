@@ -67,6 +67,9 @@ func Default() []Entry {
 		{ID: "abc-business", Name: "ABC News · Business", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/moneyheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
 		{ID: "abc-technology", Name: "ABC News · Technology", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/technologyheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
 		{ID: "abc-health", Name: "ABC News · Health", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/healthheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 30 * time.Minute, Enabled: true},
+		// Candidate feeds remain inactive until bounded live endpoint and policy checks pass.
+		{ID: "abc-entertainment", Name: "ABC News · Entertainment", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/entertainmentheadlines", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: time.Hour, Enabled: false},
+		{ID: "abc-gma", Name: "ABC News · Good Morning America", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/gma", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyTermsReview, Cadence: time.Hour, Enabled: false},
 		{ID: "abc-most-read", Name: "ABC News · Most Read", Kind: "rss", URL: "https://feeds.abcnews.com/abcnews/mostreadstories", TermsURL: "https://abcnews.go.com/Site/page/rss-feeds-3520115", Policy: PolicyOfficialRSS, Cadence: 20 * time.Minute, Enabled: false},
 
 		// Publisher and public-sector feeds with explicit syndication endpoints.
