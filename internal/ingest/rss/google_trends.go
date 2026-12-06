@@ -23,7 +23,32 @@ const (
 )
 
 var approximateTrafficPattern = regexp.MustCompile(
-	`^[0-9][0-9,.]*[KkMm]?\+?$`,
+	`^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?[KkMm]?\+?package rss
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"net/url"
+	"regexp"
+	"strings"
+
+	"github.com/chrisbirster/trendinary/internal/model"
+)
+
+const (
+	maxGoogleTrendsItems = 40
+	maxRelatedNewsItems  = 3
+	maxTrafficBytes      = 32
+
+	googleTrendsNamespace = "https://trends.google.com/trending/rss"
+)
+
+var approximateTrafficPattern = regexp.MustCompile(
+	,
 )
 
 type googleTrendItem struct {
@@ -33,10 +58,51 @@ type googleTrendItem struct {
 	NewsItems []googleNewsItem `xml:"news_item"`
 }
 
+// UnmarshalXML retains at most three distinct valid related links and
+// skips the remainder without growing a slice proportional to the feed.
+func (item *googleTrendItem) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	seen := make(map[string]bool, maxRelatedNewsItems)
+	for {
+		token, err := d.Token()
+		if err != nil {
+			return err
+		}
+		switch v := token.(type) {
+		case xml.StartElement:
+			switch {
+			case v.Name.Space == "" && v.Name.Local == "title":
+				err = d.DecodeElement(&item.Title, &v)
+			case v.Name.Space == "" && v.Name.Local == "pubDate":
+				err = d.DecodeElement(&item.PubDate, &v)
+			case v.Name.Space == googleTrendsNamespace && v.Name.Local == "approx_traffic":
+				err = d.DecodeElement(&item.Traffic, &v)
+			case v.Name.Space == googleTrendsNamespace && v.Name.Local == "news_item" && len(item.NewsItems) < maxRelatedNewsItems:
+				var news googleNewsItem
+				err = d.DecodeElement(&news, &v)
+				link := googleNewsURL(news.URL)
+				title := strings.TrimSpace(news.Title)
+				if err == nil && link != "" && title != "" && len(title) <= 256 && !seen[link] {
+					seen[link] = true
+					item.NewsItems = append(item.NewsItems, news)
+				}
+			default:
+				err = d.Skip()
+			}
+			if err != nil {
+				return err
+			}
+		case xml.EndElement:
+			if v.Name == start.Name {
+				return nil
+			}
+		}
+	}
+}
+
 type googleNewsItem struct {
-	Title  string `xml:"news_item_title"`
-	URL    string `xml:"news_item_url"`
-	Source string `xml:"news_item_source"`
+	Title  string `xml:"https://trends.google.com/trending/rss news_item_title"`
+	URL    string `xml:"https://trends.google.com/trending/rss news_item_url"`
+	Source string `xml:"https://trends.google.com/trending/rss news_item_source"`
 }
 
 func isGoogleTrendsFeed(feed string) bool {
@@ -47,7 +113,8 @@ func isGoogleTrendsFeed(feed string) bool {
 	}
 
 	return u.Scheme == "https" &&
-		u.Hostname() == "trends.google.com" &&
+		u.Host == "trends.google.com" &&
+		u.User == nil &&
 		u.Path == "/trending/rss"
 }
 
