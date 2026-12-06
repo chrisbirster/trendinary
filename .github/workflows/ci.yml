@@ -98,6 +98,9 @@ jobs:
             ./internal/httpapi \
             -run '^TestOpenAPI'
 
+      - name: Verify offline source audit and quality snapshots
+        run: node --test scripts/audit-sources.test.mjs scripts/quality-snapshot.test.mjs
+
       - name: Verify production smoke syntax and behavior
         run: |
           bash -n .github/scripts/production-smoke.sh
