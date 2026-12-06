@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-06",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-06T12:10:53Z",
+  "observations": [
+    {
+      "topic": "Jingle Bell Brazil dance",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://dance.shipr.gg/ai/jingle-bell-brazil-dance",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "My Moon My Meow cat version",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://on4t.com/blog/what-is-the-my-moon-my-meow-tiktok-trend-the-cat-version-explained",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Report to the North Pole for Work",
+      "category": "SEASONAL",
+      "evidence_url": "https://virlo.ai/trends/report-to-the-north-pole-for-work",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Advent calendar craze",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.axios.com/2026/12/06/advent-calendar-viral-videos-beauty",
+      "evidence_kind": "news report (secondary)",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Tate McRae Housewife dance",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://on4t.com/blog/what-is-the-housewife-dance-on-tiktok-tate-mcraes-trend-explained",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
