@@ -23,32 +23,7 @@ const (
 )
 
 var approximateTrafficPattern = regexp.MustCompile(
-	`^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?[KkMm]?\+?package rss
-
-import (
-	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/xml"
-	"fmt"
-	"io"
-	"net/url"
-	"regexp"
-	"strings"
-
-	"github.com/chrisbirster/trendinary/internal/model"
-)
-
-const (
-	maxGoogleTrendsItems = 40
-	maxRelatedNewsItems  = 3
-	maxTrafficBytes      = 32
-
-	googleTrendsNamespace = "https://trends.google.com/trending/rss"
-)
-
-var approximateTrafficPattern = regexp.MustCompile(
-	,
+	`^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?[KkMm]?\+?$`,
 )
 
 type googleTrendItem struct {
