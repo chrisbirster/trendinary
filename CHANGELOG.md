@@ -4,6 +4,18 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-06
+
+### Changed
+
+- Configure the operator-approved mastodon.online instance alongside mastodon.social in the Fly deployment manifest (#144). Both instances share one Mastodon platform for corroboration; canonical federated status copies remain deduplicated.
+- Preserve the existing robots checks, unauthenticated public trends endpoints, 10 results per endpoint, 30-minute minimum process-local polling interval, 2 MiB response cap and 5-second request timeout. No media fetching, new dependencies or paid resources.
+
+### Operational verification
+
+- Admission is based on operator-provided live robots, terms, tags endpoint and baseline Fly memory checks. Post-expansion source health and memory remain to be verified after deployment. An existing Fly secret may override the manifest; verify effective instance configuration and keep one existing collector. Longer Retry-After handling remains deferred; monitor throttling and roll back or disable collection if necessary. Cloudflare dashboard rule remains deferred.
+
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
