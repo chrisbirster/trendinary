@@ -1,0 +1,272 @@
+[
+  {
+    "topic": "Rickrolling",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2007-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Rickrolling",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Ugly Christmas sweater",
+    "category": "SEASONAL",
+    "label": "trend",
+    "first_seen_date": "2011-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Christmas_jumper",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Pumpkin spice latte",
+    "category": "FOOD",
+    "label": "trend",
+    "first_seen_date": "2003-10",
+    "evidence_url": "https://en.wikipedia.org/wiki/Pumpkin_spice_latte",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "The Dress (white and gold)",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2015-02",
+    "evidence_url": "https://en.wikipedia.org/wiki/The_dress",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Pokémon Go",
+    "category": "GAMES",
+    "label": "trend",
+    "first_seen_date": "2016-07",
+    "evidence_url": "https://en.wikipedia.org/wiki/Pok%C3%A9mon_Go",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Among Us",
+    "category": "GAMES",
+    "label": "trend",
+    "first_seen_date": "2020-09",
+    "evidence_url": "https://en.wikipedia.org/wiki/Among_Us",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Squid Game",
+    "category": "ENTERTAINMENT",
+    "label": "trend",
+    "first_seen_date": "2021-09",
+    "evidence_url": "https://en.wikipedia.org/wiki/Squid_Game",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Gen Z stare",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2022-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Gen_Z_stare",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Distracted boyfriend meme",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2017-08",
+    "evidence_url": "https://en.wikipedia.org/wiki/Distracted_boyfriend",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Brat summer",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2024-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/Brat_summer",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Moo Deng pygmy hippo",
+    "category": "ANIMALS",
+    "label": "trend",
+    "first_seen_date": "2024-09",
+    "evidence_url": "https://en.wikipedia.org/wiki/Moo_Deng",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Skibidi Toilet",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2023-02",
+    "evidence_url": "https://en.wikipedia.org/wiki/Skibidi_Toilet",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cha Cha Slide challenge",
+    "category": "DANCE",
+    "label": "trend",
+    "first_seen_date": "2019-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cha_Cha_Slide",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Sea shanty TikTok Wellerman",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2021-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Wellerman",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Nyan Cat",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2011-04",
+    "evidence_url": "https://en.wikipedia.org/wiki/Nyan_Cat",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Spotify Wrapped sharing",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2016-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Spotify_Wrapped",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Dubai chocolate",
+    "category": "FOOD",
+    "label": "trend",
+    "first_seen_date": "2023-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Dubai_chocolate",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Labubu dolls craze",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "2025-04",
+    "evidence_url": "https://en.wikipedia.org/wiki/Labubu",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Veeam Data Platform v13.2 Expands Platform Support and Advances Data Resilience from Protection to Proven Recovery",
+    "category": "TECH",
+    "label": "negative",
+    "first_seen_date": "2026-12-01",
+    "evidence_url": "https://www.veeam.com/company/press-release/veeam-data-platform-v13-2-expands-platform-support-and-advances-data-resilience-from-protection-to-proven-recovery.html",
+    "evidence_kind": "secondary",
+    "notes": "Routine software release announcement; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "The Kroger Co. - Kroger Reports Third Quarter 2026 Results and Updates Guidance for 2026",
+    "category": "BUSINESS",
+    "label": "negative",
+    "first_seen_date": "2026-12-03",
+    "evidence_url": "https://ir.kroger.com/news/news-details/2026/Kroger-Reports-Third-Quarter-2026-Results-and-Updates-Guidance-for-2026/default.aspx",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary earnings news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Noom and Novo Collaborate to Bring Obesity Treatments to",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-01",
+    "evidence_url": "https://www.globenewswire.com/news-release/2026/12/01/3412870/0/en/noom-and-novo-collaborate-to-bring-obesity-treatments-to-noom-s-integrated-care-platform.html",
+    "evidence_kind": "secondary",
+    "notes": "Corporate press release; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Botswana central bank maintains key rate on subdued economy | CNBC Africa",
+    "category": "POLITICS_ECON",
+    "label": "negative",
+    "first_seen_date": "2026-12-03",
+    "evidence_url": "https://www.cnbcafrica.com/2026/botswana-central-bank-maintains-key-rate-on-subdued-economy",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary economic news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "St. Paul City Council amends, passes 2027 city budget  | MPR News",
+    "category": "POLITICS_LOCAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-03",
+    "evidence_url": "https://www.mprnews.org/story/2026/12/03/st-paul-city-council-amends-passes-2027-city-budget",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary local government news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Django Patches 'Django4Shell' Flaw Leading to RCE - SecurityWeek",
+    "category": "SECURITY",
+    "label": "negative",
+    "first_seen_date": "2026-12-03",
+    "evidence_url": "https://www.securityweek.com/django-patches-django4shell-flaw-leading-to-rce/",
+    "evidence_kind": "secondary",
+    "notes": "Routine security advisory; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "vivo X500 series and Watch GT 2 go on sale in India - GSMArena.com news",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-03",
+    "evidence_url": "https://www.gsmarena.com/vivo_x500_x500_pro_x500_pro_max_watch_gt_2_india_price_sale_date-news-75748.php",
+    "evidence_kind": "secondary",
+    "notes": "Product launch announcement; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Best Sales Today: 200+ Deals & Promo Codes — Nicole Simonek",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-02",
+    "evidence_url": "https://www.nicolesimonek.com/blog/best-sales-today",
+    "evidence_kind": "secondary",
+    "notes": "Promotional content; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "National Weather Service: Tornado warnings issued as storms hit Mississippi",
+    "category": "NEWS",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://apnews.com/article/tornado-mississippi-storm-0d84d99bf1c8619888bd9695e3ac00b2",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary weather news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "15 JUDGMENT, State of California v. United States Department of Transportation",
+    "category": "NEWS",
+    "label": "negative",
+    "first_seen_date": "2026-12-04",
+    "evidence_url": "https://storage.courtlistener.com/recap/gov.uscourts.wawd.356305/gov.uscourts.wawd.356305.71.1.pdf",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary legal news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "How major US stock indexes fared Friday 12/4/2026",
+    "category": "BUSINESS",
+    "label": "negative",
+    "first_seen_date": "2026-12-04",
+    "evidence_url": "https://apnews.com/article/stocks-dow-nasdaq-wall-street-3bc4ddd96bd53fd0f3b81dafae86ad06",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary market recap; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "News | Frida • A world-class dynamic instrumentation toolkit",
+    "category": "TECH",
+    "label": "negative",
+    "first_seen_date": "2026-11-30",
+    "evidence_url": "https://frida.re/news/",
+    "evidence_kind": "secondary",
+    "notes": "Routine open source release; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  }
+]

@@ -40,7 +40,12 @@
           "CONSUMER",
           "TECH",
           "SECURITY",
-          "PROMOTIONAL"
+          "PROMOTIONAL",
+          "ANIMALS",
+          "BUSINESS",
+          "POLITICS_ECON",
+          "POLITICS_LOCAL",
+          "NEWS"
         ]
       },
       "label": {
