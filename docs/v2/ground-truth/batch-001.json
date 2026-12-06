@@ -1,0 +1,209 @@
+[
+  {
+    "topic": "Ice Bucket Challenge",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2014-07",
+    "evidence_url": "https://en.wikipedia.org/wiki/Ice_Bucket_Challenge",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Dalgona coffee",
+    "category": "FOOD",
+    "label": "trend",
+    "first_seen_date": "2020-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/Dalgona_coffee",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Wordle",
+    "category": "GAMES",
+    "label": "trend",
+    "first_seen_date": "2022-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Wordle",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Barbenheimer",
+    "category": "ENTERTAINMENT",
+    "label": "trend",
+    "first_seen_date": "2023-07",
+    "evidence_url": "https://en.wikipedia.org/wiki/Barbenheimer",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Bernie Sanders mittens meme",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2021-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Bernie_Sanders_mittens_meme",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Harlem Shake meme",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2013-02",
+    "evidence_url": "https://en.wikipedia.org/wiki/Harlem_Shake_(meme)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Planking",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2011-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Planking_(fad)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Gangnam Style",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2012-07",
+    "evidence_url": "https://en.wikipedia.org/wiki/Gangnam_Style?repost=",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Mannequin Challenge",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2016-11",
+    "evidence_url": "https://en.wikipedia.org/wiki/Mannequin_Challenge",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Tide Pod Challenge",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2018-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Consumption_of_Tide_Pods",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Savage Love dance",
+    "category": "DANCE",
+    "label": "trend",
+    "first_seen_date": "2020-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/Savage_Love_(Laxed_%E2%80%93_Siren_Beat)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Ratatouille TikTok musical",
+    "category": "ENTERTAINMENT",
+    "label": "trend",
+    "first_seen_date": "2020-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Ratatouille_the_Musical",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Girl dinner",
+    "category": "FOOD",
+    "label": "trend",
+    "first_seen_date": "2023-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Girl_dinner",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Hot girl walk",
+    "category": "LIFESTYLE",
+    "label": "trend",
+    "first_seen_date": "2022-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Hot_Girl_Walk",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cottagecore aesthetic",
+    "category": "AESTHETIC",
+    "label": "trend",
+    "first_seen_date": "2020-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cottagecore",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Slime craze",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "2017-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/Slime_(homemade_toy)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Fidget spinner craze",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "2017-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Fidget_spinner",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Tiger King Netflix craze",
+    "category": "ENTERTAINMENT",
+    "label": "trend",
+    "first_seen_date": "2020-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/Tiger_King",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Node.js 22.23.5 (LTS) release",
+    "category": "TECH",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://trendinary.com/api/v1/trends",
+    "evidence_kind": "primary",
+    "notes": "Routine software release; supplied evidence_kind: observed on Trendinary public chart 2026-12-06 12:10Z (operator-reported chart observation, not direct evidence of public attention)"
+  },
+  {
+    "topic": "CISA adds three known exploited vulnerabilities to catalog",
+    "category": "SECURITY",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://trendinary.com/api/v1/trends",
+    "evidence_kind": "primary",
+    "notes": "Routine agency bulletin; supplied evidence_kind: observed on Trendinary public chart 2026-12-06 12:10Z (operator-reported chart observation, not direct evidence of public attention)"
+  },
+  {
+    "topic": "Announcing TypeScript 6.0 Beta",
+    "category": "TECH",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://trendinary.com/api/v1/trends",
+    "evidence_kind": "primary",
+    "notes": "Company/project announcement, publication alone is not participation; supplied evidence_kind: observed on Trendinary public chart 2026-12-06 12:10Z (operator-reported chart observation, not direct evidence of public attention)"
+  },
+  {
+    "topic": "MAI-Transcribe-2.5 now available on AI Gateway",
+    "category": "TECH",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://trendinary.com/api/v1/trends",
+    "evidence_kind": "primary",
+    "notes": "Product availability announcement; supplied evidence_kind: observed on Trendinary public chart 2026-12-06 12:10Z (operator-reported chart observation, not direct evidence of public attention)"
+  },
+  {
+    "topic": "Mail-in repair shop promo video (customers are insane)",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://trendinary.com/api/v1/trends",
+    "evidence_kind": "primary",
+    "notes": "Business promotional video that reached the chart; supplied evidence_kind: observed on Trendinary public chart 2026-12-06 12:10Z (operator-reported chart observation, not direct evidence of public attention)"
+  }
+]
