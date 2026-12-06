@@ -5,6 +5,13 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 ## [Unreleased]
 
 
+## [1.0.0] - 2026-12-06
+
+### Changed
+
+- First stable release. The /api/v1 contract (docs/openapi.yaml) is now stable under docs/api-stability.md.
+- No functional changes since 1.0.0-rc.1.
+
 ## [1.0.0-rc.1] - 2026-12-05
 
 ### Added
