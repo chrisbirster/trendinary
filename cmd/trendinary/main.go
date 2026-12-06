@@ -343,6 +343,17 @@ func buildDiscoverySources(
 
 	if os.Getenv("TRENDINARY_RSS_DISABLED") != "1" {
 		for _, entry := range sourceregistry.EnabledRSS() {
+			if entry.ID == "global-voices" {
+				if os.Getenv("TRENDINARY_GLOBAL_VOICES_DISABLED") != "1" {
+					add(rss.NewGlobalVoices(nil), scanner.SourceMetadata{
+						ID: entry.ID, Name: entry.Name, Kind: entry.Kind,
+						Policy: string(entry.Policy), URL: entry.URL,
+						TermsURL: entry.TermsURL, Cadence: entry.Cadence,
+						DiscoveryTimeout: 25 * time.Second,
+					})
+				}
+				continue
+			}
 			add(
 				rss.NewFeed(
 					nil,
