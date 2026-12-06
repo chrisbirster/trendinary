@@ -1,0 +1,452 @@
+[
+  {
+    "topic": "Keyboard Cat",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2009-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/Keyboard_Cat",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Double Rainbow video",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2010-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Double_Rainbow_(viral_video)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Kony 2012",
+    "category": "ACTIVISM",
+    "label": "trend",
+    "first_seen_date": "2012-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/Kony_2012",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Doge meme",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2013-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Doge_%28meme%29",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cinnamon challenge",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2012-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cinnamon_challenge",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cup song",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2012-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cups_(song)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Floss dance",
+    "category": "DANCE",
+    "label": "trend",
+    "first_seen_date": "2018-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Floss_(dance)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Bottle flip challenge",
+    "category": "PARTICIPATORY",
+    "label": "trend",
+    "first_seen_date": "2016-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Bottle_flipping",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Ice Spice Munch",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2022-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Munch_(Feelin%27_U)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "In My Feelings challenge",
+    "category": "DANCE",
+    "label": "trend",
+    "first_seen_date": "2018-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/In_My_Feelings_(song)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Fortnite emotes",
+    "category": "GAMES",
+    "label": "trend",
+    "first_seen_date": "2018-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Orange_Justice",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cheugy",
+    "category": "SLANG",
+    "label": "trend",
+    "first_seen_date": "2021-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cheugy",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Gatekeep gaslight girlboss",
+    "category": "SLANG",
+    "label": "trend",
+    "first_seen_date": "2022-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/Girlboss",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Hydro Flask VSCO girl",
+    "category": "FASHION",
+    "label": "trend",
+    "first_seen_date": "2019-08",
+    "evidence_url": "https://en.wikipedia.org/wiki/VSCO_girl",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "OK Boomer",
+    "category": "SLANG",
+    "label": "trend",
+    "first_seen_date": "2019-11",
+    "evidence_url": "https://en.wikipedia.org/wiki/OK_boomer",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Karen meme",
+    "category": "MEME",
+    "label": "trend",
+    "first_seen_date": "2020-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Karen_(slang)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Coronavirus sourdough baking",
+    "category": "FOOD",
+    "label": "trend",
+    "first_seen_date": "2020-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/Pandemic_baking",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Zoom fatigue",
+    "category": "WORKPLACE",
+    "label": "trend",
+    "first_seen_date": "2020-04",
+    "evidence_url": "https://en.wikipedia.org/wiki/Zoom_fatigue",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Gamestop short squeeze",
+    "category": "FINANCE",
+    "label": "trend",
+    "first_seen_date": "2021-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/GameStop_short_squeeze",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "NFT Bored Ape",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "2021-04",
+    "evidence_url": "https://en.wikipedia.org/wiki/Bored_Ape",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "BeReal app",
+    "category": "APPS",
+    "label": "trend",
+    "first_seen_date": "2022-04",
+    "evidence_url": "https://en.wikipedia.org/wiki/BeReal",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Threads app launch",
+    "category": "APPS",
+    "label": "trend",
+    "first_seen_date": "2023-07",
+    "evidence_url": "https://en.wikipedia.org/wiki/Threads_%28social_network%29",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Kendrick Lamar Not Like Us",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2024-05",
+    "evidence_url": "https://en.wikipedia.org/wiki/Not_Like_Us",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cocaine Bear",
+    "category": "ENTERTAINMENT",
+    "label": "trend",
+    "first_seen_date": "2023-02",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cocaine_Bear",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Taylor Swift Eras Tour",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2023-03",
+    "evidence_url": "https://en.wikipedia.org/wiki/The_Eras_Tour",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Pink Pony Club Chappell Roan",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2024-08",
+    "evidence_url": "https://en.wikipedia.org/wiki/Pink_Pony_Club",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Sabrina Carpenter Espresso",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2024-04",
+    "evidence_url": "https://en.wikipedia.org/wiki/Espresso_(song)",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Hot Ones show",
+    "category": "ENTERTAINMENT",
+    "label": "trend",
+    "first_seen_date": "2015-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Hot_Ones",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate (month); evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Capital Power Announces Agreement to Be Acquired by Apollo Funds and CPP Investments in $14 Billion All-Cash Transaction",
+    "category": "BUSINESS",
+    "label": "negative",
+    "first_seen_date": "2026-12-03",
+    "evidence_url": "https://www.capitalpower.com/media/media_releases/capital-power-announces-agreement-to-be-acquired-by-apollo-funds-and-cpp-investments-in-14-billion-all-cash-transaction/",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary corporate news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Guidewire (GWRE) Q1 2027 Earnings Call Transcript | The Motley Fool",
+    "category": "BUSINESS",
+    "label": "negative",
+    "first_seen_date": "2026-12-04",
+    "evidence_url": "https://www.fool.com/earnings/call-transcripts/2026/12/04/guidewire-gwre-q1-2027-earnings-call-transcript/",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary earnings material; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "BLUE CHIP GROUP ISSUES ALLERGY ALERT ON UNDECLARED WHEAT IN AUGASON FARMS VEGETABLE MEDLEY | FDA",
+    "category": "NEWS",
+    "label": "negative",
+    "first_seen_date": "2026-12-04",
+    "evidence_url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/blue-chip-group-issues-allergy-alert-undeclared-wheat-augason-farms-vegetable-medley?permalink=94D96C074CBB44921738AA04008A2406F164C2F26E0FEB5992761896FE4D33A6",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary recall notice; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Aplin",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://jobs.aplin.com/?post_type=job_listing",
+    "evidence_kind": "secondary",
+    "notes": "Hiring promotion; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "241+ Best Cyber Monday Deals Still Available From Amazon, Walmart and More",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-11-30",
+    "evidence_url": "https://www.nbcnews.com/select/shopping/best-cyber-monday-deals-11-30-2026-rcna611892",
+    "evidence_kind": "secondary",
+    "notes": "Shopping deals roundup; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Registrar’s Office Certifies Results of November 3, 2026, General Election | County of Riverside, CA",
+    "category": "POLITICS_LOCAL",
+    "label": "negative",
+    "first_seen_date": "2026-11-30",
+    "evidence_url": "https://rivco.gov/news/registrars-office-certifies-results-november-3-2026-general-election",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary election administration news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "NASA’s Europa Clipper Successfully Completes Earth Gravity Assist - NASA Science",
+    "category": "SCIENCE",
+    "label": "negative",
+    "first_seen_date": "2026-12-04",
+    "evidence_url": "https://science.nasa.gov/blogs/europa-clipper/2026/12/03/nasas-europa-clipper-successfully-completes-earth-gravity-assist/",
+    "evidence_kind": "secondary",
+    "notes": "Routine agency update; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Pipelines API V1 Sunset: December 4, 2026",
+    "category": "TECH",
+    "label": "negative",
+    "first_seen_date": "2026-12-04",
+    "evidence_url": "https://developers.hubspot.com/changelog/pipelines-api-v1-sunset",
+    "evidence_kind": "secondary",
+    "notes": "Routine developer notice; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Football: 2026 Class 5A state football playoff final results - Sentinel Colorado",
+    "category": "SPORTS_LOCAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://sentinelcolorado.com/sports/preps/boys-football/football-2026-class-5a-state-football-playoff-scoreboard-schedule/",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary local sports result; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Newsroom -  - UAH researcher wins $3.67 million NIH grant to battle emerging viral brain infections caused by alphavirus",
+    "category": "NEWS",
+    "label": "negative",
+    "first_seen_date": "2026-12-05",
+    "evidence_url": "https://www.uah.edu/newsroom/feature-stories/20551-uah-researcher-wins-3-67-million-nih-grant-to-battle-emerging-viral-brain-infections-caused-by-alphaviruses",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary institutional news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "SilkAir to take over SIA’ Penang services",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-12-06",
+    "evidence_url": "https://theedgemalaysia.com/article/silkair-take-over-sia%E2%80%99-penang-services",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary corporate route news; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Mortgage and refinance interest rates today, Saturday, December 5, 2026: Purchase rates little changed after November jo",
+    "category": "FINANCE",
+    "label": "negative",
+    "first_seen_date": "2026-12-05",
+    "evidence_url": "https://finance.yahoo.com/personal-finance/mortgages/article/mortgage-and-refinance-interest-rates-today-saturday-december-5-2026-purchase-rates-little-changed-after-november-jobs-report-110000272.html",
+    "evidence_kind": "secondary",
+    "notes": "Ordinary finance data item; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Beyond Email Compliance. Webinar MailSoar × Clearout",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-11-27",
+    "evidence_url": "https://www.mailsoar.com/resources/webinar/beyond-email-compliance-deliverability-rules/",
+    "evidence_kind": "secondary",
+    "notes": "Webinar promotion; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "News - Blog | Serverless Framework",
+    "category": "PROMOTIONAL",
+    "label": "negative",
+    "first_seen_date": "2026-11-30",
+    "evidence_url": "https://www.serverless.com/blog/category/news",
+    "evidence_kind": "secondary",
+    "notes": "Company newsletter; supplied evidence_kind: ordinary news or promotional item (secondary)"
+  },
+  {
+    "topic": "Tamagotchi revival",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "1997-11",
+    "evidence_url": "https://en.wikipedia.org/wiki/Tamagotchi",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Rubik's Cube craze",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "1980-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/1982_Rubik%27s_Cube_World_Championship",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Cabbage Patch Kids",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "1983-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Cabbage_Patch_Kids",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Tickle Me Elmo",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "1996-12",
+    "evidence_url": "https://en.wikipedia.org/wiki/Tickle_Me_Elmo",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Beanie Babies craze",
+    "category": "CONSUMER",
+    "label": "trend",
+    "first_seen_date": "1996-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Beanie_Babies",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Macarena",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "1996-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Macarena",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Baby Shark dance",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2016-06",
+    "evidence_url": "https://en.wikipedia.org/wiki/Baby_Shark",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  },
+  {
+    "topic": "Despacito",
+    "category": "MUSIC",
+    "label": "trend",
+    "first_seen_date": "2017-01",
+    "evidence_url": "https://en.wikipedia.org/wiki/Despacito",
+    "evidence_kind": "secondary",
+    "notes": "first_seen is approximate; evidence is an encyclopedia article, a secondary source; supplied evidence_kind: secondary encyclopedia"
+  }
+]

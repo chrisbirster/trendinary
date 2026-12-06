@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/chrisbirster/trendinary/internal/model"
 )
@@ -45,9 +46,9 @@ func (item *googleTrendItem) UnmarshalXML(d *xml.Decoder, start xml.StartElement
 		switch v := token.(type) {
 		case xml.StartElement:
 			switch {
-			case v.Name.Space == "" && v.Name.Local == "title":
+			case v.Name.Space == start.Name.Space && v.Name.Local == "title":
 				err = d.DecodeElement(&item.Title, &v)
-			case v.Name.Space == "" && v.Name.Local == "pubDate":
+			case v.Name.Space == start.Name.Space && v.Name.Local == "pubDate":
 				err = d.DecodeElement(&item.PubDate, &v)
 			case v.Name.Space == googleTrendsNamespace && v.Name.Local == "approx_traffic":
 				err = d.DecodeElement(&item.Traffic, &v)
@@ -165,7 +166,7 @@ func googleTrendSignal(
 		return model.Signal{}, false
 	}
 
-	published := parseTime(item.PubDate)
+	published := parseGoogleTrendTime(item.PubDate)
 
 	if published == "" {
 		// Do not invent a publication timestamp.
@@ -302,86 +303,110 @@ func googleTrendSignal(
 	)
 }
 
-// parseGoogleTrends uses streaming XML decoding and keeps a
-// bounded number of normalized observations.
-func parseGoogleTrends(
-	feed string,
-	data []byte,
-) ([]model.Signal, error) {
-	decoder := xml.NewDecoder(
-		bytes.NewReader(data),
-	)
+// Accept explicit numeric offsets with RSS's optional single-digit day
+// and colon-separated offset. Never substitute the fetch time.
+func parseGoogleTrendTime(raw string) string {
+	if published := parseTime(raw); published != "" {
+		return published
+	}
+	for _, layout := range []string{
+		"Mon, 2 Jan 2006 15:04:05 -0700",
+		"Mon, 2 Jan 2006 15:04:05 -07:00",
+		"2 Jan 2006 15:04:05 -0700",
+	} {
+		if at, err := time.Parse(layout, strings.TrimSpace(raw)); err == nil {
+			return at.UTC().Format(time.RFC3339)
+		}
+	}
+	return ""
+}
 
-	out := make(
-		[]model.Signal,
-		0,
-		maxGoogleTrendsItems,
-	)
+type googleParseStats struct {
+	Items, InvalidTitles, InvalidDates, InvalidSignals, Duplicates int
+}
 
+// Preserve the parser entry point for existing callers and fixtures.
+func parseGoogleTrends(feed string, data []byte) ([]model.Signal, error) {
+	values, _, err := parseGoogleTrendsWithStats(feed, data)
+	return values, err
+}
+
+// Only RSS channel items are accepted. Distinguish an empty channel
+// from an unexpected XML document and count discarded items.
+func parseGoogleTrendsWithStats(feed string, data []byte) ([]model.Signal, googleParseStats, error) {
+	var stats googleParseStats
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	out := make([]model.Signal, 0, maxGoogleTrendsItems)
 	seen := map[string]bool{}
 	region := googleTrendRegion(feed)
-
 	depth := 0
-
+	root, channel := false, false
+	inChannel := false
 	for {
 		token, err := decoder.Token()
-
 		if err == io.EOF {
-			if depth != 0 {
-				return nil, fmt.Errorf(
-					"incomplete Google Trends RSS",
-				)
+			if depth != 0 || !root || !channel {
+				return nil, stats, fmt.Errorf("expected complete Google Trends RSS channel")
 			}
-
-			return out, nil
+			return out, stats, nil
 		}
-
 		if err != nil {
-			return nil, err
+			return nil, stats, err
 		}
-
 		switch value := token.(type) {
 		case xml.StartElement:
 			depth++
-
 			if depth > 32 {
-				return nil, fmt.Errorf(
-					"Google Trends XML depth exceeded",
-				)
+				return nil, stats, fmt.Errorf("Google Trends XML depth exceeded")
 			}
-
-			if value.Name.Local != "item" {
+			if depth == 1 {
+				if root || value.Name.Local != "rss" || value.Name.Space != "" {
+					return nil, stats, fmt.Errorf("expected Google Trends RSS root")
+				}
+				root = true
+			}
+			if depth == 2 && value.Name.Local == "channel" && value.Name.Space == "" {
+				if channel {
+					return nil, stats, fmt.Errorf("multiple Google Trends RSS channels")
+				}
+				channel, inChannel = true, true
+			}
+			if depth != 3 || !inChannel || value.Name.Local != "item" || value.Name.Space != "" {
 				continue
 			}
-
+			stats.Items++
 			var item googleTrendItem
-
-			if err := decoder.DecodeElement(
-				&item,
-				&value,
-			); err != nil {
-				return nil, err
+			if err := decoder.DecodeElement(&item, &value); err != nil {
+				return nil, stats, err
 			}
-
 			depth--
-
-			signal, ok := googleTrendSignal(
-				item,
-				region,
-			)
-
-			if !ok || seen[signal.ID] {
+			title := strings.TrimSpace(item.Title)
+			if title == "" || len(title) > 512 {
+				stats.InvalidTitles++
 				continue
 			}
-
+			if parseGoogleTrendTime(item.PubDate) == "" {
+				stats.InvalidDates++
+				continue
+			}
+			signal, ok := googleTrendSignal(item, region)
+			if !ok {
+				stats.InvalidSignals++
+				continue
+			}
+			if seen[signal.ID] {
+				stats.Duplicates++
+				continue
+			}
 			seen[signal.ID] = true
 			out = append(out, signal)
-
 			if len(out) == maxGoogleTrendsItems {
-				return out, nil
+				return out, stats, nil
 			}
-
 		case xml.EndElement:
+			if depth == 2 {
+				inChannel = false
+			}
 			depth--
 		}
 	}

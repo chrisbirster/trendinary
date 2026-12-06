@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-06
+
+### Fixed
+
+- Google Trends RSS no longer silently accepts unusable responses as successful zero-signal polls (#67, #153). Validate RSS/channel structure, support additional explicit publication timestamp formats, log empty-channel/parse/filter/cache diagnostics and rejection counts, retain the last good cache and clear conditional validators after unusable bodies to permit recovery. Existing geography, polling limits and scoring are unchanged.
+- Offline regression fixtures cover empty or unexpected responses, date parsing and cache recovery. Production recovery remains to be verified by the operator; the exact cause of the previously reported zero-signal attempts has not been established. Keep #67 open pending verification.
+
+
 ## [1.1.1] - 2026-12-06
 
 ### Changed

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trendinary v2 ground truth batch",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 200,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "topic",
+      "category",
+      "label",
+      "first_seen_date",
+      "evidence_url",
+      "evidence_kind",
+      "notes"
+    ],
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "category": {
+        "enum": [
+          "INTERNET",
+          "MEME",
+          "VIRAL_SOUND",
+          "VIRAL_MOMENT",
+          "PARTICIPATORY",
+          "SEASONAL",
+          "ENTERTAINMENT",
+          "FOOD",
+          "GAMES",
+          "MUSIC",
+          "DANCE",
+          "LIFESTYLE",
+          "AESTHETIC",
+          "CONSUMER",
+          "TECH",
+          "SECURITY",
+          "PROMOTIONAL",
+          "ANIMALS",
+          "BUSINESS",
+          "POLITICS_ECON",
+          "POLITICS_LOCAL",
+          "NEWS",
+          "ACTIVISM",
+          "SLANG",
+          "FASHION",
+          "WORKPLACE",
+          "FINANCE",
+          "APPS",
+          "SCIENCE",
+          "SPORTS_LOCAL"
+        ]
+      },
+      "label": {
+        "enum": [
+          "trend",
+          "non-trend",
+          "negative"
+        ]
+      },
+      "first_seen_date": {
+        "type": "string",
+        "description": "Preserve supplied precision: YYYY-MM for approximate historical month, YYYY-MM-DD for observed day. Never fabricate a day.",
+        "anyOf": [
+          {
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          }
+        ]
+      },
+      "evidence_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://[^\\s]+$",
+        "maxLength": 2048
+      },
+      "evidence_kind": {
+        "enum": [
+          "primary",
+          "secondary"
+        ]
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    }
+  }
+}

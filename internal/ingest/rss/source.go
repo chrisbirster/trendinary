@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/xml"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -214,14 +215,14 @@ func (s *Source) fetch(
 		"Trendinary (+https://trendinary.com; public-discovery)",
 	)
 
-	if cached.ETag != "" {
+	if cached.ETag != "" && (!isGoogleTrendsFeed(feed) || len(cached.Signals) > 0) {
 		req.Header.Set(
 			"If-None-Match",
 			cached.ETag,
 		)
 	}
 
-	if cached.LastModified != "" {
+	if cached.LastModified != "" && (!isGoogleTrendsFeed(feed) || len(cached.Signals) > 0) {
 		req.Header.Set(
 			"If-Modified-Since",
 			cached.LastModified,
@@ -243,6 +244,10 @@ func (s *Source) fetch(
 		s.notModified++
 		s.mu.Unlock()
 
+		if isGoogleTrendsFeed(feed) && len(cached.Signals) == 0 {
+			slog.Warn("Google Trends feed returned no signals", "region", googleTrendRegion(feed), "stage", "cache", "status", resp.StatusCode)
+			return nil, fmt.Errorf("Google Trends HTTP 304 without cached signals")
+		}
 		return cloneSignals(
 			cached.Signals,
 		), nil
@@ -270,10 +275,36 @@ func (s *Source) fetch(
 		), err
 	}
 
-	values, err := parseFeed(
-		feed,
-		data,
-	)
+	var values []model.Signal
+	if isGoogleTrendsFeed(feed) {
+		var stats googleParseStats
+		values, stats, err = parseGoogleTrendsWithStats(feed, data)
+		stage := "filter"
+		if err != nil {
+			stage = "parse"
+		} else if stats.Items == 0 {
+			stage = "empty_channel"
+		}
+		if err != nil || len(values) == 0 {
+			slog.Warn("Google Trends feed returned no signals",
+				"region", googleTrendRegion(feed), "stage", stage,
+				"status", resp.StatusCode, "bytes", len(data),
+				"items", stats.Items, "invalid_titles", stats.InvalidTitles,
+				"invalid_dates", stats.InvalidDates, "invalid_signals", stats.InvalidSignals,
+				"duplicates", stats.Duplicates)
+			// Do not replace last good cache or install validators for an
+			// unusable payload. Clear validators so the next poll requests a body.
+			s.mu.Lock()
+			cached.ETag, cached.LastModified = "", ""
+			s.cache[feed] = cached
+			s.mu.Unlock()
+			if err == nil {
+				err = fmt.Errorf("Google Trends no usable signals (%s)", stage)
+			}
+		}
+	} else {
+		values, err = parseFeed(feed, data)
+	}
 
 	if err != nil {
 		return cloneSignals(
