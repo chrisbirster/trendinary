@@ -126,12 +126,12 @@ func TestMastodonInstancesSharePlatform(
 
 	second := mastodonProvenanceSignal(
 		"mastodon-status:second",
-		"https://example.social/@bob",
+		"https://mastodon.online/@bob",
 		"Spotify Wrapped twin participants compare artists",
 	)
 
 	second.Source.URL =
-		"https://example.social"
+		"https://mastodon.online"
 
 	got := provenanceSummary(
 		[]model.Signal{
@@ -275,7 +275,7 @@ func TestMastodonFederatedCopiesDeduplicate(
 	second := first
 
 	second.Source.URL =
-		"https://another.social"
+		"https://mastodon.online"
 
 	values := independentEvidenceSignals(
 		[]model.Signal{
