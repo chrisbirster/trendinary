@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-07",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-07T13:05:50Z",
+  "observations": [
+    {
+      "topic": "Half-metre milk tea cups, China food trend",
+      "category": "FOOD",
+      "evidence_url": "https://www.scmp.com/news/people-culture/trending-china/article/3377064/move-over-60cm-egg-tarts-half-metre-milk-tea-cups-are-chinas-latest-viral-food-trend",
+      "evidence_kind": "news report (secondary)",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Union Jack beanie in London",
+      "category": "FASHION",
+      "evidence_url": "https://metro.co.uk/2026/12/07/everyone-london-wearing-a-union-jack-beanie-29838178/",
+      "evidence_kind": "news report (secondary)",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Boom Clap confetti pop trend",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://on4t.com/blog/what-is-the-boom-clap-confetti-pop-trend-on-tiktok-charli-xcxs-2014-hit-is-back",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Forgetting conditioner, seven shampoos and a song",
+      "category": "MEME",
+      "evidence_url": "https://trending.knowyourmeme.com/editorials/woman-keeps-forgetting-to-buy-conditioner-ends-up-with-seven-shampoos-and-writes-a-song-about-it",
+      "evidence_kind": "secondary report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Burr baskets December TikTok trend",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.archyde.com/tiktoks-december-2026-trends-led-by-burr-baskets-jingle-bell-rock-brazil-dance-and-1000-food-challenge/",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
