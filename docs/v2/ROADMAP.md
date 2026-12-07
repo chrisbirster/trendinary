@@ -218,3 +218,28 @@ M7 merged per owner; v1.6.0 tagged. Distinguish observed score transitions from 
 - [ ] 8.18 Document temporal limitations and acceptance
 
 Acceptance: existing and new offline tests, exact-head and combined dev CI. Unknown event-time coverage, actual transition accuracy and source gaps remain separate. Merge on green authorized; tag v1.7.0 only after release metadata and implementation merge.
+
+## M9 — Explanation and provenance
+
+M8 merged per owner; v1.7.0 tagged. Improve the accuracy and determinism of existing explanation fields without new API fields, ranking changes or external verification claims. Retained evidence is not proof of global popularity or truth.
+
+- [ ] 9.01 Audit reason, quality and provenance output
+- [ ] 9.02 Define retained evidence versus verified external truth
+- [ ] 9.03 Separate display provenance from scoring evidence
+- [ ] 9.04 Document publisher and platform identity semantics
+- [ ] 9.05 Preserve discovery channel attribution
+- [ ] 9.06 Distinguish signal count from independent evidence count
+- [ ] 9.07 Make publisher label selection deterministic
+- [ ] 9.08 Preserve GitHub breadth discount
+- [ ] 9.09 Distinguish missing baseline from observed zero
+- [ ] 9.10 Suppress unsupported baseline ratio claims
+- [ ] 9.11 Suppress nonfinite baseline and velocity claims
+- [ ] 9.12 Use actual positive baseline denominator
+- [ ] 9.13 Describe measured account participation without inferring people
+- [ ] 9.14 Describe confidence as evidence tier not truth certification
+- [ ] 9.15 Preserve existing public response fields
+- [ ] 9.16 Keep score and historical raw metrics unchanged
+- [ ] 9.17 Offline fixtures for explanation and attribution invariants
+- [ ] 9.18 Document remaining unknowns and acceptance
+
+Acceptance: offline fixtures, exact-head and combined dev CI, no unsupported ratios or fabricated provenance. Merge on green authorized. Actual explanation usefulness and source truth remain unknown. Tag v1.8.0 only after release metadata and implementation merge.
