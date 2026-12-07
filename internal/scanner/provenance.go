@@ -295,27 +295,17 @@ func independentEvidenceSignals(
 	)
 
 	for _, signal := range values {
-		if isMastodonEvidence(signal) &&
-			signal.ID != "" &&
-			len(signal.ID) <= 1024 {
-			key := "mastodon-id:" + signal.ID
-
+		keys := independentEvidenceKeys(signal)
+		duplicate := false
+		for _, key := range keys {
 			if _, exists := seen[key]; exists {
-				continue
+				duplicate = true
 			}
-
-			seen[key] = struct{}{}
 		}
-
-		fingerprint := evidenceFingerprint(signal)
-
-		if fingerprint != "" {
-			key := "content:" + fingerprint
-
-			if _, exists := seen[key]; exists {
-				continue
-			}
-
+		if duplicate {
+			continue
+		}
+		for _, key := range keys {
 			seen[key] = struct{}{}
 		}
 
@@ -329,16 +319,17 @@ func evidenceFingerprint(
 	signal model.Signal,
 ) string {
 	text := strings.TrimSpace(signal.Text)
+	if len(text) > 2048 {
+		return ""
+	}
 
 	// Mastodon tag/link bodies contain descriptive
 	// aggregate counters rather than article or post
 	// content. Matching counters must not accidentally
 	// collapse unrelated topics.
-	if isMastodonEvidence(signal) &&
-		!strings.HasPrefix(
-			signal.ID,
-			"mastodon-status:",
-		) {
+	platform, _ := signalPlatform(signal)
+	if platform == "google-trends" || platform == "wikipedia" ||
+		(isMastodonEvidence(signal) && !strings.HasPrefix(signal.ID, "mastodon-status:")) {
 		return ""
 	}
 
@@ -365,10 +356,6 @@ func evidenceFingerprint(
 		strings.Fields(b.String()),
 		" ",
 	)
-
-	if len(value) > 320 {
-		value = value[:320]
-	}
 
 	return value
 }

@@ -29,3 +29,14 @@ func TestCompactSignalsCount(t *testing.T) {
 		t.Fatalf("unexpected signals: %+v", got)
 	}
 }
+
+func TestM3CompactIdentityIntegrity(t *testing.T) {
+	for _, id := range []string{" ", " leading", "trailing ", string([]byte{0xff})} {
+		if _, ok := CompactSignal(Signal{ID:id}); ok { t.Fatalf("invalid identity accepted: %q",id) }
+	}
+	v:=Signal{ID:"native:1",Title:strings.Repeat("界",342)}
+	got,ok:=CompactSignal(v)
+	if !ok || got.ID!=v.ID || got.PublishedAt!="" || !utf8.ValidString(got.Title) || len(got.Title)>1024 {
+		t.Fatal("identity, unknown timestamp or UTF-8 boundary changed")
+	}
+}
