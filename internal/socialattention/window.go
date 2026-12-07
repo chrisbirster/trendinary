@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/chrisbirster/trendinary/internal/model"
 )
@@ -45,6 +46,7 @@ type Report struct {
 	DuplicateContent  int
 	DroppedKeys       int
 	DroppedActors     int
+	ObservationBudgetExceeded bool
 }
 
 type actorKey struct {
@@ -74,44 +76,60 @@ func hash64(value string) uint64 {
 	)
 }
 
-func socialObservation(signal model.Signal) bool {
-	domain := strings.ToLower(
-		signal.Source.Domain,
-	)
-
-	channel := strings.ToLower(
-		signal.DiscoveryChannel,
-	)
-
-	if channel == "mastodon" {
-		return strings.HasPrefix(signal.ID, "mastodon-status:")
-	}
-	return domain == "bsky.app" || channel == "bluesky"
-}
-
-func observationActor(
-	signal model.Signal,
-) string {
-	// Prefer the stable account identity. Do not manufacture an
-	// independent actor from a post ID, URL or display name.
-	actor := strings.TrimSpace(
-		signal.AuthorID,
-	)
-
-	if actor == "" ||
-		len(actor) > 512 {
+// ParticipationPlatform identifies only eligible individual social posts.
+// Aggregate tags, search trends and publication metadata are not actors.
+func ParticipationPlatform(signal model.Signal) string {
+	channel := strings.ToLower(strings.TrimSpace(signal.DiscoveryChannel))
+	domain := strings.ToLower(strings.TrimSpace(signal.Source.Domain))
+	if channel == "mastodon" || domain == "mastodon" {
+		if strings.HasPrefix(signal.ID, "mastodon-status:") {
+			return "mastodon"
+		}
 		return ""
 	}
-
-	if strings.EqualFold(signal.DiscoveryChannel, "mastodon") {
-		return "mastodon:" + actor
+	if channel == "bluesky" || domain == "bsky.app" {
+		return "bluesky"
 	}
-	return "bluesky:" + actor
+	return ""
+}
+
+func validIdentity(value string, max int) bool {
+	return value != "" && len(value) <= max && utf8.ValidString(value) &&
+		strings.TrimSpace(value) == value && !strings.ContainsRune(value, 0)
+}
+
+// ParticipationPostKey is an ephemeral comparison key, not a persisted ID.
+func ParticipationPostKey(signal model.Signal) string {
+	platform := ParticipationPlatform(signal)
+	if platform == "" || !validIdentity(signal.ID, 1024) {
+		return ""
+	}
+	return platform + ":" + signal.ID
+}
+
+// ParticipationActorKey counts stable accounts, not unique people.
+func ParticipationActorKey(signal model.Signal) string {
+	platform := ParticipationPlatform(signal)
+	if platform == "" || !validIdentity(signal.AuthorID, 512) {
+		return ""
+	}
+	return platform + ":" + signal.AuthorID
+}
+
+func socialObservation(signal model.Signal) bool {
+	return ParticipationPlatform(signal) != ""
+}
+
+func observationActor(signal model.Signal) string {
+	return ParticipationActorKey(signal)
 }
 
 func observationTime(
 	signal model.Signal,
 ) (time.Time, bool) {
+	if len(signal.PublishedAt) > 64 {
+		return time.Time{}, false
+	}
 	at, err := time.Parse(
 		time.RFC3339Nano,
 		signal.PublishedAt,
@@ -173,7 +191,7 @@ func Acceleration(
 	current int,
 	previous int,
 ) float64 {
-	if current < MinCurrentActors ||
+	if previous < 0 || current < MinCurrentActors ||
 		current-previous < MinActorGrowth {
 		return 0
 	}
@@ -228,16 +246,10 @@ func Analyze(
 	)
 
 	for index := len(values) - 1; index >= 0; index-- {
-		if len(indexes) == MaxObservations {
-			break
-		}
-
 		signal := values[index]
 
-		if !socialObservation(signal) ||
-			signal.ID == "" ||
-			len(signal.ID) > 1024 ||
-			observationActor(signal) == "" {
+		postKey := ParticipationPostKey(signal)
+		if postKey == "" || observationActor(signal) == "" {
 			continue
 		}
 
@@ -251,13 +263,17 @@ func Analyze(
 			continue
 		}
 
-		id := hash64(signal.ID)
+		id := hash64(postKey)
 
 		if _, exists := seenIDs[id]; exists {
 			report.DuplicatePosts++
 			continue
 		}
 
+		if len(indexes) == MaxObservations {
+			report.ObservationBudgetExceeded = true
+			break
+		}
 		seenIDs[id] = struct{}{}
 
 		indexes = append(
@@ -273,8 +289,8 @@ func Analyze(
 	// Stable tie-breaking makes offline replay deterministic.
 	sort.SliceStable(indexes, func(i, j int) bool {
 		if indexes[i].at.Equal(indexes[j].at) {
-			return values[indexes[i].index].ID <
-				values[indexes[j].index].ID
+			return ParticipationPostKey(values[indexes[i].index]) <
+				ParticipationPostKey(values[indexes[j].index])
 		}
 
 		return indexes[i].at.After(indexes[j].at)
@@ -426,7 +442,7 @@ func Analyze(
 	// observations were admitted first, so older evidence may
 	// have been dropped. Fail closed rather than claiming that
 	// resource exhaustion represents acceleration.
-	if report.DroppedKeys > 0 ||
+	if report.ObservationBudgetExceeded || report.DroppedKeys > 0 ||
 		report.DroppedActors > 0 {
 		return report
 	}
