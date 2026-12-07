@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-06
+
+### Changed
+
+- M5 bounded complete-link clustering and canonical entity references (#166, #167): precomputed lexical and entity features, boundary-aware aliases, explicit cultural references, bounded text and deterministic ordering. Require additional shared terms for multi-term event matches to prevent unrelated stories sharing a company name from merging.
+- Offline regression fixtures cover entity boundaries, unrelated events, bridge protection, permutations and feature limits. Live merge/split quality, latency and memory impact remain unknown.
+
+
 ## [1.4.0] - 2026-12-06
 
 ### Added
