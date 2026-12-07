@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-06
+
+### Added
+
+- M12 release readiness (#190, #191): bounded offline candidate-specific operator evidence checklist, explicit pass/fail/unknown gate states, regression fixtures and release handoff. Missing evidence never passes; reported passes are reviewable, not independently verified or deployment authorization.
+- Final incremental implementation release; v2.0 remains subject to actual quality, operational, security and release evidence. No new dependencies or infrastructure.
+
+
 ## [1.10.0] - 2026-12-06
 
 ### Changed
