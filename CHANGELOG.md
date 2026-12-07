@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-06
+
+### Changed
+
+- M11 reliability, security and evaluation (#187, #188): reject invalid shared response read limits and add a bounded offline benchmark evaluator with explicit reviewed observability, known-outcome denominators, negative appearances and unknowns.
+- Offline regression fixtures are wired into existing CI. Existing dependencies and infrastructure remain unchanged; empirical quality, security and operational performance remain unverified. Edge abuse controls remain deferred.
+
+
 ## [1.9.0] - 2026-12-06
 
 ### Changed
