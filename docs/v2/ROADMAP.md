@@ -118,3 +118,28 @@ M3 accepted by owner; additional acceptance review waived for this run. M4 is te
 - [ ] 4.18 Acceptance and documentation
 
 Acceptance: bounded deterministic fixtures, existing CI green, no benchmark topic dictionary in production, no fetches. Unknown actual recall, ambiguity, language coverage and memory impact remain separate.
+
+## M5 — Topic clustering and canonical entities
+
+M4 merged per owner. Extend existing complete-link event resolution, not a new entity database. Preserve historical IDs and existing scoring weights. No network or dependencies.
+
+- [ ] 5.01 Audit lexical and semantic clustering paths
+- [ ] 5.02 Define event identity versus entity identity
+- [ ] 5.03 Preserve complete-link bridge protection
+- [ ] 5.04 Precompute bounded semantic features
+- [ ] 5.05 Bound per-signal clustering text
+- [ ] 5.06 Bound canonical term cardinality
+- [ ] 5.07 Preserve Unicode combining marks
+- [ ] 5.08 Normalize aliases only at word boundaries
+- [ ] 5.09 Keep distinct related entities separate
+- [ ] 5.10 Recognize explicit hashtag spelling variants
+- [ ] 5.11 Compare distinctive cultural reference phrases
+- [ ] 5.12 Suppress generic engagement-only entity hints
+- [ ] 5.13 Exclude source metadata and URL paths from entity matching
+- [ ] 5.14 Preserve missing timestamp semantics
+- [ ] 5.15 Deterministic input ordering and stable cluster tie handling
+- [ ] 5.16 Preserve all signals and existing API/persistence contracts
+- [ ] 5.17 Offline positive, negative, bridge and permutation fixtures
+- [ ] 5.18 Document limits and acceptance evidence
+
+Acceptance: exact-head CI, combined dev CI, bounded deterministic features and fixture checks; no claim of measured live merge/split quality. Merge after v1.4.0 tag is secured.
