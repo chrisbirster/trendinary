@@ -293,3 +293,28 @@ M10 merged per owner; v1.9.0 tagged. Harden shared response budget validation an
 - [ ] 11.18 Document operational risks and release acceptance
 
 Acceptance: exact-head and combined dev CI, fixture-only evidence, missing outcomes kept unknown. No claim of measured recall without actual reviewed observations. Owner authorized merge on green; release v1.10.0 metadata follows implementation.
+
+## M12 — v2 release readiness
+
+M11 merged per owner; v1.10.0 tagged. Final implementation milestone prepares an offline release evidence gate and handoff; v1.11.0 is not a claim of v2.0 readiness. Owner authorization permits merge on green, not invention of empirical evidence or deployment approval. Preserve all unresolved quality, security and operational risks.
+
+- [ ] 12.01 Reconcile M1–M11 merged deliverables and remaining evidence gaps
+- [ ] 12.02 Define code completion separately from v2 release readiness
+- [ ] 12.03 Inventory required release evidence gates
+- [ ] 12.04 Require exact candidate commit identity
+- [ ] 12.05 Require matching version metadata and tag evidence
+- [ ] 12.06 Require exact-commit CI and branch-flow evidence
+- [ ] 12.07 Require release security and migration evidence
+- [ ] 12.08 Require published release evidence
+- [ ] 12.09 Require deployed candidate identity and smoke evidence
+- [ ] 12.10 Require operational memory and source health evidence
+- [ ] 12.11 Require reviewed holdout split and observation coverage
+- [ ] 12.12 Require agreed quality thresholds and actual denominators
+- [ ] 12.13 Require documented privacy and attribution review
+- [ ] 12.14 Require explicit resolution or acceptance of deferred risks
+- [ ] 12.15 Keep missing, failed and passed gates distinct
+- [ ] 12.16 Produce bounded offline readiness report without production calls
+- [ ] 12.17 Add regression fixtures and integrate existing CI
+- [ ] 12.18 Document owner release procedure and final go/no-go criteria
+
+Acceptance: offline fixtures, exact-head and combined dev CI, no inferred pass for missing evidence. v1.11.0 metadata follows implementation; v2.0 promotion requires the separately documented evidence gates. No new dependencies, spend, infrastructure or external retrieval.
