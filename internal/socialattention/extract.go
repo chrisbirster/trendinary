@@ -125,7 +125,7 @@ func boundedText(value string) string {
 
 func isWordRune(r rune) bool {
 	return unicode.IsLetter(r) ||
-		unicode.IsNumber(r)
+		unicode.IsNumber(r) || unicode.IsMark(r)
 }
 
 func isHashtagRune(r rune) bool {
@@ -183,15 +183,13 @@ func Extract(text string) Extraction {
 
 	result := Extraction{}
 
-	result.Hashtags = extractHashtags(text)
-
 	withoutLinks, links := extractLinks(text)
+
+	result.Hashtags = extractHashtags(withoutLinks)
 
 	result.Links = links
 
-	result.Phrases = extractPhrases(
-		withoutLinks,
-	)
+	result.Phrases = culturalPhrases(withoutLinks)
 
 	return result
 }
@@ -300,7 +298,7 @@ func extractLinks(text string) (string, []string) {
 
 			// Remove URLs from phrase extraction. Hostnames
 			// and tracking parameters are not semantic topics.
-			cleaned.WriteByte(' ')
+			cleaned.WriteString(" . ")
 
 			continue
 		}
@@ -510,7 +508,7 @@ func extractPhrases(text string) []string {
 				}
 			}
 
-			if meaningful < 2 {
+			if meaningful < 2 || !specificWords(words[start:end]) {
 				continue
 			}
 
