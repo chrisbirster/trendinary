@@ -123,7 +123,7 @@ export function HomePage() {
         <div>
           <div {...sx(styles.eyebrow)}>TRENDINARY TOP 20 · LIVE INTERNET CHART</div>
           <h1 {...sx(styles.heroTitle)}>Know what's <span {...sx(styles.heroAccent)}>happening.</span><br />Know why.</h1>
-          <p {...sx(styles.heroCopy)}>A Billboard-style chart of internet attention, ranked from public news, social, search, developer, and knowledge signals with confidence kept separate from popularity.</p>
+          <p {...sx(styles.heroCopy)}>A chart of retained internet attention signals, ranked from public news, social, search, developer and knowledge sources. It does not measure all internet activity.</p>
         </div>
         <div {...sx(styles.statusCard)}>
           <div {...sx(styles.statusLabel)}>Chart status</div>
@@ -134,12 +134,15 @@ export function HomePage() {
       <ProductTabs />
       <section {...sx(styles.section)}>
         <div {...sx(styles.sectionHeader)}>
-          <div><h2 {...sx(styles.sectionTitle)}>Trendinary Top 20</h2><p {...sx(styles.sectionCopy)}>Ranked by attention × velocity × publisher breadth × platform breadth × novelty. Confidence is shown separately.</p></div>
-          <div {...sx(styles.eyebrow)}>{trends.loading() ? "SCANNING" : `${trends.items().length} CHARTED`}</div>
+          <div><h2 {...sx(styles.sectionTitle)}>Trendinary Top 20</h2><p {...sx(styles.sectionCopy)}>Ranked by a weighted score of attention, velocity, publisher breadth, platform breadth, novelty and confidence. Confidence also has a separate evidence tier.</p></div>
+          <div {...sx(styles.eyebrow)}>{trends.loading() ? "SCANNING" : trends.error() ? "UNAVAILABLE" : `${trends.items().length} CHARTED`}</div>
         </div>
         <ApiError value={trends.error()} />
-        <Show when={!trends.loading()} fallback={<LoadingScoreboard />}>
-          <TrendRows items={trends.items()} />
+        <Show when={trends.loading()}><LoadingScoreboard /></Show>
+        <Show when={!trends.loading() && !trends.error()}>
+          <Show when={trends.items().length > 0} fallback={<div {...sx(styles.emptyState)}>No trends are currently charted.</div>}>
+            <TrendRows items={trends.items()} />
+          </Show>
         </Show>
       </section>
       <section {...sx(styles.section)}>
