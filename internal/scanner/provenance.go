@@ -60,7 +60,10 @@ func provenanceSummary(
 
 	for _, signal := range values {
 		if key, label := signalPublisher(signal); key != "" {
-			publishers[key] = label
+			// Deterministic label choice for the same normalized publisher.
+			if previous, exists := publishers[key]; !exists || label < previous {
+				publishers[key] = label
+			}
 		}
 
 		if key, label := signalPlatform(signal); key != "" {
