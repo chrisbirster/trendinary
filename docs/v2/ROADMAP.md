@@ -243,3 +243,28 @@ M8 merged per owner; v1.7.0 tagged. Improve the accuracy and determinism of exis
 - [ ] 9.18 Document remaining unknowns and acceptance
 
 Acceptance: offline fixtures, exact-head and combined dev CI, no unsupported ratios or fabricated provenance. Merge on green authorized. Actual explanation usefulness and source truth remain unknown. Tag v1.8.0 only after release metadata and implementation merge.
+
+## M10 — Product surfaces and personal discovery
+
+M9 merged per owner; v1.8.0 tagged. Harden existing active NOW, PEEP, FOMO and Following routes, without new services, endpoints, ranking changes or fabricated content. Distinguish unavailable evidence from confirmed empty results. Existing radar and history infrastructure remains in use.
+
+- [ ] 10.01 Audit active NOW, PEEP, FOMO and Following routes
+- [ ] 10.02 Keep live API evidence as sole active chart data
+- [ ] 10.03 Document distinction between public and personal briefings
+- [ ] 10.04 Separate initial loading from empty successful responses
+- [ ] 10.05 Separate failed requests from quiet successful responses
+- [ ] 10.06 Provide explicit NOW empty state
+- [ ] 10.07 Preserve NOW server ranking
+- [ ] 10.08 Explain NOW weighted score and confidence correctly
+- [ ] 10.09 Preserve PEEP server ordering and early-signal score
+- [ ] 10.10 Keep PEEP empty states evidence-based
+- [ ] 10.11 Preserve FOMO finite history-backed briefing
+- [ ] 10.12 Distinguish unavailable briefing from no qualifying history
+- [ ] 10.13 Guard invalid or future relative timestamps
+- [ ] 10.14 Distinguish Following initialization from confirmed quiet
+- [ ] 10.15 Prevent failed Following requests from implying zero alerts
+- [ ] 10.16 Preserve existing Radar Key credential and alert controls
+- [ ] 10.17 Add offline browser fixtures for empty/error/success states
+- [ ] 10.18 Document limitations and exact-head acceptance
+
+Acceptance: offline browser fixtures and existing exact-head/combined dev CI. Unknown live usability, alert effectiveness and coverage remain separate. Owner authorized merge on green; tag v1.9.0 only after implementation and release metadata merge.
