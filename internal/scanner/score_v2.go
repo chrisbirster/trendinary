@@ -191,16 +191,8 @@ func (s *Scanner) scoreClusterV3(
 		},
 	)
 
-	previousScore := 0
-	previousCold := false
+	previousScore, previousCold, historyUnknown := lifecyclePrior(baseline, now, s.config.BaselineWindow)
 
-	if baseline.Latest != nil {
-		previousScore =
-			baseline.Latest.Score.Score
-
-		previousCold =
-			baseline.Latest.Score.Score < 35
-	}
 
 	thresholds := engine.CalibratedThresholds(
 		calibration.Observations,
@@ -215,6 +207,7 @@ func (s *Scanner) scoreClusterV3(
 			Velocity:       velocity,
 			SourceBreadth:  publisherBreadth,
 			PreviouslyCold: previousCold,
+		HistoryUnknown: historyUnknown,
 		},
 		thresholds,
 	)
