@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+### Added
+
+- M4 bounded cultural textual reference extraction (#163, #164): explicit quoted phrases, CamelCase and underscore hashtag segmentation, cultural cue phrases, Unicode combining marks, generic phrase suppression, sentence and URL boundaries. Existing extraction caps and link hints remain in place.
+- Offline synthetic regression fixtures derived from supplied ground-truth labels; no production topic dictionary or external retrieval. Actual recall, ambiguity, multilingual coverage and resource effects remain unknown.
+
+
 ## [1.3.0] - 2026-12-06
 
 ### Changed
