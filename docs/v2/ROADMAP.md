@@ -68,3 +68,28 @@ Implementation scope defined by owner authorization; existing source audit/quali
 - [ ] 2.18 Record M2 code acceptance and unresolved operational evidence
 
 Two PRs: roadmap and offline observability report + fixtures/docs/CI. Acceptance: exact-head CI green, report preserves unknowns, fixtures cover absence vs zero, benchmark counts match actual batches, no network in report. Owner may tag after code acceptance; live measurements must not be represented as passed. M3 proposal follows M2.
+
+## M3 — Signal normalization and identity
+
+M2 merged per owner; M3 proceeds in separate PRs while v1.2.0 release metadata is reviewed. No historical IDs rewritten, no migration, no new network calls. Scope is bounded comparison identities and existing compaction boundary; topic extraction remains M4. Existing timestamp normalization is adapter-specific; do not invent dates.
+
+- [ ] 3.01 Inventory existing source-native ID and actor contracts
+- [ ] 3.02 Define identity versus topic equivalence versus independent evidence
+- [ ] 3.03 Preserve persisted signal IDs and public API compatibility
+- [ ] 3.04 Validate bounded UTF-8 identifiers without truncation
+- [ ] 3.05 Preserve valid Unicode text at byte boundaries
+- [ ] 3.06 Normalize web evidence URLs conservatively without rewriting stored URLs
+- [ ] 3.07 Reject ambiguous URL credentials, ports and malformed references as identity keys
+- [ ] 3.08 Strip only known tracking parameters from comparison keys
+- [ ] 3.09 Keep semantic query parameters and case-sensitive paths distinct
+- [ ] 3.10 Deduplicate exact source-native IDs within platform scope
+- [ ] 3.11 Deduplicate same article across web discovery channels
+- [ ] 3.12 Preserve distinct social posts that merely share a link
+- [ ] 3.13 Preserve Google regional observations and Mastodon canonical status identity
+- [ ] 3.14 Avoid treating aggregate metadata as mirrored article content
+- [ ] 3.15 Use full bounded content fingerprints rather than shared prefixes
+- [ ] 3.16 Preserve missing timestamps and document adapter-specific time semantics
+- [ ] 3.17 Add offline regression fixtures for collisions, duplicates and bounds
+- [ ] 3.18 Record code acceptance, limitations and operator verification
+
+Acceptance: fixtures for identity collisions, same article across discovery channels, distinct social posts, Google geo and Mastodon identity, Unicode and byte bounds. Preserve source metadata for explanation; conservative subset for scoring. Exact-head CI and combined dev CI required; no measured production improvement claim. M4 follows M3 code acceptance.
