@@ -1,6 +1,6 @@
 # Trendinary v2 roadmap
 
-Approved scope: M1 only, then a separate Google Trends zero-signal investigation/fix, then milestone-by-milestone decisions based on evidence. 12 milestones × 18 tasks = 216 planned tasks. The exact previous M2–M12 titles and M1.12–1.18 wording were not recoverable; the following is a provisional reconstruction, not a claim of prior approval. Do not start later milestones without the owner/data gate. No paid APIs, new infrastructure or dependencies. Small PRs to dev, merge only on green; owner releases and verifies. Keep the 30-day journal separate.
+Owner authorization updated 2026-12-06: Chris approved M2–M12 sequentially after M1 and the v1.1.2 Google Trends fix; no additional routine owner approval required between milestones. Evidence gates still apply: distinguish code complete from operational verification and never fabricate results. 12 milestones × 18 tasks = 216 planned tasks. M1.12–1.18 were provisional reconstruction; M2 below is the newly defined implementation scope. M3–M12 titles are working scope, to be expanded sequentially. No paid APIs, new infrastructure or dependencies. Small PRs to dev, ready for review, merge only on green; owner releases and verifies. Keep the 30-day journal separate.
 
 | Milestone | Proposed scope | Exit evidence |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Approved scope: M1 only, then a separate Google Trends zero-signal investigation
 | M11 | Reliability, security and evaluation | Memory, API, privacy and regression acceptance |
 | M12 | v2 release readiness | Owner-approved release candidate, docs and operational verification |
 
-Each later milestone reserves 18 tasks; detailed tasks are intentionally not authorized or represented as recovered backlog. Expand the next milestone after M1 and the Google Trends fix.
+Each milestone reserves 18 tasks. Expand M3 after M2 code acceptance, then continue sequentially. M1 accepted by owner; unresolved empirical evaluation limitations carry forward. v1.1.2 deployment/readyz verified by owner; Google Trends nonzero production output not yet established.
 
 ## M1 — Product definition and ground truth
 
@@ -43,3 +43,28 @@ Unchecked means not yet accepted/merged. Drafted documents are linked; review be
 - [ ] 1.18 Owner reviews M1 exit evidence and authorizes next step
 
 1.12–1.18 are proposed completion tasks, pending reconciliation with original roadmap. Do not fabricate data to close them. Google Trends zero-signal fix follows M1 as a separate bounded investigation; determine whether retrieval, namespace/parser, freshness or scheduling is responsible before changing behavior.
+
+## M2 — Source observability and coverage
+
+Implementation scope defined by owner authorization; existing source audit/quality snapshot reused. No new ingestion, polling, ranking, storage or API fields required for this milestone. Tasks 2.01–2.18 are code/documentation deliverables; operational data remains a separate owner verification requirement.
+
+- [ ] 2.01 Inventory configured source families and policy status
+- [ ] 2.02 Separate configuration from actual availability
+- [ ] 2.03 Document source capabilities and unavailable modalities
+- [ ] 2.04 Validate benchmark inventory and category/label strata
+- [ ] 2.05 Track explicit unknown observability per label/category
+- [ ] 2.06 Separate chart appearances from adapter evidence
+- [ ] 2.07 Distinguish disabled, missing, scheduled and never attempted
+- [ ] 2.08 Distinguish failing, stale, empty and producing
+- [ ] 2.09 Preserve missing counters as unknown
+- [ ] 2.10 Expose per-sample successful-poll and output evidence
+- [ ] 2.11 Document process-local counters and cache caveats
+- [ ] 2.12 Preserve source/channel/platform attribution separation
+- [ ] 2.13 Report category/label coverage hypotheses without recall claims
+- [ ] 2.14 Accept bounded operator-supplied offline evidence
+- [ ] 2.15 Validate malformed/duplicate/oversize fixtures
+- [ ] 2.16 Wire offline tests into existing CI
+- [ ] 2.17 Document operator verification and Google Trends follow-up
+- [ ] 2.18 Record M2 code acceptance and unresolved operational evidence
+
+Two PRs: roadmap and offline observability report + fixtures/docs/CI. Acceptance: exact-head CI green, report preserves unknowns, fixtures cover absence vs zero, benchmark counts match actual batches, no network in report. Owner may tag after code acceptance; live measurements must not be represented as passed. M3 proposal follows M2.
