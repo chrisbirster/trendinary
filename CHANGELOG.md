@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-06
+
+### Changed
+
+- M9 explanation and provenance (#181, #182): use actual positive measured baseline denominators, suppress unavailable or nonfinite comparisons, distinguish missing history from observed zero, and choose deterministic publisher labels for normalized identities. Clarify scoring evidence versus retained display provenance.
+- Offline regression fixtures cover baseline comparisons and attribution stability. Existing scoring and API fields remain unchanged; source truth, explanation usefulness and operational impact remain unmeasured.
+
+
 ## [1.7.0] - 2026-12-06
 
 ### Changed
