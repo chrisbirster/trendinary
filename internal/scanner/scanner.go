@@ -188,18 +188,15 @@ func (s *Scanner) scoreCluster(ctx context.Context, cluster engine.Cluster, now 
 		Novelty: novelty,
 		Confidence: confidence,
 	})
-	previousScore := 0
-	previousCold := false
-	if baseline.Latest != nil {
-		previousScore = baseline.Latest.Score.Score
-		previousCold = baseline.Latest.Score.Score < 35
-	}
+	previousScore, previousCold, historyUnknown := lifecyclePrior(baseline, now, s.config.BaselineWindow)
+
 	lifecycle := engine.Lifecycle(engine.LifecycleInput{
 		Score: score.Score,
 		PreviousScore: previousScore,
 		Velocity: velocity,
 		SourceBreadth: sourceBreadth,
 		PreviouslyCold: previousCold,
+		HistoryUnknown: historyUnknown,
 	})
 
 	trend := model.Trend{
