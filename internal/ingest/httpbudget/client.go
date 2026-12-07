@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"time"
@@ -16,6 +17,7 @@ const (
 )
 
 var ErrResponseTooLarge = errors.New("discovery response exceeds byte budget")
+var ErrInvalidReadLimit = errors.New("invalid discovery response byte limit")
 
 func transport() *http.Transport {
 	return &http.Transport{
@@ -47,6 +49,9 @@ func NewStreamClient() *http.Client {
 // ReadAll rejects an oversized response instead of silently accepting a prefix.
 // HTTP's automatic gzip decoding occurs before this limit is applied.
 func ReadAll(r io.Reader, limit int64) ([]byte, error) {
+	if limit < 0 || limit == math.MaxInt64 {
+		return nil, ErrInvalidReadLimit
+	}
 	data, err := io.ReadAll(io.LimitReader(r, limit+1))
 	if err != nil {
 		return nil, err
