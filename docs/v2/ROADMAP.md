@@ -168,3 +168,28 @@ Conditional on M5 #167 green and merged. Extend existing bounded social attentio
 - [ ] 6.18 Document operational unknowns and acceptance
 
 Acceptance: fixture tests and exact-head/combined dev CI; unknown population coverage, cross-platform same-person identity, real recall and memory impact remain separate. Merge after v1.5.0 tag secured.
+
+## M7 — Ranking and chart quality
+
+M5 and M6 merged; owner reports v1.5.0 deployed and smoke-green. Improve shortlist correctness without a new score model, source expansion or category quota. Real held-out measurements require reviewed event-time evidence; synthetic fixtures test invariants only.
+
+- [ ] 7.01 Audit shortlist eligibility, ranking and publication boundaries
+- [ ] 7.02 Separate context evidence from ranking evidence
+- [ ] 7.03 Apply identical eligibility checks before shortlist weighting
+- [ ] 7.04 Prevent ineligible candidates consuming shortlist capacity
+- [ ] 7.05 Keep display evidence intact
+- [ ] 7.06 Retain conservative independent evidence deduplication
+- [ ] 7.07 Compute ranking evidence once per candidate
+- [ ] 7.08 Preserve publisher and platform breadth separately
+- [ ] 7.09 Clamp individual negative engagement components
+- [ ] 7.10 Prevent integer overflow in engagement aggregation
+- [ ] 7.11 Keep existing logarithmic engagement weighting
+- [ ] 7.12 Retain bounded participation bonus without category quotas
+- [ ] 7.13 Keep single-platform diversity and sparse backfill
+- [ ] 7.14 Deterministic ordering and tie behavior
+- [ ] 7.15 Preserve strict corroboration versus emerging chart eligibility
+- [ ] 7.16 Exercise existing replay and news-preservation fixtures
+- [ ] 7.17 Add offline eligibility, overflow and sparse-chart fixtures
+- [ ] 7.18 Document unknown held-out recall, relevance and acceptance
+
+Acceptance: exact-head and combined dev CI, no fabricated recall/relevance. Owner authorized merge on green; release metadata must merge after implementation and tag must target the resulting dev commit.
