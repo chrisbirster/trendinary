@@ -93,3 +93,28 @@ M2 merged per owner; M3 proceeds in separate PRs while v1.2.0 release metadata i
 - [ ] 3.18 Record code acceptance, limitations and operator verification
 
 Acceptance: fixtures for identity collisions, same article across discovery channels, distinct social posts, Google geo and Mastodon identity, Unicode and byte bounds. Preserve source metadata for explanation; conservative subset for scoring. Exact-head CI and combined dev CI required; no measured production improvement claim. M4 follows M3 code acceptance.
+
+## M4 — Cultural topic extraction
+
+M3 accepted by owner; additional acceptance review waived for this run. M4 is textual candidate extraction only, not detection, classification or media analysis. Keep release v1.3.0 isolated.
+
+- [ ] 4.01 Audit existing extraction pipeline
+- [ ] 4.02 Define cultural reference extraction contract
+- [ ] 4.03 Unicode-aware tokenization
+- [ ] 4.04 Hashtag extraction
+- [ ] 4.05 CamelCase hashtag segmentation
+- [ ] 4.06 Multiword phrase extraction
+- [ ] 4.07 Quoted phrase recognition
+- [ ] 4.08 Slang recognition
+- [ ] 4.09 Meme phrase recognition
+- [ ] 4.10 Viral sound textual references
+- [ ] 4.11 Dance and challenge references
+- [ ] 4.12 Seasonal participation references
+- [ ] 4.13 Shared URL references
+- [ ] 4.14 Generic phrase suppression
+- [ ] 4.15 Ambiguous topic handling
+- [ ] 4.16 Deterministic extraction and resource limits
+- [ ] 4.17 Offline ground-truth-derived regression fixtures
+- [ ] 4.18 Acceptance and documentation
+
+Acceptance: bounded deterministic fixtures, existing CI green, no benchmark topic dictionary in production, no fetches. Unknown actual recall, ambiguity, language coverage and memory impact remain separate.
