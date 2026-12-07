@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
+### Changed
+
+- M8 lifecycle and temporal intelligence (#178, #179): unify lifecycle rules, distinguish missing prior history from observed zero, require valid earlier snapshots for score transitions and bound percentile calibration. Existing public lifecycle labels and score model remain unchanged.
+- Offline regression fixtures cover missing, stale and future prior observations, valid zero scores and calibration boundaries. Empirical transition accuracy and operational effects remain unknown.
+
+
 ## [1.6.0] - 2026-12-06
 
 ### Changed
