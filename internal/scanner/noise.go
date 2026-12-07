@@ -263,40 +263,22 @@ func strongestClustersAt(
 	)
 
 	for _, cluster := range values {
-		base := top20CandidateWeight(
-			cluster,
-		)
-
-		bonus := 0
-
-		if chartCandidateCluster(cluster) {
-			// Avoid attention analysis when a cluster
-			// cannot possibly contain enough evidence.
-			if len(cluster.Signals) >=
-				minCulturalRankingActors {
-
-				attention :=
-					culturalAttentionForCluster(
-						cluster,
-						now,
-					)
-
-				bonus = culturalShortlistBonus(
-					attention,
-				)
-			}
+		if !chartCandidateCluster(cluster) {
+			continue
 		}
-
-		weighted = append(
-			weighted,
-			weightedCandidate{
-				cluster: cluster,
-				weight:  base + bonus,
-				bucket: singlePlatformCandidateBucket(
-					cluster,
-				),
-			},
-		)
+		evidence := shortlistIndependentEvidence(cluster.Signals)
+		provenance := provenanceSummary(evidence)
+		base := shortlistWeight(evidence, scoringProvenance(provenance))
+		bonus := 0
+		if len(evidence) >= minCulturalRankingActors {
+			attention := culturalAttentionForCluster(engine.Cluster{
+				Key: cluster.Key, Signals: evidence,
+			}, now)
+			bonus = culturalShortlistBonus(attention)
+		}
+		weighted = append(weighted, weightedCandidate{
+			cluster: cluster, weight: base + bonus, bucket: shortlistPlatformBucket(provenance),
+		})
 	}
 
 	sort.SliceStable(
@@ -405,9 +387,10 @@ func singlePlatformCandidateBucket(
 ) string {
 	values := shortlistIndependentEvidence(cluster.Signals)
 
-	provenance :=
-		provenanceSummary(values)
+	return shortlistPlatformBucket(provenanceSummary(values))
+}
 
+func shortlistPlatformBucket(provenance model.TrendProvenance) string {
 	if provenance.PlatformCount != 1 ||
 		len(provenance.Platforms) != 1 {
 		return ""
@@ -441,31 +424,21 @@ func top20CandidateWeight(
 		provenanceSummary(values),
 	)
 
+	return shortlistWeight(values, provenance)
+}
+
+func shortlistWeight(values []model.Signal, provenance model.TrendProvenance) int {
 	engagement := 0
-
 	for _, signal := range values {
-		weighted :=
-			signal.Engagement.Score +
-				signal.Engagement.Likes +
-				2*signal.Engagement.Reposts +
-				signal.Engagement.Replies +
-				2*signal.Engagement.Quotes
-
-		engagement += int(
-			math.Round(
-				math.Log1p(
-					float64(
-						max(weighted, 0),
-					),
-				) * 12,
-			),
-		)
+		// Convert before adding or multiplying. Malformed negative metrics
+		// cannot cancel other observed engagement; integers cannot wrap.
+		e := signal.Engagement
+		weighted := float64(max(e.Score, 0)) + float64(max(e.Likes, 0)) +
+			2*float64(max(e.Reposts, 0)) + float64(max(e.Replies, 0)) +
+			2*float64(max(e.Quotes, 0))
+		engagement += int(math.Round(math.Log1p(weighted) * 12))
 	}
-
-	return engagement +
-		len(values)*10 +
-		provenance.PublisherCount*45 +
-		provenance.PlatformCount*65
+	return engagement + len(values)*10 + provenance.PublisherCount*45 + provenance.PlatformCount*65
 }
 
  // Context-only observations may explain a trend, but must not improve
