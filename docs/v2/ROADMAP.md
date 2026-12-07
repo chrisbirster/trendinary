@@ -268,3 +268,28 @@ M9 merged per owner; v1.8.0 tagged. Harden existing active NOW, PEEP, FOMO and F
 - [ ] 10.18 Document limitations and exact-head acceptance
 
 Acceptance: offline browser fixtures and existing exact-head/combined dev CI. Unknown live usability, alert effectiveness and coverage remain separate. Owner authorized merge on green; tag v1.9.0 only after implementation and release metadata merge.
+
+## M11 — Reliability, security and evaluation
+
+M10 merged per owner; v1.9.0 tagged. Harden shared response budget validation and add a bounded offline evaluator for explicitly reviewed benchmark observations. Existing API, memory, source admission, radar authorization, supply-chain and migration gates remain in place. No new infrastructure, dependencies, production requests or fabricated observations. Edge abuse controls remain a separate operator risk, not a completed gate.
+
+- [ ] 11.01 Audit existing offline evaluation and release gates
+- [ ] 11.02 Document reliability and security boundary
+- [ ] 11.03 Preserve source response and scanner memory budgets
+- [ ] 11.04 Reject invalid response read limits
+- [ ] 11.05 Test exact and exceeded response limits offline
+- [ ] 11.06 Preserve underlying reader errors
+- [ ] 11.07 Use bounded operator-provided evaluation inputs
+- [ ] 11.08 Require explicit per-topic observability
+- [ ] 11.09 Require explicit detected/not-detected/unknown outcome
+- [ ] 11.10 Reject unrecognized or duplicate benchmark topics
+- [ ] 11.11 Separate observable positives from unknown positives
+- [ ] 11.12 Report observable-positive recall with explicit denominator
+- [ ] 11.13 Report negative chart appearances separately
+- [ ] 11.14 Keep non-trend and negative labels distinct
+- [ ] 11.15 Report unknown outcomes and coverage by label
+- [ ] 11.16 Reject inconsistent or incomplete outcome claims
+- [ ] 11.17 Wire offline evaluation fixtures into existing CI
+- [ ] 11.18 Document operational risks and release acceptance
+
+Acceptance: exact-head and combined dev CI, fixture-only evidence, missing outcomes kept unknown. No claim of measured recall without actual reviewed observations. Owner authorized merge on green; release v1.10.0 metadata follows implementation.
