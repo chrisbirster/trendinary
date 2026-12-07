@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
+### Changed
+
+- M3 bounded signal comparison identities and independent-evidence deduplication (#160, #161): scoped native IDs, conservative web URL comparison, full bounded content fingerprints, aggregate metadata exclusions and UTF-8 identity validation. Persisted IDs and original URLs remain unchanged; no new dependencies or ranking weights.
+- Offline fixtures cover duplicate articles, semantic query differences, social references, regional search observations and identity bounds. Owner accepted M3 for this run; live duplicate rates, ranking impact and memory effects remain unknown.
+
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
