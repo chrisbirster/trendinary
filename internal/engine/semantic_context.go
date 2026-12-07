@@ -14,6 +14,7 @@ type preparedSignal struct {
 	entities  map[string]struct{}
 	published time.Time
 	hasTime   bool
+	version string
 }
 
 type preparedCluster struct {
@@ -56,6 +57,7 @@ func ClusterSignalsV2Context(ctx context.Context, input []model.Signal, threshol
 			entities:  EntityKeys(signal),
 			published: published,
 			hasTime:   hasTime,
+			version: releaseVersion(ClusteringText(signal)),
 		}
 	}
 
@@ -125,23 +127,8 @@ func preparedMatchesEntireCluster(signal preparedSignal, cluster preparedCluster
 }
 
 func samePreparedEvent(a, b preparedSignal, lexicalThreshold float64) bool {
-	lexical := similarityNoAlloc(a.terms, b.terms)
-	if lexical >= lexicalThreshold {
-		return true
-	}
-	overlap := overlapCoefficient(a.terms, b.terms)
-	entity := similarityNoAlloc(a.entities, b.entities)
-	sharedEntity := hasSharedKey(a.entities, b.entities)
-	proximity := preparedTimeProximity(a, b)
-
-	score := lexical*.25 + overlap*.40 + entity*.25 + proximity*.10
-	if sharedEntity && overlap >= .20 {
-		score += .15
-	}
-	if score > 1 {
-		score = 1
-	}
-	return score >= .52 && (overlap >= .20 || entity >= .34)
+	return sameEventEvidence(a.terms, b.terms, a.entities, b.entities, a.version, b.version,
+		preparedTimeProximity(a, b), lexicalThreshold)
 }
 
 func similarityNoAlloc(a, b map[string]struct{}) float64 {

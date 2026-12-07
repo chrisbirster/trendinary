@@ -106,43 +106,53 @@ func SameEvent(a, b model.Signal, lexicalThreshold float64) bool {
 type eventFeatures struct {
 	terms, entities map[string]struct{}
 	published string
+	version string
 }
 
 func eventFeaturesFor(signal model.Signal) eventFeatures {
-	return eventFeatures{terms: SignalTerms(signal), entities: EntityKeys(signal), published: signal.PublishedAt}
+	return eventFeatures{terms: SignalTerms(signal), entities: EntityKeys(signal), published: signal.PublishedAt, version: releaseVersion(ClusteringText(signal))}
 }
 
 func sameEventFeatures(a, b eventFeatures, lexicalThreshold float64) bool {
-	termsA, termsB := a.terms, b.terms
+	return sameEventEvidence(a.terms, b.terms, a.entities, b.entities, a.version, b.version,
+		timeProximity(a.published, b.published), lexicalThreshold)
+}
+
+// Both public and cancellable scanner paths use the same decision rule.
+// Version evidence is separate from canonical terms to avoid rekeying topics.
+func sameEventEvidence(termsA, termsB, entitiesA, entitiesB map[string]struct{}, versionA, versionB string, proximity, lexicalThreshold float64) bool {
 	lexical := similarity(termsA, termsB)
-	// A single common term in two otherwise multi-term descriptions
-	// is insufficient event evidence, even when it is a named entity.
-	// Preserve exact single-term matches and multi-term lexical bridges.
-	if len(termsA) > 1 && len(termsB) > 1 {
-		shared := 0
-		for term := range termsA {
-			if _, ok := termsB[term]; ok {
-				shared++
-			}
+	shared := 0
+	for term := range termsA {
+		if _, ok := termsB[term]; ok {
+			shared++
 		}
-		if shared < 2 {
+	}
+	sharedEntity := hasSharedKey(entitiesA, entitiesB)
+	// Explicit release versions can corroborate a shared product name
+	// even when ordinary lexical terms discard single-digit numbers.
+	// Require actual near-in-time timestamps and a shared named term.
+	if len(termsA) > 1 && len(termsB) > 1 && shared < 2 {
+		if shared != 1 || !sharedEntity || proximity < .8 ||
+			versionA == "" || versionA != versionB {
 			return false
 		}
+		for term := range termsA {
+			if _, ok := termsB[term]; !ok {
+				continue
+			}
+			_, left := entitiesA["name:"+term]
+			_, right := entitiesB["name:"+term]
+			return left && right
+		}
+		return false
 	}
 	if lexical >= lexicalThreshold {
 		return true
 	}
 	overlap := overlapCoefficient(termsA, termsB)
-	entitiesA, entitiesB := a.entities, b.entities
 	entity := similarity(entitiesA, entitiesB)
-	sharedEntity := hasSharedKey(entitiesA, entitiesB)
-	proximity := timeProximity(a.published, b.published)
-
 	score := lexical*.25 + overlap*.40 + entity*.25 + proximity*.10
-	// Different publishers often share only the central named entity while
-	// choosing completely different verbs and modifiers. A 20% term overlap is
-	// enough additional evidence when that entity agrees and timing is close;
-	// the final score still rejects unrelated stories about the same company.
 	if sharedEntity && overlap >= .20 {
 		score += .15
 	}
