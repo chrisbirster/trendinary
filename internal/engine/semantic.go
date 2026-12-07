@@ -115,6 +115,20 @@ func eventFeaturesFor(signal model.Signal) eventFeatures {
 func sameEventFeatures(a, b eventFeatures, lexicalThreshold float64) bool {
 	termsA, termsB := a.terms, b.terms
 	lexical := similarity(termsA, termsB)
+	// A single common term in two otherwise multi-term descriptions
+	// is insufficient event evidence, even when it is a named entity.
+	// Preserve exact single-term matches and multi-term lexical bridges.
+	if len(termsA) > 1 && len(termsB) > 1 {
+		shared := 0
+		for term := range termsA {
+			if _, ok := termsB[term]; ok {
+				shared++
+			}
+		}
+		if shared < 2 {
+			return false
+		}
+	}
 	if lexical >= lexicalThreshold {
 		return true
 	}
