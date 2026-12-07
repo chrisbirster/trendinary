@@ -38,60 +38,13 @@ type culturalActorKey struct {
 	Actor [32]byte
 }
 
-func isCulturalSocial(
-	signal model.Signal,
-) bool {
-	channel := strings.ToLower(
-		strings.TrimSpace(
-			signal.DiscoveryChannel,
-		),
-	)
-
-	domain := strings.ToLower(
-		strings.TrimSpace(
-			signal.Source.Domain,
-		),
-	)
-
-	return channel == "bluesky" ||
-		domain == "bsky.app" ||
-		channel == "mastodon"
+func isCulturalSocial(signal model.Signal) bool {
+	return socialattention.ParticipationPlatform(signal) != ""
 }
 
-func culturalActorIdentity(
-	signal model.Signal,
-) (string, bool) {
-	actor := strings.TrimSpace(
-		signal.AuthorID,
-	)
-
-	if actor == "" || len(actor) > 512 {
-		return "", false
-	}
-
-	channel := strings.ToLower(
-		strings.TrimSpace(
-			signal.DiscoveryChannel,
-		),
-	)
-
-	domain := strings.ToLower(
-		strings.TrimSpace(
-			signal.Source.Domain,
-		),
-	)
-
-	switch {
-	case channel == "bluesky" ||
-		domain == "bsky.app":
-		return "bluesky:" + actor, true
-
-	case channel == "mastodon":
-		return "mastodon:" + actor, true
-
-	default:
-		return "", false
-	}
+func culturalActorIdentity(signal model.Signal) (string, bool) {
+	actor := socialattention.ParticipationActorKey(signal)
+	return actor, actor != ""
 }
 
 func culturalText(
@@ -198,8 +151,8 @@ func culturalAttentionForCluster(
 			continue
 		}
 
-		if signal.ID == "" ||
-			len(signal.ID) > 1024 {
+		postKey := socialattention.ParticipationPostKey(signal)
+		if postKey == "" {
 			continue
 		}
 
@@ -218,7 +171,7 @@ func culturalAttentionForCluster(
 		}
 
 		postHash := sha256.Sum256(
-			[]byte(signal.ID),
+			[]byte(postKey),
 		)
 
 		if _, exists := seenPosts[postHash]; exists {

@@ -54,7 +54,7 @@ function ProductTabs() {
 
 function relativeTime(value: string) {
   const at = new Date(value).getTime();
-  if (!Number.isFinite(at)) return value;
+  if (!Number.isFinite(at) || at > Date.now()) return "Time unavailable";
   const minutes = Math.max(0, Math.floor((Date.now() - at) / 60_000));
   if (minutes < 1) return "now";
   if (minutes < 60) return `${minutes}m ago`;
@@ -85,6 +85,7 @@ export function FollowingPage() {
   const [state, setState] = createSignal(emptyFollowingState());
   const [trends, setTrends] = createSignal<Trend[]>([]);
   const [ready, setReady] = createSignal(false);
+  const [loaded, setLoaded] = createSignal(false);
   const [error, setError] = createSignal<string>();
   const [working, setWorking] = createSignal(false);
   const [push, setPush] = createSignal<PushState>("disabled");
@@ -127,6 +128,7 @@ export function FollowingPage() {
       setFeedback(nextFeedback);
       setBriefing(nextBriefing);
       setQuality(nextQuality);
+      setLoaded(true);
       setRadarKey(currentRadarKey());
       const slug = new URLSearchParams(window.location.search).get("follow")?.trim();
       if (slug && !nextState.follows.some((follow) => follow.kind === "trend" && follow.value === slug)) {
@@ -278,8 +280,8 @@ export function FollowingPage() {
         </div>
         <div {...sx(styles.statusCard)}>
           <div {...sx(styles.statusLabel)}>Radar status</div>
-          <div {...sx(styles.statusValue)}>{state().follows.length ? `${state().follows.length} FOLLOWED` : "QUIET"}</div>
-          <div {...sx(styles.statusSub)}>{unread()} unread · Web Push {push()} · {state().preferences.sensitivity} sensitivity</div>
+          <div {...sx(styles.statusValue)}>{!ready() ? "LOADING" : !loaded() || error() ? "UNAVAILABLE" : state().follows.length ? `${state().follows.length} FOLLOWED` : "NO FOLLOWS"}</div>
+          <div {...sx(styles.statusSub)}><Show when={loaded() && !error()} fallback="Radar status not yet available.">{unread()} unread · Web Push {push()} · {state().preferences.sensitivity} sensitivity</Show></div>
           <Show when={quality().rated > 0}><div {...sx(styles.statusSub)}>{Math.round(quality().useful_rate * 100)}% useful · {quality().rated} rated alerts</div></Show>
           <button {...sx(styles.followButton)} type="button" disabled={working() || push() === "unsupported" || push() === "denied"} onClick={() => void togglePush()}>
             {push() === "enabled" ? "Disable push" : push() === "denied" ? "Push blocked" : push() === "unsupported" ? "Push unsupported" : "Enable closed-browser push"}
@@ -337,15 +339,16 @@ export function FollowingPage() {
       <section {...sx(styles.section)}>
         <div {...sx(styles.sectionHeader)}>
           <div><h2 {...sx(styles.sectionTitle)}>What changed since I last looked?</h2><p {...sx(styles.sectionCopy)}>Only material changes in things you follow appear here. Your catch-up checkpoint is shared across devices.</p></div>
-          <Show when={!briefing().quiet}><button {...sx(styles.smallButton)} type="button" disabled={working()} onClick={() => void caughtUp()}>I’m caught up</button></Show>
+          <Show when={loaded() && !error() && !briefing().quiet}><button {...sx(styles.smallButton)} type="button" disabled={working()} onClick={() => void caughtUp()}>I’m caught up</button></Show>
         </div>
         <div {...sx(styles.grid3)}>
           <article {...sx(styles.card)}>
             <div {...sx(styles.cardKicker)}>ALERT QUALITY</div>
-            <h3 {...sx(styles.cardTitle)}>{quality().rated ? `${Math.round(quality().useful_rate * 100)}% useful` : "Awaiting feedback"}</h3>
-            <p {...sx(styles.cardCopy)}>{quality().rated} rated · {quality().useful} useful · {quality().noise} noise · {quality().too_late} too late.</p>
-            <p {...sx(styles.cardCopy)}>{quality().delivered_alerts} push deliveries · {quality().failed_deliveries} failed deliveries.</p>
+            <h3 {...sx(styles.cardTitle)}>{!loaded() || error() ? "Quality unavailable" : quality().rated ? `${Math.round(quality().useful_rate * 100)}% useful` : "Awaiting feedback"}</h3>
+            <Show when={loaded() && !error()}><p {...sx(styles.cardCopy)}>{quality().rated} rated · {quality().useful} useful · {quality().noise} noise · {quality().too_late} too late.</p>
+            <p {...sx(styles.cardCopy)}>{quality().delivered_alerts} push deliveries · {quality().failed_deliveries} failed deliveries.</p></Show>
           </article>
+          <Show when={loaded() && !error()} fallback={<div {...sx(styles.emptyState)}>Briefing unavailable or loading.</div>}>
           <Show when={!briefing().quiet} fallback={<article {...sx(styles.card)}><div {...sx(styles.cardKicker)}>QUIET RADAR</div><h3 {...sx(styles.cardTitle)}>Nothing material changed.</h3><p {...sx(styles.cardCopy)}>Silence is a successful result when your followed topics have not crossed an alert threshold.</p></article>}>
             <For each={briefing().items}>{(item) => (
               <article {...sx(styles.card)}>
@@ -363,6 +366,7 @@ export function FollowingPage() {
               </article>
             )}</For>
           </Show>
+          </Show>
         </div>
       </section>
 
@@ -375,6 +379,7 @@ export function FollowingPage() {
             <Show when={state().alerts.length > 0}><button {...sx(styles.smallButton)} type="button" onClick={() => void perform(clearFollowingAlerts)}>Clear</button></Show>
           </div>
         </div>
+        <Show when={loaded() && !error()} fallback={<div {...sx(styles.emptyState)}>Alert inbox unavailable or loading.</div>}>
         <Show when={state().alerts.length > 0} fallback={<div {...sx(styles.emptyState)}><div {...sx(styles.eyebrow)}>QUIET IS VALID OUTPUT</div><h3 {...sx(styles.cardTitle)}>Nothing material changed.</h3><p {...sx(styles.cardCopy)}>Trendinary will surface acceleration, lifecycle transitions, resurfacing, or broader independent-source corroboration here.</p></div>}>
           <div {...sx(styles.trendList)}>
             <For each={state().alerts}>{(alert) => (
@@ -399,11 +404,12 @@ export function FollowingPage() {
             )}</For>
           </div>
         </Show>
+        </Show>
       </section>
 
       <section {...sx(styles.section)}>
         <div {...sx(styles.sectionHeader)}><div><h2 {...sx(styles.sectionTitle)}>Your radar</h2><p {...sx(styles.sectionCopy)}>Follow an exact trend, a recurring entity, or a broader topic. Entity/topic follows can match future trend clusters that did not exist when you followed them.</p></div></div>
-        <Show when={ready()} fallback={<div {...sx(styles.emptyState)}>Loading radar…</div>}>
+        <Show when={ready() && loaded() && !error()} fallback={<div {...sx(styles.emptyState)}>Radar unavailable or loading.</div>}>
           <Show when={state().follows.length > 0} fallback={<div {...sx(styles.emptyState)}><div {...sx(styles.eyebrow)}>NO FOLLOWS YET</div><h3 {...sx(styles.cardTitle)}>Pick a live trend or add a topic/entity below.</h3></div>}>
             <div {...sx(styles.grid3)}>
               <For each={state().follows}>{(follow) => (
@@ -438,7 +444,7 @@ export function FollowingPage() {
 
       <section {...sx(styles.section)}>
         <div {...sx(styles.sectionHeader)}><div><h2 {...sx(styles.sectionTitle)}>Follow something live</h2><p {...sx(styles.sectionCopy)}>The server captures the first matched observation as a baseline, so existing popularity does not create a fake alert.</p></div></div>
-        <Show when={ready()} fallback={<div {...sx(styles.emptyState)}>Loading live trends…</div>}>
+        <Show when={ready() && loaded() && !error()} fallback={<div {...sx(styles.emptyState)}>Live trends unavailable or loading.</div>}>
           <div {...sx(styles.grid3)}>
             <For each={trends()}>{(trend) => (
               <article {...sx(styles.card)}>

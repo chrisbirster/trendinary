@@ -4,6 +4,90 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-06
+
+### Added
+
+- M12 release readiness (#190, #191): bounded offline candidate-specific operator evidence checklist, explicit pass/fail/unknown gate states, regression fixtures and release handoff. Missing evidence never passes; reported passes are reviewable, not independently verified or deployment authorization.
+- Final incremental implementation release; v2.0 remains subject to actual quality, operational, security and release evidence. No new dependencies or infrastructure.
+
+
+## [1.10.0] - 2026-12-06
+
+### Changed
+
+- M11 reliability, security and evaluation (#187, #188): reject invalid shared response read limits and add a bounded offline benchmark evaluator with explicit reviewed observability, known-outcome denominators, negative appearances and unknowns.
+- Offline regression fixtures are wired into existing CI. Existing dependencies and infrastructure remain unchanged; empirical quality, security and operational performance remain unverified. Edge abuse controls remain deferred.
+
+
+## [1.9.0] - 2026-12-06
+
+### Changed
+
+- M10 product surfaces and personal discovery (#184, #185): distinguish unavailable data from successful empty results on NOW, PEEP, FOMO and Following; clarify weighted score wording and guard invalid or future relative timestamps. Preserve server ordering, existing radar credentials and controls.
+- Offline intercepted browser fixtures cover empty and failed responses. Existing APIs and dependencies remain unchanged; actual usability, freshness and alert effectiveness remain unknown.
+
+
+## [1.8.0] - 2026-12-06
+
+### Changed
+
+- M9 explanation and provenance (#181, #182): use actual positive measured baseline denominators, suppress unavailable or nonfinite comparisons, distinguish missing history from observed zero, and choose deterministic publisher labels for normalized identities. Clarify scoring evidence versus retained display provenance.
+- Offline regression fixtures cover baseline comparisons and attribution stability. Existing scoring and API fields remain unchanged; source truth, explanation usefulness and operational impact remain unmeasured.
+
+
+## [1.7.0] - 2026-12-06
+
+### Changed
+
+- M8 lifecycle and temporal intelligence (#178, #179): unify lifecycle rules, distinguish missing prior history from observed zero, require valid earlier snapshots for score transitions and bound percentile calibration. Existing public lifecycle labels and score model remain unchanged.
+- Offline regression fixtures cover missing, stale and future prior observations, valid zero scores and calibration boundaries. Empirical transition accuracy and operational effects remain unknown.
+
+
+## [1.6.0] - 2026-12-06
+
+### Changed
+
+- M7 ranking and chart quality (#174, #175): enforce shortlist eligibility before capacity selection, reuse independent evidence for weighting, diversity and participation, and safely aggregate nonnegative engagement components without integer wrap. Existing score weights and diversity backfill remain unchanged.
+- Offline regression fixtures cover ineligible candidates and extreme engagement inputs; actual held-out recall, relevance and operational impact remain unknown.
+
+
+## [1.5.0] - 2026-12-06
+
+### Changed
+
+- M5 bounded complete-link clustering and canonical entity references (#166, #167): precomputed lexical and entity features, boundary-aware aliases, explicit cultural references, bounded text and deterministic ordering. Require additional shared terms for multi-term event matches to prevent unrelated stories sharing a company name from merging.
+- Offline regression fixtures cover entity boundaries, unrelated events, bridge protection, permutations and feature limits. Live merge/split quality, latency and memory impact remain unknown.
+
+
+## [1.4.0] - 2026-12-06
+
+### Added
+
+- M4 bounded cultural textual reference extraction (#163, #164): explicit quoted phrases, CamelCase and underscore hashtag segmentation, cultural cue phrases, Unicode combining marks, generic phrase suppression, sentence and URL boundaries. Existing extraction caps and link hints remain in place.
+- Offline synthetic regression fixtures derived from supplied ground-truth labels; no production topic dictionary or external retrieval. Actual recall, ambiguity, multilingual coverage and resource effects remain unknown.
+
+
+## [1.3.0] - 2026-12-06
+
+### Changed
+
+- M3 bounded signal comparison identities and independent-evidence deduplication (#160, #161): scoped native IDs, conservative web URL comparison, full bounded content fingerprints, aggregate metadata exclusions and UTF-8 identity validation. Persisted IDs and original URLs remain unchanged; no new dependencies or ranking weights.
+- Offline fixtures cover duplicate articles, semantic query differences, social references, regional search observations and identity bounds. Owner accepted M3 for this run; live duplicate rates, ranking impact and memory effects remain unknown.
+
+
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- v2 M2 source observability roadmap and offline source coverage report (#157, #158), using the 103 retained ground-truth records and conditional category coverage baseline.
+- Bounded operator-supplied evidence, nullable source counters, source-state distinctions, separate publisher/channel/platform appearances, fixture tests in existing CI, and an operator verification runbook. No production ingestion, ranking, polling or infrastructure changes; no new dependencies.
+
+### Evaluation limitations
+
+- Static capability and sampled source health are not measured recall or precision. Historical observability remains unknown; counters are process-local and cached signals are not unique discoveries. Google Trends recovery to nonzero production output remains to be verified by the operator.
+
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed

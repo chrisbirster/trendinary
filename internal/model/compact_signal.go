@@ -1,6 +1,9 @@
 package model
 
-import "strings"
+import (
+	"strings"
+	"unicode/utf8"
+)
 
 // CompactSignal bounds retained discovery data and detaches strings from
 // potentially much larger decoder buffers. Never truncate identifiers or URLs.
@@ -9,6 +12,16 @@ func CompactSignal(v Signal) (Signal, bool) {
 		len(v.Source.URL) > 4096 || len(v.Source.Domain) > 253 ||
 		len(v.Source.Name) > 512 || len(v.Author) > 512 || len(v.AuthorID) > 512 ||
 		len(v.DiscoveryChannel) > 128 || len(v.PublishedAt) > 128 {
+		return Signal{}, false
+	}
+	// Identity fields must be valid UTF-8 without repair: repairing them
+	// could merge distinct upstream identifiers.
+	for _, value := range []string{v.ID, v.URL, v.Source.URL, v.AuthorID, v.DiscoveryChannel} {
+		if !utf8.ValidString(value) {
+			return Signal{}, false
+		}
+	}
+	if strings.TrimSpace(v.ID) == "" || strings.TrimSpace(v.ID) != v.ID {
 		return Signal{}, false
 	}
 	v.ID = strings.Clone(v.ID)

@@ -188,18 +188,15 @@ func (s *Scanner) scoreCluster(ctx context.Context, cluster engine.Cluster, now 
 		Novelty: novelty,
 		Confidence: confidence,
 	})
-	previousScore := 0
-	previousCold := false
-	if baseline.Latest != nil {
-		previousScore = baseline.Latest.Score.Score
-		previousCold = baseline.Latest.Score.Score < 35
-	}
+	previousScore, previousCold, historyUnknown := lifecyclePrior(baseline, now, s.config.BaselineWindow)
+
 	lifecycle := engine.Lifecycle(engine.LifecycleInput{
 		Score: score.Score,
 		PreviousScore: previousScore,
 		Velocity: velocity,
 		SourceBreadth: sourceBreadth,
 		PreviouslyCold: previousCold,
+		HistoryUnknown: historyUnknown,
 	})
 
 	trend := model.Trend{
@@ -396,11 +393,14 @@ func startedLabel(cluster engine.Cluster, now time.Time) string {
 }
 
 func reasonLabel(raw history.RawMetrics, baseline history.Baseline, velocity float64) string {
-	if baseline.Observations == 0 {
+	if baseline.Observations <= 0 {
 		return fmt.Sprintf("New cluster: %d signals across %d source(s) with no established Trendinary baseline yet.", raw.SignalCount, raw.SourceCount)
 	}
-	ratio := raw.RawAttention / math.Max(baseline.AverageAttention, 1)
-	return fmt.Sprintf("%d signals across %d source(s); attention is %.1fx its recent baseline (velocity %.0f/100).", raw.SignalCount, raw.SourceCount, ratio, velocity*100)
+	lead := fmt.Sprintf("%d signals across %d source(s).", raw.SignalCount, raw.SourceCount)
+	if comparison, ok := baselineComparison(raw.RawAttention, baseline.AverageAttention, velocity); ok {
+		return lead + " " + comparison
+	}
+	return lead + " A comparable positive attention baseline is unavailable."
 }
 
 func changeLabel(current, average float64, observations int) string {

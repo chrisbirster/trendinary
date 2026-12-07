@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	"github.com/chrisbirster/trendinary/internal/model"
+	"github.com/chrisbirster/trendinary/internal/socialattention"
 )
 
 var genericEntityTokens = map[string]struct{}{
@@ -31,20 +32,35 @@ func ClusterSignalsV2(input []model.Signal, threshold float64) []Cluster {
 		return left < right
 	})
 
+	features := make([]eventFeatures, len(values))
+	for i, signal := range values {
+		features[i] = eventFeaturesFor(signal)
+	}
 	clusters := make([]Cluster, 0, len(values))
-	for _, signal := range values {
+	members := make([][]int, 0, len(values))
+	for i, signal := range values {
 		placed := false
 		for index := range clusters {
-			if matchesEntireCluster(signal, clusters[index], threshold) {
+			matches := true
+			for _, member := range members[index] {
+				if !sameEventFeatures(features[i], features[member], threshold) {
+					matches = false
+					break
+				}
+			}
+			if matches {
 				clusters[index].Signals = append(clusters[index].Signals, signal)
+				members[index] = append(members[index], i)
 				placed = true
 				break
 			}
 		}
 		if !placed {
 			clusters = append(clusters, Cluster{Signals: []model.Signal{signal}})
+			members = append(members, []int{i})
 		}
 	}
+
 	for index := range clusters {
 		clusters[index].Key = clusterKey(clusters[index].Signals)
 	}
@@ -61,7 +77,10 @@ func signalSortKey(signal model.Signal) string {
 	return strings.Join([]string{
 		strings.TrimSpace(signal.PublishedAt),
 		strings.TrimSpace(signal.ID),
-		strings.ToLower(strings.TrimSpace(ClusteringText(signal))),
+		strings.ToLower(boundedClusterText(ClusteringText(signal))),
+		signal.URL,
+		signal.DiscoveryChannel,
+		signal.AuthorID,
 	}, "\x00")
 }
 
@@ -81,22 +100,59 @@ func matchesEntireCluster(signal model.Signal, cluster Cluster, threshold float6
 // articles from the same publisher can be unrelated and the same event can be
 // reported by dozens of different publishers.
 func SameEvent(a, b model.Signal, lexicalThreshold float64) bool {
-	termsA, termsB := SignalTerms(a), SignalTerms(b)
+	return sameEventFeatures(eventFeaturesFor(a), eventFeaturesFor(b), lexicalThreshold)
+}
+
+type eventFeatures struct {
+	terms, entities map[string]struct{}
+	published string
+	version string
+}
+
+func eventFeaturesFor(signal model.Signal) eventFeatures {
+	return eventFeatures{terms: SignalTerms(signal), entities: EntityKeys(signal), published: signal.PublishedAt, version: releaseVersion(ClusteringText(signal))}
+}
+
+func sameEventFeatures(a, b eventFeatures, lexicalThreshold float64) bool {
+	return sameEventEvidence(a.terms, b.terms, a.entities, b.entities, a.version, b.version,
+		timeProximity(a.published, b.published), lexicalThreshold)
+}
+
+// Both public and cancellable scanner paths use the same decision rule.
+// Version evidence is separate from canonical terms to avoid rekeying topics.
+func sameEventEvidence(termsA, termsB, entitiesA, entitiesB map[string]struct{}, versionA, versionB string, proximity, lexicalThreshold float64) bool {
 	lexical := similarity(termsA, termsB)
+	shared := 0
+	for term := range termsA {
+		if _, ok := termsB[term]; ok {
+			shared++
+		}
+	}
+	sharedEntity := hasSharedKey(entitiesA, entitiesB)
+	// Explicit release versions can corroborate a shared product name
+	// even when ordinary lexical terms discard single-digit numbers.
+	// Require actual near-in-time timestamps and a shared named term.
+	if len(termsA) > 1 && len(termsB) > 1 && shared < 2 {
+		if shared != 1 || !sharedEntity || proximity < .8 ||
+			versionA == "" || versionA != versionB {
+			return false
+		}
+		for term := range termsA {
+			if _, ok := termsB[term]; !ok {
+				continue
+			}
+			_, left := entitiesA["name:"+term]
+			_, right := entitiesB["name:"+term]
+			return left && right
+		}
+		return false
+	}
 	if lexical >= lexicalThreshold {
 		return true
 	}
 	overlap := overlapCoefficient(termsA, termsB)
-	entitiesA, entitiesB := EntityKeys(a), EntityKeys(b)
 	entity := similarity(entitiesA, entitiesB)
-	sharedEntity := hasSharedKey(entitiesA, entitiesB)
-	proximity := timeProximity(a.PublishedAt, b.PublishedAt)
-
 	score := lexical*.25 + overlap*.40 + entity*.25 + proximity*.10
-	// Different publishers often share only the central named entity while
-	// choosing completely different verbs and modifiers. A 20% term overlap is
-	// enough additional evidence when that entity agrees and timing is close;
-	// the final score still rejects unrelated stories about the same company.
 	if sharedEntity && overlap >= .20 {
 		score += .15
 	}
@@ -156,7 +212,8 @@ func parseSignalTime(value string) (time.Time, bool) {
 // are deliberately excluded from event similarity.
 func EntityKeys(signal model.Signal) map[string]struct{} {
 	out := map[string]struct{}{}
-	words := strings.Fields(ClusteringText(signal))
+	text := boundedClusterText(ClusteringText(signal))
+	words := strings.Fields(text)
 	phrase := []string{}
 	flush := func() {
 		if len(phrase) > 0 {
@@ -167,7 +224,7 @@ func EntityKeys(signal model.Signal) map[string]struct{} {
 					return
 				}
 			}
-			if len(joined) >= 3 {
+			if len(joined) >= 3 && len(joined) <= 192 && len(out) < 32 {
 				out["name:"+joined] = struct{}{}
 			}
 			phrase = phrase[:0]
@@ -175,16 +232,46 @@ func EntityKeys(signal model.Signal) map[string]struct{} {
 	}
 	for _, raw := range words {
 		trimmed := strings.Trim(raw, ".,:;!?()[]{}\"'`“”")
-		if strings.HasPrefix(trimmed, "#") && len(trimmed) > 1 {
+		if strings.HasPrefix(trimmed, "#") && len(trimmed) > 1 && len(trimmed) <= 49 && len(out) < 32 {
 			out["tag:"+canonicalToken(trimmed)] = struct{}{}
 		}
-		if startsUpper(trimmed) && !allUpperNoise(trimmed) {
+		if startsUpper(trimmed) && !allUpperNoise(trimmed) && len(trimmed) <= 48 && len(phrase) < 4 {
 			phrase = append(phrase, trimmed)
 		} else {
 			flush()
 		}
 	}
 	flush()
+	// M4 textual references are entity hints only, never standalone
+	// evidence that two events are equivalent. Link keys are excluded.
+	extracted := socialattention.Extract(text)
+	for _, tag := range extracted.Hashtags {
+		if len(out) < 32 {
+			out["tag:"+tag] = struct{}{}
+		}
+	}
+	for _, phrase := range extracted.Phrases {
+		if len(out) >= 32 {
+			break
+		}
+		// Require an explicit textual marker before admitting phrase hints;
+		// ordinary n-grams must not become named entities.
+		compact := strings.ReplaceAll(phrase, " ", "")
+		explicit := false
+		for _, tag := range extracted.Hashtags {
+			if strings.ReplaceAll(tag, "_", "") == compact {
+				explicit = true
+				break
+			}
+		}
+		if !explicit {
+			lower := strings.ToLower(text)
+			explicit = strings.Contains(lower, "\""+phrase+"\"") || strings.Contains(lower, "“"+phrase+"”")
+		}
+		if explicit {
+			out["name:"+phrase] = struct{}{}
+		}
+	}
 	return out
 }
 

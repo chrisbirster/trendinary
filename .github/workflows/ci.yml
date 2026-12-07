@@ -99,7 +99,7 @@ jobs:
             -run '^TestOpenAPI'
 
       - name: Verify offline source audit and quality snapshots
-        run: node --test scripts/audit-sources.test.mjs scripts/quality-snapshot.test.mjs
+        run: node --test scripts/audit-sources.test.mjs scripts/quality-snapshot.test.mjs scripts/source-coverage.test.mjs scripts/evaluate-benchmark.test.mjs scripts/release-readiness.test.mjs
 
       - name: Verify production smoke syntax and behavior
         run: |

@@ -191,16 +191,8 @@ func (s *Scanner) scoreClusterV3(
 		},
 	)
 
-	previousScore := 0
-	previousCold := false
+	previousScore, previousCold, historyUnknown := lifecyclePrior(baseline, now, s.config.BaselineWindow)
 
-	if baseline.Latest != nil {
-		previousScore =
-			baseline.Latest.Score.Score
-
-		previousCold =
-			baseline.Latest.Score.Score < 35
-	}
 
 	thresholds := engine.CalibratedThresholds(
 		calibration.Observations,
@@ -215,6 +207,7 @@ func (s *Scanner) scoreClusterV3(
 			Velocity:       velocity,
 			SourceBreadth:  publisherBreadth,
 			PreviouslyCold: previousCold,
+		HistoryUnknown: historyUnknown,
 		},
 		thresholds,
 	)
@@ -326,35 +319,15 @@ func rollingReasonLabel(
 	baseline history.Baseline,
 	velocity float64,
 ) string {
-	if baseline.Observations == 0 {
-		return fmt.Sprintf(
-			"New chart candidate: %d current signal(s); "+
-				"%d independent publisher(s) across "+
-				"%d platform(s) in the rolling evidence window.",
-			current.SignalCount,
-			evidence.SourceCount,
-			evidence.CommunityCount,
-		)
+	lead := fmt.Sprintf("%d current signal(s); %d publisher identity/identities across %d platform(s) in the rolling scoring evidence.",
+		current.SignalCount, evidence.SourceCount, evidence.CommunityCount)
+	if baseline.Observations <= 0 {
+		return "New chart candidate: " + lead + " No established Trendinary baseline yet."
 	}
-
-	ratio :=
-		current.RawAttention /
-			math.Max(
-				baseline.AverageAttention,
-				1,
-			)
-
-	return fmt.Sprintf(
-		"%d current signal(s); "+
-			"%d independent publisher(s) across "+
-			"%d platform(s); attention is %.1fx "+
-			"its recent baseline (velocity %.0f/100).",
-		current.SignalCount,
-		evidence.SourceCount,
-		evidence.CommunityCount,
-		ratio,
-		velocity*100,
-	)
+	if comparison, ok := baselineComparison(current.RawAttention, baseline.AverageAttention, velocity); ok {
+		return lead + " " + comparison
+	}
+	return lead + " A comparable positive attention baseline is unavailable."
 }
 
 func qualityBreakdown(

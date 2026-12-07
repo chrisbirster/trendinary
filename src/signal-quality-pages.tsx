@@ -26,7 +26,7 @@ function percent(value: number) {
 
 function relativeTime(value: string) {
   const timestamp = new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) return value;
+  if (!Number.isFinite(timestamp) || timestamp > Date.now()) return "Time unavailable";
   const minutes = Math.max(0, Math.round((Date.now() - timestamp) / 60000));
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.round(minutes / 60);
@@ -84,10 +84,11 @@ export function SignalPeepPage() {
       <section {...sx(styles.section)}>
         <div {...sx(styles.sectionHeader)}>
           <div><h2 {...sx(styles.sectionTitle)}>Emerging now</h2><p {...sx(styles.sectionCopy)}>Rising and emerging trends ranked by early-signal quality, not their main leaderboard rank.</p></div>
-          <div {...sx(styles.eyebrow)}>{loading() ? "MEASURING SLOPE" : "LIVE PEEP SCORE"}</div>
+          <div {...sx(styles.eyebrow)}>{loading() ? "MEASURING SLOPE" : error() ? "UNAVAILABLE" : "LIVE PEEP SCORE"}</div>
         </div>
         <Show when={error()}>{(value) => <div {...sx(styles.emptyState)}>{value()}</div>}</Show>
-        <Show when={!loading()} fallback={<div {...sx(styles.emptyState)}>Measuring abnormal acceleration…</div>}>
+        <Show when={loading()}><div {...sx(styles.emptyState)}>Measuring abnormal acceleration…</div></Show>
+        <Show when={!loading() && !error()}>
           <Show when={items().length > 0} fallback={<div {...sx(styles.emptyState)}>No current trend has crossed the PEEP early-signal gate. Quiet is valid output.</div>}>
             <PeepRows items={items()} />
           </Show>
@@ -146,10 +147,11 @@ export function SignalFomoPage() {
       <section {...sx(styles.section)}>
         <div {...sx(styles.sectionHeader)}>
           <div><h2 {...sx(styles.sectionTitle)}>What mattered</h2><p {...sx(styles.sectionCopy)}>A catch-up briefing derived from actual stored observations.</p></div>
-          <div {...sx(styles.eyebrow)}>{loading() ? "BUILDING BRIEF" : `${items().length} ITEMS`}</div>
+          <div {...sx(styles.eyebrow)}>{loading() ? "BUILDING BRIEF" : error() ? "UNAVAILABLE" : `${items().length} ITEMS`}</div>
         </div>
         <Show when={error()}>{(value) => <div {...sx(styles.emptyState)}>{value()}</div>}</Show>
-        <Show when={!loading()} fallback={<div {...sx(styles.emptyState)}>Reading the last 24 hours…</div>}>
+        <Show when={loading()}><div {...sx(styles.emptyState)}>Reading the last 24 hours…</div></Show>
+        <Show when={!loading() && !error()}>
           <Show when={items().length > 0} fallback={<div {...sx(styles.emptyState)}>Nothing strong enough to make the briefing yet.</div>}>
             <For each={items()}>{(item) => <FomoRow item={item} />}</For>
           </Show>
