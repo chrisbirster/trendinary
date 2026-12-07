@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-06
+
+### Changed
+
+- M10 product surfaces and personal discovery (#184, #185): distinguish unavailable data from successful empty results on NOW, PEEP, FOMO and Following; clarify weighted score wording and guard invalid or future relative timestamps. Preserve server ordering, existing radar credentials and controls.
+- Offline intercepted browser fixtures cover empty and failed responses. Existing APIs and dependencies remain unchanged; actual usability, freshness and alert effectiveness remain unknown.
+
+
 ## [1.8.0] - 2026-12-06
 
 ### Changed
