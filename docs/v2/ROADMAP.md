@@ -143,3 +143,28 @@ M4 merged per owner. Extend existing complete-link event resolution, not a new e
 - [ ] 5.18 Document limits and acceptance evidence
 
 Acceptance: exact-head CI, combined dev CI, bounded deterministic features and fixture checks; no claim of measured live merge/split quality. Merge after v1.4.0 tag is secured.
+
+## M6 — Attention and participation measurement
+
+Conditional on M5 #167 green and merged. Extend existing bounded social attention and cultural ranking measurement, not platform-wide popularity estimates. Preserve weights and thresholds. No new sources or fetches.
+
+- [ ] 6.01 Audit existing attention and cultural ranking contracts
+- [ ] 6.02 Distinguish observed accounts from platform-wide popularity
+- [ ] 6.03 Unify eligible social observation rules
+- [ ] 6.04 Exclude Mastodon aggregate metadata from actor evidence
+- [ ] 6.05 Use platform-scoped stable post identities
+- [ ] 6.06 Use platform-scoped stable account identities
+- [ ] 6.07 Reject missing, oversized or invalid identities
+- [ ] 6.08 Preserve actual event timestamps
+- [ ] 6.09 Separate current and previous equal windows
+- [ ] 6.10 Prefer recent evidence deterministically
+- [ ] 6.11 Detect observation budget saturation
+- [ ] 6.12 Fail closed on truncated attention comparisons
+- [ ] 6.13 Deduplicate copied content and repeated posts
+- [ ] 6.14 Count unique actors per reference and window
+- [ ] 6.15 Preserve bounded acceleration and ranking adjustments
+- [ ] 6.16 Keep aggregate search/news metadata separate from participation
+- [ ] 6.17 Offline fixtures for independence, windows and saturation
+- [ ] 6.18 Document operational unknowns and acceptance
+
+Acceptance: fixture tests and exact-head/combined dev CI; unknown population coverage, cross-platform same-person identity, real recall and memory impact remain separate. Merge after v1.5.0 tag secured.
