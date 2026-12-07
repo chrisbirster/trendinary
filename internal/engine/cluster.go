@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/chrisbirster/trendinary/internal/model"
 )
@@ -108,7 +109,7 @@ func ClusteringText(signal model.Signal) string {
 // SignalTerms returns canonical, meaningful event terms used by clustering and
 // stable trend identity. Source hostnames are intentionally excluded.
 func SignalTerms(signal model.Signal) map[string]struct{} {
-	return tokenSet(canonicalize(ClusteringText(signal)))
+	return tokenSet(canonicalize(boundedClusterText(ClusteringText(signal))))
 }
 
 // CanonicalTerms returns the most representative canonical terms across a set
@@ -159,7 +160,7 @@ func canonicalize(text string) string {
 		variants := append([]string(nil), group.variants...)
 		sort.SliceStable(variants, func(i, j int) bool { return len(variants[i]) > len(variants[j]) })
 		for _, variant := range variants {
-			text = strings.ReplaceAll(text, variant, " "+group.canonical+" ")
+			text = replaceWholeAlias(text, variant, group.canonical)
 		}
 	}
 	return text
@@ -180,18 +181,21 @@ func canonicalToken(token string) string {
 
 func tokenSet(text string) map[string]struct{} {
 	words := strings.FieldsFunc(text, func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && r != '#'
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && !unicode.IsMark(r) && r != '#'
 	})
 	set := make(map[string]struct{}, len(words))
 	for _, word := range words {
 		word = canonicalToken(word)
-		if len(word) < 2 {
+		if len(word) < 2 || len(word) > 192 {
 			continue
 		}
 		if _, blocked := stopWords[word]; blocked {
 			continue
 		}
 		set[word] = struct{}{}
+		if len(set) == 64 {
+			break
+		}
 	}
 	return set
 }
@@ -201,17 +205,12 @@ func similarity(a, b map[string]struct{}) float64 {
 		return 0
 	}
 	intersection := 0
-	union := make(map[string]struct{}, len(a)+len(b))
 	for token := range a {
-		union[token] = struct{}{}
 		if _, ok := b[token]; ok {
 			intersection++
 		}
 	}
-	for token := range b {
-		union[token] = struct{}{}
-	}
-	return float64(intersection) / float64(len(union))
+	return float64(intersection) / float64(len(a)+len(b)-intersection)
 }
 
 func overlapCoefficient(a, b map[string]struct{}) float64 {
@@ -237,4 +236,41 @@ func clusterKey(signals []model.Signal) string {
 		return "unknown"
 	}
 	return strings.Join(terms, "-")
+}
+
+// Keep the same byte budget as compacted discovery signals, including
+// direct callers that do not pass through the compaction boundary.
+func boundedClusterText(text string) string {
+	if len(text) > 2048 {
+		text = text[:2048]
+	}
+	return strings.ToValidUTF8(text, "")
+}
+
+func aliasWordRune(r rune) bool {
+	return unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsMark(r) || r == '_'
+}
+
+// Replace only complete spelling variants, not substrings of other entities.
+func replaceWholeAlias(text, variant, canonical string) string {
+	var out strings.Builder
+	for pos := 0; pos < len(text); {
+		offset := strings.Index(text[pos:], variant)
+		if offset < 0 {
+			out.WriteString(text[pos:])
+			break
+		}
+		start := pos + offset
+		end := start + len(variant)
+		left, _ := utf8.DecodeLastRuneInString(text[:start])
+		right, _ := utf8.DecodeRuneInString(text[end:])
+		out.WriteString(text[pos:start])
+		if (start == 0 || !aliasWordRune(left)) && (end == len(text) || !aliasWordRune(right)) {
+			out.WriteString(" " + canonical + " ")
+		} else {
+			out.WriteString(text[start:end])
+		}
+		pos = end
+	}
+	return out.String()
 }
