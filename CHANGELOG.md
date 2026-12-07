@@ -4,6 +4,14 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
+### Changed
+
+- M7 ranking and chart quality (#174, #175): enforce shortlist eligibility before capacity selection, reuse independent evidence for weighting, diversity and participation, and safely aggregate nonnegative engagement components without integer wrap. Existing score weights and diversity backfill remain unchanged.
+- Offline regression fixtures cover ineligible candidates and extreme engagement inputs; actual held-out recall, relevance and operational impact remain unknown.
+
+
 ## [1.5.0] - 2026-12-06
 
 ### Changed
