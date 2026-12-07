@@ -58,6 +58,8 @@ func filterDiscoveryNoiseAt(
 			attention.DuplicatePosts,
 			"duplicate_content",
 			attention.DuplicateContent,
+			"observation_budget_exceeded",
+			attention.ObservationBudgetExceeded,
 			"dropped_keys",
 			attention.DroppedKeys,
 			"dropped_actors",
