@@ -4,6 +4,18 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- v2 M2 source observability roadmap and offline source coverage report (#157, #158), using the 103 retained ground-truth records and conditional category coverage baseline.
+- Bounded operator-supplied evidence, nullable source counters, source-state distinctions, separate publisher/channel/platform appearances, fixture tests in existing CI, and an operator verification runbook. No production ingestion, ranking, polling or infrastructure changes; no new dependencies.
+
+### Evaluation limitations
+
+- Static capability and sampled source health are not measured recall or precision. Historical observability remains unknown; counters are process-local and cached signals are not unique discoveries. Google Trends recovery to nonzero production output remains to be verified by the operator.
+
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed
