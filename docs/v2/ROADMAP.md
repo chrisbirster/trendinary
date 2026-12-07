@@ -193,3 +193,28 @@ M5 and M6 merged; owner reports v1.5.0 deployed and smoke-green. Improve shortli
 - [ ] 7.18 Document unknown held-out recall, relevance and acceptance
 
 Acceptance: exact-head and combined dev CI, no fabricated recall/relevance. Owner authorized merge on green; release metadata must merge after implementation and tag must target the resulting dev commit.
+
+## M8 — Lifecycle and temporal intelligence
+
+M7 merged per owner; v1.6.0 tagged. Distinguish observed score transitions from unknown history, retain existing public lifecycle labels and thresholds where history is valid. No backfill, new storage, dependencies or external retrieval.
+
+- [ ] 8.01 Audit lifecycle and calibration call paths
+- [ ] 8.02 Define observed lifecycle versus global popularity
+- [ ] 8.03 Keep existing public lifecycle vocabulary
+- [ ] 8.04 Unify default and calibrated lifecycle decisions
+- [ ] 8.05 Distinguish missing prior score from observed zero
+- [ ] 8.06 Require observed history for score-delta transitions
+- [ ] 8.07 Require observed cold history for resurfacing
+- [ ] 8.08 Preserve current evidence for emerging candidates
+- [ ] 8.09 Preserve evidence-based breaking criteria
+- [ ] 8.10 Require observed stability for peaking
+- [ ] 8.11 Preserve cooling for observed decline
+- [ ] 8.12 Reject future or stale prior snapshots for transitions
+- [ ] 8.13 Bound calibrated percentile inputs
+- [ ] 8.14 Reject malformed percentile ordering
+- [ ] 8.15 Preserve minimum calibration sample size
+- [ ] 8.16 Keep persisted scores and API schema unchanged
+- [ ] 8.17 Offline fixtures for missing history, transitions and calibration
+- [ ] 8.18 Document temporal limitations and acceptance
+
+Acceptance: existing and new offline tests, exact-head and combined dev CI. Unknown event-time coverage, actual transition accuracy and source gaps remain separate. Merge on green authorized; tag v1.7.0 only after release metadata and implementation merge.
