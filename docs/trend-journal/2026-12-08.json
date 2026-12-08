@@ -1,0 +1,57 @@
+{
+ "day": "2026-12-08",
+ "timezone": "America/New_York",
+ "chart_snapshot": "2026-12-08T13:06:00Z",
+ "observations": [
+  {
+   "topic": "Babydoll dance trend",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://on4t.com/blog/what-is-the-babydoll-dance-trend-how-jamie-miller-got-every-celebrity-dancing",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Charli XCX joins viral Avril Lavigne trend",
+   "category": "MUSIC",
+   "evidence_url": "https://www.geo.tv/latest/694284-charli-xcx-joins-viral-avril-lavigne-trend-in-new-video",
+   "evidence_kind": "news report (secondary)",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "ChatGPT Wrapped retro 80s yearbook poster prompt",
+   "category": "MEME",
+   "evidence_url": "https://www.hindustantimes.com/trending/chatgpt-2026-wrapped-prompt-make-a-retro-80s-yearbook-poster-of-your-chat-habits-101796700804908.html",
+   "evidence_kind": "news report (secondary)",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "I Can't Be Nikki TikTok audio trend",
+   "category": "MEME",
+   "evidence_url": "https://on4t.com/blog/what-is-the-i-cant-be-nikki-tiktok-trend-the-soulmates-audio-explained",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Escaped Chennai zoo tiger memes",
+   "category": "MEME",
+   "evidence_url": "https://www.zeenews.com/india/article-chennai-vandalur-zoo-escaped-tiger-viral-ai-memes-haggling-with-auto-driver-complaining-about-potholes-3425146",
+   "evidence_kind": "news report (secondary)",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  }
+ ]
+}
