@@ -1,0 +1,57 @@
+{
+ "day": "2026-12-10",
+ "timezone": "America/New_York",
+ "chart_snapshot": "2026-12-10T13:05:42Z",
+ "observations": [
+  {
+   "topic": "He Wanna Pay Full Price (SNL lip-sync)",
+   "category": "MEME",
+   "evidence_url": "https://virlo.ai/trends/he-wanna-pay-full-price-snl",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Candied cranberries",
+   "category": "FOOD",
+   "evidence_url": "https://www.thedailymeal.com/2335819/cranberries-orange-juice-powdered-sugar-snack/",
+   "evidence_kind": "secondary news report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "One Day, Little Viking (AI song)",
+   "category": "MUSIC",
+   "evidence_url": "https://on4t.com/blog/what-is-the-one-day-little-viking-tiktok-trend-the-ai-viking-song-taking-over-december",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Instagram same-sweater pose trend",
+   "category": "FASHION",
+   "evidence_url": "https://www.fastcompany.com/91654571/everyone-on-instagram-seems-to-be-posing-in-the-same-sweater-heres-whats-going-on",
+   "evidence_kind": "secondary news report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "The Grinch meal",
+   "category": "SEASONAL",
+   "evidence_url": "https://www.convosight.com/tools/moments/trends/2026-12",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  }
+ ]
+}
