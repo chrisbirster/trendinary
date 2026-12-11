@@ -1,0 +1,57 @@
+{
+ "day": "2026-12-09",
+ "timezone": "America/New_York",
+ "chart_snapshot": "2026-12-09T13:06:14Z",
+ "observations": [
+  {
+   "topic": "Kung Fu Fighting Bottle Stack",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://newengen.com/insights/tiktok-trends/",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Panem today Panem tomorrow Panem forever",
+   "category": "MEME",
+   "evidence_url": "https://virlo.ai/trends/panem-today-panem-tomorrow-panem-forever",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Christmas baked Camembert",
+   "category": "FOOD",
+   "evidence_url": "https://www.convosight.com/tools/moments/europe/2026-12-07/christmas-baked-camembert",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Chipmunks Dance (You Spin Me Round sped-up)",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://newengen.com/insights/tiktok-trends/",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Mariah's \"It's Time\" holiday kickoff",
+   "category": "SEASONAL",
+   "evidence_url": "https://newengen.com/insights/tiktok-trends/",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  }
+ ]
+}
