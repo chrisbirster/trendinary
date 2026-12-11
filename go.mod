@@ -1,6 +1,6 @@
 module github.com/chrisbirster/trendinary
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/bluesky-social/jetstream v0.2.1
