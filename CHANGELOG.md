@@ -4,6 +4,16 @@ All notable Trendinary changes are tracked here. Releases use Semantic Versionin
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-11
+
+### Fixed
+
+- Defensive toolchain and dependency patch (#200): Go 1.27.4 -> 1.27.5 and golang.org/x/net v0.62.0 -> v0.64.0 (with golang.org/x/sys v0.50.0, golang.org/x/text v0.44.0, golang.org/x/sync v0.25.0), clearing four reachable Go standard-library govulncheck findings and GO-2026-7051 (x/net). CI and release workflows pin Go 1.27.5. No product behavior change.
+
+### Added
+
+- Cultural trend journal entries for 2026-12-07 through 2026-12-11 (docs only).
+
 ## [1.11.0] - 2026-12-06
 
 ### Added
