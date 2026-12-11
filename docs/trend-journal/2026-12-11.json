@@ -1,0 +1,57 @@
+{
+ "day": "2026-12-11",
+ "timezone": "America/New_York",
+ "chart_snapshot": "2026-12-11T13:08:07Z",
+ "observations": [
+  {
+   "topic": "Losing our baby faces together",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "My 2026 exit song",
+   "category": "MUSIC",
+   "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Wearing vs. Styling",
+   "category": "FASHION",
+   "evidence_url": "https://maketrendai.com/tiktok-trends/2026-12-09",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Sugar cookie latte",
+   "category": "FOOD",
+   "evidence_url": "https://www.foodandwine.com/how-to-make-a-sugar-cookie-latte-12364477",
+   "evidence_kind": "secondary news report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Driving at night 2010 vs 2026 headlight glare",
+   "category": "MEME",
+   "evidence_url": "https://memestand.com/top-memes-today/",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  }
+ ]
+}
