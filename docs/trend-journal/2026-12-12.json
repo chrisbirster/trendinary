@@ -1,0 +1,57 @@
+{
+ "day": "2026-12-12",
+ "timezone": "America/New_York",
+ "chart_snapshot": "2026-12-12T13:07:12Z",
+ "observations": [
+  {
+   "topic": "Goodbye 2026, welcome 2027 AI photo template",
+   "category": "SEASONAL",
+   "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "I Want a Burger Hehe meme",
+   "category": "MEME",
+   "evidence_url": "https://knowyourmeme.com/editorials/meme-review/the-weekly-meme-roundup-lobster-salad-pleccative-numbers-talking-john-dog-and-more",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "A random day in each month recap",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://www.ypulse.com/article/2026/12/11/dear-santa-im-a-size-3-trends-on-the-viral-list/",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "About to lose my tempura GIF meme",
+   "category": "MEME",
+   "evidence_url": "https://trendrundown.com/x/whats-trending-on-the-internet-today",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Fitmas holiday outfit countdown",
+   "category": "FASHION",
+   "evidence_url": "https://www.convosight.com/tools/moments/us/2026-12-11/fitmas-christmas-outfit-countdown",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  }
+ ]
+}
