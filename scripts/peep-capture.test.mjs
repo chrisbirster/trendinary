@@ -8,7 +8,7 @@ function fixture(n = 23, generation = 'fiction-01') {
   const cutoff = 3600;
   const rows = Array.from({ length: n }, (_, i) => ({
     generation, cutoff, id: 'item-' + i, score: 99 - i, peep: 40 + i,
-    status: [0, 2, 21].includes(i) ? 'RISING' : 'ACTIVE',
+    status: [0, 2, 21].includes(i) ? 'RISING' : 'COOLING',
     outcome: i === 2 ? 'snapshot-failure' : i <= 20 ? 'published' : 'reserve',
     topic: ['lights', 'rhythm', 'paper'][i % 3],
     evidence: { generation, cutoff, complete: true, start: 2400, split: 3000,
@@ -54,6 +54,54 @@ test('unchanged frozen control, deterministic generation, correct reserve and ba
   assert.equal(JSON.stringify(inputs), before);
 });
 
+test('mixed scanner roster preserves all lifecycles independently of both early lists', () => {
+  const [batch, pin] = fixture(25);
+  const states = ['BREAKING', 'PEAKING', 'RESURFACING', 'COOLING'];
+  for (const [i, row] of batch.rows.entries()) {
+    row.id = 'tr_' + (0xabc000 + i).toString(16).padStart(16, '0');
+    row.status = states[i % states.length];
+    row.peep = 99; // non-early entries cannot qualify even with high scores
+  }
+  pin.roster = batch.rows.map(r => r.id);
+  batch.published = batch.rows.filter(r => r.outcome === 'published').map(r => r.id);
+  batch.rows[2].status = 'RISING'; // failed snapshot
+  Object.assign(batch.rows[10], { status: 'EMERGING', peep: 65 });
+  Object.assign(batch.rows[11], { status: 'RISING', peep: 70 });
+  batch.rows[11].evidence.prior = 0; // legacy only
+  Object.assign(batch.rows[21], { status: 'RISING', peep: 80 }); // reserve
+  const { privatePacket: p, blind } = sample()(...freeze([batch, pin]));
+  const ids = p.entries.map(e => e.reviewId);
+  assert.deepEqual(p.entries.map(e => e.status), batch.rows.map(r => r.status));
+  assert.deepEqual(p.entries.filter(e => e.rank).map(e => e.id), batch.published);
+  assert.deepEqual(p.entries.filter(e => e.outcome === 'reserve').map(e => e.status),
+    ['RISING', 'RESURFACING', 'COOLING', 'BREAKING']);
+  assert.deepEqual(p.legacy, [ids[11], ids[10]]);
+  assert.deepEqual(p.shadow, [ids[21], ids[10]]);
+  assert.equal(blind.length, 24);
+  for (const [i, e] of p.entries.entries()) {
+    assert.equal(e.legacyEligible, i === 10 || i === 11);
+    assert.equal(e.shadowEligible, i === 10 || i === 21);
+    assert(!JSON.stringify(blind).includes(e.id));
+  }
+});
+
+for (const status of ['ACTIVE', 'FALLING', 'STABLE', 'NEW', 'RE', 'UNRECOGNIZED']) {
+  test('reject invalid reserve lifecycle ' + status, () => {
+    const pair = fixture();
+    pair[0].rows[22].status = status;
+    assert.throws(() => sample()(...pair), /invalid or over-budget capture/);
+  });
+}
+
+test('entity ID exception does not admit malformed IDs or loosen generation tokens', () => {
+  for (const id of ['tr_abc', 'tr_0123456789abcdeg', 'arbitrary_identifier']) {
+    const [batch, pin] = fixture();
+    batch.rows[21].id = pin.roster[21] = id;
+    assert.throws(() => sample()(batch, pin), /invalid or over-budget capture/);
+  }
+  assert.throws(() => sample()(...fixture(23, 'tr_0123456789abcdef')), /invalid or over-budget capture/);
+});
+
 test('blind output has only neutral allowlisted phrases and independent opaque order', () => {
   const [batch, pin] = fixture();
   const { blind, privatePacket } = sample()(batch, pin);
@@ -69,7 +117,7 @@ test('blind output has only neutral allowlisted phrases and independent opaque o
   assert.notDeepEqual(ids, privatePacket.entries.filter(e => e.rank || e.outcome === 'reserve').map(e => e.reviewId));
   const other = offlineSample(Buffer.alloc(32, 8))(batch, pin);
   assert(other.blind.every(b => !ids.includes(b.id)));
-  batch.rows[21].status = 'ACTIVE';
+  batch.rows[21].status = 'COOLING';
   batch.rows[21].peep = 0;
   batch.rows[21].score = 77;
   assert.deepEqual(sample()(batch, pin).blind, blind);
