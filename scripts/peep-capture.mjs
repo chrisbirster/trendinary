@@ -1,6 +1,9 @@
 // Offline only. No scanner, route, persistence, clock or I/O dependencies.
 import { createHmac } from 'node:crypto';
 
+// internal/engine/calibration.go emits these canonical Trend.Status values.
+// Chart movement (NEW/RE) and PEEP eligibility are separate concerns.
+const lifecycles = new Set(['BREAKING', 'EMERGING', 'RESURFACING', 'PEAKING', 'COOLING', 'RISING']);
 const topics = new Map([
   ['paper', 'A paper craft challenge'],
   ['lights', 'A community lantern event'],
@@ -9,6 +12,8 @@ const topics = new Map([
 const check = ok => { if (!ok) throw new Error('invalid or over-budget capture'); };
 const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
 const token = s => typeof s === 'string' && /^[a-z0-9-]{1,48}$/.test(s);
+// Keep the original fictional tokens and accept history.newEntityID exactly.
+const candidateId = s => token(s) || (typeof s === 'string' && /^tr_[0-9a-f]{16}$/.test(s));
 function list(a, n) {
   if (!Array.isArray(a) || Object.getPrototypeOf(a) !== Array.prototype ||
       a.length !== n || Reflect.ownKeys(a).length !== n + 1) return false;
@@ -56,10 +61,10 @@ function capture(batch, pin) {
     fields(row, 'generation cutoff id score peep status outcome topic evidence');
     const { id, score, peep, status, outcome, topic } = row;
     check(row.generation === generation && row.cutoff === cutoff &&
-      token(id) && pin.roster[i] === id && !seen.has(id));
+      candidateId(id) && pin.roster[i] === id && !seen.has(id));
     seen.add(id);
     check(integer(score, 0, 100) && integer(peep, 0, 100) &&
-      ['ACTIVE', 'EMERGING', 'RISING', 'FALLING', 'STABLE'].includes(status));
+      lifecycles.has(status));
     check(topic === null || (typeof topic === 'string' && topic.length <= 128));
     // The pin preserves scanner order, including its slug tie break.
     check(i === 0 || score <= entries[i - 1].score);
@@ -90,11 +95,13 @@ function review(packet, key) {
     check(!ids.has(id));
     ids.add(id);
     const e = row.evidence;
-    const early = ['EMERGING', 'RISING'].includes(row.status);
+    // Mirror the public route's lifecycle filter only on published rows.
+    const early = row.status === 'EMERGING' || row.status === 'RISING';
+    const legacyEligible = row.outcome === 'published' && early;
     const usable = row.outcome !== 'snapshot-failure';
     const shadow = usable && early && e.prior > 0 && e.recent >= 3 &&
       e.recent >= 2 * e.prior && e.platforms >= 2 && e.newest > packet.cutoff - 180;
-    privateRows.push({ ...row, reviewId: id, legacyEligible: early && row.outcome === 'published',
+    privateRows.push({ ...row, reviewId: id, legacyEligible,
       shadowEligible: shadow, usefulness: 'unknown' });
     if (!usable || !topics.has(row.topic)) continue;
     blind.push({
