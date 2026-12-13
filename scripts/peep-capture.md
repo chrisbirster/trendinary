@@ -1,6 +1,6 @@
 # Offline PEEP evidence capture
 
-No pilot has started. Only the synthetic test imports this module. Run
+No pilot has started. Only synthetic tests import this module. Run
 `node --test scripts/peep-capture.test.mjs` with Node 22.12+.
 The fixture models a successful scan with a failed snapshot, a replacement at
 rank 20 and two unused scored entries. Its scores, windows, topics, key and
@@ -24,7 +24,7 @@ non-early winners and reserves. Unknown statuses invalidate the entire packet.
 
 The scanner uses integer Trend.Score and Trend.Quality.PeepScore. The offline
 contract projects these as score and peep. It trusts pinned slug tie order.
-No runtime conversion or live compatibility check exists. Real window coverage,
+The scanner seam supports synthetic inputs only. Real window coverage,
 independent actor counts, identity uniqueness, memory headroom and reviewer
 usefulness remain unverified.
 
@@ -34,7 +34,7 @@ A caller must independently pin the scan ID, cutoff, capture time and ordered
 scored roster from one completed invocation. The fixture supplies both sides.
 The roster must already reflect score and slug tie order. No scoring, history
 lookup, scanner call, clock read or storage occurs here. A caller mislabeling
-both sides cannot be detected. No runtime adapter exists.
+both sides cannot be detected. Production has no evidence provider.
 
 Accept only complete successful scans within 120 seconds of cutoff, up to 25
 already-scored entries and 20 published entries. A successful scan may lose
@@ -56,6 +56,51 @@ seconds. Compare up to 12 per arm by existing PEEP score with pinned tie order.
 Overlap is allowed. No extrapolation to unscored clusters, source coverage,
 recall, lead time, missed trends or resource capacity. Published history cannot
 reconstruct these simultaneous inputs.
+
+## Scanner seam and evidence limits
+
+The normal RunWithSourcesV2 entry passes nil. The private test entry accepts a
+one-use probe. After ReplaceTrends it checks the same invocation's score-sorted
+slice, entity and snapshot identities, cutoff, published order and snapshot
+failure bits. An identity or scoring loss invalidates the batch. Snapshot
+failures remain separately attributable only on an otherwise complete scan.
+Every other warning conservatively prevents capture, including noise warnings.
+Early returns cannot emit. Skip codes contain no identifiers.
+
+The synchronous projection uses a 25 ms cooperative deadline or the earlier
+probe deadline, at most 25 candidates and a 12 KiB serialized packet cap.
+It checks expiry again after encoding. These checks cannot preempt a scheduler
+pause or establish resource headroom. Only scalar fields and allowlisted topic
+codes enter the immutable private JSON string. No extra queries, scoring,
+source calls, background jobs, logging or storage are added to the scanner.
+
+| Available to the scanner | Missing evidence |
+| --- | --- |
+| Current cluster plus related signals from a capped 24-hour history lookup | Complete coverage of two adjacent ten-minute windows and original-root identity |
+| Signal.PublishedAt when present | Verified newest independent observation after deduplication and lag checks |
+| Optional AuthorID, Author and Actor fields, participation keys for supported signals | Trustworthy distinct actors in both windows across sources |
+| Provenance and participation platform classifications | Recent distinct platforms on the same independently rooted observations |
+| Cultural participation within 12 minutes, bounded to 64 evidence items | Neither ten-minute count can be recovered from this summary |
+
+Ordinary inputs therefore yield no packet. The injected fixture supplies
+synthetic window attestations tied to one probe, cutoff, entity and fictional
+signal. Missing or mixed attestations yield windows-unavailable. They do not
+measure real activity. The optional Go-to-Node check verifies fixture roster
+membership and uses the emitted order. It cannot independently verify slug
+tie order. Only the blind projection can be shown to a reviewer.
+
+Run from the repository root with cached dependencies and Go 1.27.5.
+
+~~~sh
+node --test scripts/peep-reservations.test.mjs scripts/peep-capture.test.mjs scripts/peep-shadow.test.mjs
+RUN_SCANNER_FIXTURE=1 node --test scripts/peep-adapter.test.mjs scripts/selection-diagnostic.test.mjs
+~~~
+
+The first command includes an isolated restart exercise. Child processes claim
+one of ten empty temporary directories by exclusive creation. Interrupted
+claims stay consumed. Unexpected errors abort. Test cleanup removes the entire
+temporary directory. This models process restarts on one local filesystem only.
+It provides no production counter, crash-to-disk guarantee or multi-host lock.
 
 ## Proposed pilot, separate approval required
 
