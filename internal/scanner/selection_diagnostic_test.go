@@ -58,6 +58,10 @@ func TestSelectionDiagnosticParity(t *testing.T) {
 }
 
 func runSelectionFixture(t *testing.T, logger *slog.Logger) []byte {
+	return runProbeFixture(t, logger, 30, nil, "")
+}
+
+func runProbeFixture(t *testing.T, logger *slog.Logger, count int, probe *captureProbe, failID string) []byte {
 	t.Helper()
 	ctx := context.Background()
 	const dsn = "file:selection_diagnostic?mode=memory&cache=shared"
@@ -78,8 +82,8 @@ func runSelectionFixture(t *testing.T, logger *slog.Logger) []byte {
 	defer db.Close()
 	now := time.Date(2026, 9, 12, 20, 1, 0, 0, time.UTC)
 	at := now.Add(-time.Minute).Format(time.RFC3339)
-	values := make([]model.Signal, 0, 30)
-	for i := 1; i <= 30; i++ {
+	values := make([]model.Signal, 0, count)
+	for i := 1; i <= count; i++ {
 		name := fmt.Sprintf("Quasar%02d Zephyr%02d Nebula%02d Flux%02d", i, i, i, i)
 		id := fmt.Sprintf("tr_%016x", i)
 		alias := strings.ToLower(name)
@@ -99,13 +103,30 @@ func runSelectionFixture(t *testing.T, logger *slog.Logger) []byte {
 		})
 	}
 
+	if failID != "" {
+		// Both connections share only this synthetic in-memory database.
+		if len(failID) != 19 || !strings.HasPrefix(failID, "tr_") ||
+			!captureToken(failID[3:], "0123456789abcdef") {
+			t.Fatal("bad fixture ID")
+		}
+		if _, err := db.ExecContext(ctx, `CREATE TRIGGER fixture_failure BEFORE INSERT ON trend_snapshots
+			WHEN NEW.trend_key = '`+failID+`' BEGIN SELECT RAISE(ABORT, 'fixture failure'); END`); err != nil {
+			t.Fatal(err)
+		}
+	}
 	memory := store.NewMemory()
 	s := New(nil, nil, h, memory, Config{PublishedTrendLimit: 20, ClusterThreshold: 0.95, SourceUniverse: 8})
 	s.now = func() time.Time { return now }
 	previous := slog.Default()
 	defer slog.SetDefault(previous)
 	slog.SetDefault(logger)
-	result, err := s.RunWithSourcesV2(ctx, nil, []DiscoverySource{top20FixtureSource{values: values}})
+	sources := []DiscoverySource{top20FixtureSource{values: values}}
+	var result Result
+	if probe == nil {
+		result, err = s.RunWithSourcesV2(ctx, nil, sources)
+	} else {
+		result, err = s.runWithSourcesV2(ctx, nil, sources, probe)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
