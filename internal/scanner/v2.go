@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/chrisbirster/trendinary/internal/engine"
-	"github.com/chrisbirster/trendinary/internal/history"
 	"github.com/chrisbirster/trendinary/internal/model"
 	"github.com/chrisbirster/trendinary/internal/recent"
 	"github.com/chrisbirster/trendinary/internal/signals"
@@ -30,6 +29,22 @@ func (s *Scanner) RunWithSourcesV2(
 	live *recent.Store,
 	extra []DiscoverySource,
 ) (Result, error) {
+	return s.runWithSourcesV2(ctx, live, extra, nil)
+}
+
+func (s *Scanner) runWithSourcesV2(
+	ctx context.Context,
+	live *recent.Store,
+	extra []DiscoverySource,
+	probe *captureProbe,
+) (Result, error) {
+	if probe != nil {
+		if !probe.used.CompareAndSwap(false, true) {
+			probe = nil
+		} else {
+			probe.reason = "unpublished"
+		}
+	}
 	if s.history == nil || s.memory == nil {
 		return Result{}, fmt.Errorf(
 			"scanner dependencies are incomplete",
@@ -452,14 +467,6 @@ func (s *Scanner) RunWithSourcesV2(
 
 	allSignals = deduplicateSignals(allSignals)
 
-	type scoredCandidate struct {
-		trend    model.Trend
-		snapshot history.Snapshot
-		entity   history.Entity
-		current  engine.Cluster
-		evidence engine.Cluster
-	}
-
 	now := s.now().UTC()
 
 	beginStage("calibration")
@@ -486,7 +493,7 @@ func (s *Scanner) RunWithSourcesV2(
 	)
 
 	scored := make(
-		[]scoredCandidate,
+		[]v2ScoredCandidate,
 		0,
 		len(enriched),
 	)
@@ -626,7 +633,7 @@ func (s *Scanner) RunWithSourcesV2(
 
 		scored = append(
 			scored,
-			scoredCandidate{
+			v2ScoredCandidate{
 				trend:    trend,
 				snapshot: snapshot,
 				entity:   entity,
@@ -704,6 +711,7 @@ func (s *Scanner) RunWithSourcesV2(
 		),
 	)
 
+	var snapshotFailures uint32
 	for index, candidate := range scored {
 		if len(trends) >= s.config.PublishedTrendLimit {
 			break
@@ -782,6 +790,9 @@ func (s *Scanner) RunWithSourcesV2(
 		endStage("success", err == nil)
 
 		if err != nil {
+			if probe != nil && index < 25 {
+				snapshotFailures |= 1 << index
+			}
 			warnings = append(
 				warnings,
 				fmt.Sprintf(
@@ -868,6 +879,11 @@ func (s *Scanner) RunWithSourcesV2(
 	s.memory.ReplaceTrends(trends)
 
 	endStage()
+
+	if probe != nil {
+		probe.finish(ctx, now, scored, trends, snapshotFailures, len(warnings),
+			len(enriched), s.config.PublishedTrendLimit)
+	}
 
 	return Result{
 		Signals:  len(allSignals),
