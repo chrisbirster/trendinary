@@ -1,0 +1,57 @@
+{
+ "day": "2026-12-13",
+ "timezone": "America/New_York",
+ "chart_snapshot": "2026-12-13T13:06:29Z",
+ "observations": [
+  {
+   "topic": "HUSS HUSS HUSS dance",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://memefxai.com/tiktok-trends",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Snowman dance",
+   "category": "PARTICIPATORY",
+   "evidence_url": "https://memefxai.com/tiktok-trends",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "December declutter challenge",
+   "category": "SEASONAL",
+   "evidence_url": "https://www.convosight.com/tools/moments/trends/2026-12",
+   "evidence_kind": "secondary trend report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Christmas pickle-flavoured foods",
+   "category": "FOOD",
+   "evidence_url": "https://metro.co.uk/2026/12/13/forget-pistachio-hot-honey-this-must-have-flavour-christmas-2026-29844430/",
+   "evidence_kind": "secondary news report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  },
+  {
+   "topic": "Hot Cocoa Dr Pepper",
+   "category": "FOOD",
+   "evidence_url": "https://www.fox43.com/article/life/food/recipes/viral-holiday-recipes-hot-cocoa-dr-pepper-and-christmas-tree-cake-milkshakes/521-64180c89-4753-462b-a0a0-42f9a33e363f",
+   "evidence_kind": "secondary news report",
+   "observable": "unknown",
+   "detected": "no",
+   "rank": null,
+   "failure": "unknown"
+  }
+ ]
+}
