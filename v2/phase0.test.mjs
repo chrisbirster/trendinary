@@ -33,6 +33,7 @@ function demo() {
   const events={}
   const ctx=vm.createContext({
     __coverage__:metrics?.shared,
+    setInterval:fn=>{events.tick=fn;return 1},clearInterval:()=>{delete events.tick},
     document:{querySelector:get,addEventListener:(name,fn)=>events[name]=fn},
     matchMedia:()=>({matches:false})
   })
@@ -257,4 +258,106 @@ test('Ask form · two topics, role changes, first topic fallback and retained in
   assert.match(d.get('#ask').innerHTML,/tasting list/)
   d.click('saveAnswer')
   assert.match(d.detail(),/tasting list/)
+})
+
+test('Replay · every interval reconciles to a single frozen cutoff',()=>{
+  const d=demo()
+  for(const {id,series} of records){
+    const run=span=>Array.from(d.run('seriesFor(topic("'+id+'"),"'+span+'")'))
+    assert.deepEqual(run('6H'),series)
+    assert.equal(run('1H').reduce((a,b)=>a+b),series[5])
+    assert.deepEqual(run('24H').slice(-6),series)
+    assert.equal(run('7D').at(-1),run('24H').reduce((a,b)=>a+b))
+    assert.deepEqual(run('90D').slice(-30),run('30D'))
+    assert.deepEqual(run('30D').slice(-7),run('7D'))
+  }
+  assert.equal(d.run('total(channels(48,0))'),48)
+})
+test('Replay · annotations respect the clock, timers stop and latest restores evidence',()=>{
+  const d=demo(), frame=()=>d.get('#frame').innerHTML
+  d.click('',{replay:'wrap'})
+  d.events.change({target:{id:'compareHistory',value:'walk'}})
+  d.click('play')
+  assert.doesNotMatch(frame(),/Library bulletin/)
+  d.events.tick()
+  assert.equal(d.run('cursor'),1)
+  d.click('play')
+  assert.equal(d.events.tick,undefined)
+  d.input({target:{id:'scrub',value:'4'}})
+  assert.match(frame(),/Shop display/)
+  assert.doesNotMatch(frame(),/Library bulletin/)
+  d.click('latest')
+  assert.match(frame(),/Library bulletin/)
+  for(const range of ['1H','24H','7D','30D','90D'])d.click('',{span:range})
+  assert.match(d.get('#lab').innerHTML,/previous spike/)
+  d.events.change({target:{id:'replayTopic',value:'walk'}})
+  assert.equal(d.run('vs'),'None')
+  d.click('play')
+  d.get('#scenario').value='Stale'; d.get('#scenario').onchange()
+  assert.equal(d.events.tick,undefined)
+  assert.equal(d.get('#lab').innerHTML,'')
+})
+test('Opportunity · bounded illustrative scores, confidence guard and all recommendations',()=>{
+  const d=demo()
+  const scores=JSON.parse(d.run('JSON.stringify(data.map(grade))'))
+  assert.equal(scores[0].points,71)
+  assert.equal(scores[0].action,'Try a small test')
+  assert.equal(scores[6].metrics.Momentum,100)
+  assert.ok(scores.every(s=>s.points>=0&&s.points<=100))
+  d.run('profile.values[0]="Food"')
+  assert.equal(d.run('grade(topic("coffee")).metrics.Relevance'),100)
+  assert.equal(d.run('grade(topic("receipt")).metrics.Relevance'),0)
+  assert.equal(d.run('grade(topic("notes")).action'),'Pass')
+  assert.equal(d.run('grade(topic("coffee")).action'),'Investigate')
+  d.run('profile.values[0]="Design"')
+  assert.equal(d.run('grade(topic("notes")).action'),'Investigate')
+})
+test('For You · exclusions, escaped profile, Studio handoff and unchanged NOW',()=>{
+  const d=demo(), original=d.list()
+  d.click('',{score:'wrap'})
+  d.click('customize')
+  d.get('#brand').value='<img>'
+  d.get('#exclude').value='books, culture'
+  d.run('facets.forEach((f,i)=>$("#facet"+i).value=i?"Any":"Food")')
+  d.events.submit({target:{id:'preferences'},preventDefault(){}})
+  assert.equal(d.run('shortlist()[0].id'),'coffee')
+  assert.doesNotMatch(d.get('#lab').innerHTML,/<img>|Blind dates/)
+  d.click('',{pick:'coffee'})
+  d.click('',{follow:'coffee'})
+  d.click('',{plan:'coffee'})
+  assert.match(d.detail(),/&lt;img&gt;/)
+  d.go('Radar');assert.match(d.list(),/Espresso/)
+  d.go('Billboard');assert.equal(d.list(),original)
+  d.go('Personal');d.click('neutral');assert.equal(d.run('shortlist().length'),7)
+})
+test('Radar · strict topic, keyword, competitor and threshold intersections',()=>{
+  const d=demo()
+  const r={id:1,ids:['wrap'],keyword:'BOOKS',competitor:'Paper Kite',threshold:66,minimum:48}
+  const hits=extra=>d.run('alertsFor('+JSON.stringify({...r,...extra})+',1).length')
+  assert.equal(hits({}),1)
+  for(const filter of [{threshold:67},{minimum:49},{competitor:'Daybreak'},{keyword:'coffee'},{ids:['walk']}])assert.equal(hits(filter),0)
+  assert.ok(hits({ids:[],competitor:'Any',keyword:''})>0)
+  assert.equal(hits({minimum:1,threshold:0,keyword:'no such topic'}),0)
+})
+test('Radar · review, undo, weekly history, deletion and reset',()=>{
+  const d=demo()
+  d.go('Radar')
+  for(const [id,value] of Object.entries({ruleName:'<test>',keyword:'books',competitor:'Any',threshold:'50',minimum:'10'}))d.get('#'+id).value=value
+  d.get('#include-wrap').checked=true
+  const add=()=>d.events.submit({target:{id:'ruleForm'},preventDefault(){}})
+  add()
+  assert.match(d.get('#lab').innerHTML,/&lt;test&gt;/)
+  const vote={feedback:'1/wrap/0',vote:'Noise'}
+  d.click('',vote)
+  assert.equal(d.run('feedback.size'),1)
+  d.click('',vote);assert.equal(d.run('feedback.size'),0)
+  d.click('',{...vote,vote:'Useful'})
+  d.click('',{cadence:'Weekly'})
+  assert.match(d.get('#lab').innerHTML,/Weekly digest/)
+  d.click('',{remove:'1'})
+  assert.equal(d.run('feedback.size+rules.length'),0)
+  for(let i=0;i<8;i++)add()
+  assert.equal(d.run('rules.length'),6)
+  d.click('reset')
+  assert.equal(d.run('rules.length'),0)
 })
