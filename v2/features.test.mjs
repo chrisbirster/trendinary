@@ -24,3 +24,14 @@ test('review · validate backup before changing any decisions',()=>{
   for(const bad of [{version:'old'},{status:'unknown'},{id:'99'},{note:42},{at:null},{}])
     assert.throws(()=>parse(packet([entry,{...entry,...bad}])))
 })
+
+test('review registry · unique pinned checks, known features and explicit expected results',async()=>{
+  const {reviews}=await import('./reviews.mjs')
+  assert.equal(new Set(reviews.map(r=>r.key)).size,reviews.length)
+  assert.deepEqual(reviews.filter(r=>r.pr).map(r=>r.pr),[54,55])
+  for(const r of reviews){
+    assert.match(r.head,/^[a-f0-9]{40}$/)
+    assert.ok(r.ids.every(id=>rows.some(row=>row.id===id)))
+    assert.ok(r.steps.length>=2&&r.steps.every(([step,result])=>step&&result))
+  }
+})
