@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-14",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-14T13:06:26Z",
+  "observations": [
+    {
+      "topic": "Lunch in my city food-review challenge",
+      "category": "FOOD",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Stacked Christmas sugar cookies",
+      "category": "FOOD",
+      "evidence_url": "https://whatmollymade.com/stacked-sugar-cookies/",
+      "evidence_kind": "secondary recipe report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "MultiPail bucket jokes",
+      "category": "MEME",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-14",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Saxophones getting louder reaction sound",
+      "category": "MUSIC",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-14",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Pleccative numbers meme",
+      "category": "MEME",
+      "evidence_url": "https://knowyourmeme.com/editorials/meme-review/the-weekly-meme-roundup-lobster-salad-pleccative-numbers-talking-john-dog-and-more",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
