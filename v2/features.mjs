@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 
+import {reviews} from './reviews.mjs'
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8')
 export function register(source){
   const rows=source.trim().split('\n').map(line=>JSON.parse(line))
@@ -15,5 +16,5 @@ export function register(source){
 }
 export function featurePage(){
   const rows=register(read('backlog.jsonl'))
-  return read('feature.html').replace('/*REGISTER*/',()=>JSON.stringify(rows).replaceAll('<','\\u003c'))
+  return read('feature.html').replace('/*CHECKS*/',()=>JSON.stringify(reviews).replaceAll('<','\\u003c')).replace('/*REGISTER*/',()=>JSON.stringify(rows).replaceAll('<','\\u003c'))
 }
