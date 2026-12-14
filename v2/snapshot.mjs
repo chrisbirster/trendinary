@@ -1,9 +1,9 @@
-// Offline only. Public TrendListResponse bytes do not establish scan identity.
+// Pure, in-memory checks. Public TrendListResponse bytes do not establish scan identity.
 // Metadata is a separate trusted input, never inferred from a request time.
 const fields=['slug','rank','name','category','score','change','status','confidence_tier','reason','started']
 const invalid=reason=>({result:'incomparable',reason})
-function readChart(bytes){
-  if(typeof bytes!=='string'||Buffer.byteLength(bytes)>2*1024*1024)return invalid('size')
+export function readChart(bytes){
+  if(typeof bytes!=='string'||new TextEncoder().encode(bytes).length>2*1024*1024)return invalid('size')
   let packet
   try{packet=JSON.parse(bytes)}catch{return invalid('json')}
   const rows=packet?.data
@@ -24,10 +24,10 @@ export function inspectChart(bytes){
   return {result:'incomparable',reason:'no matched generation',published:parsed.chart.length}
 }
 export function compareCharts(control,candidate,{now,maxAgeMs}={}){
-  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(maxAgeMs)||maxAgeMs<=0)return invalid('clock')
+  if(!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(maxAgeMs)||maxAgeMs<=0)return invalid('clock')
   for(const side of [control,candidate]){
     if(!side||typeof side.generation!=='string'||!side.generation.trim()||side.generation.length>128||
-      !Number.isSafeInteger(side.cutoff)||side.complete!==true)return invalid('metadata')
+      !Number.isSafeInteger(side.cutoff)||side.cutoff<0||side.complete!==true)return invalid('metadata')
     if(side.cutoff>now||now-side.cutoff>maxAgeMs)return invalid('freshness')
   }
   if(control.generation!==candidate.generation||control.cutoff!==candidate.cutoff)return invalid('mixed')
