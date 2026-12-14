@@ -306,10 +306,11 @@ document.addEventListener('submit',event=>{
   if(event.target.id!=='questionForm')return
   event.preventDefault()
   const q=$('#question').value
-  const match=data.find(t=>q.toLowerCase().includes(t.topic.toLowerCase()))
+  const normalized=q.toLowerCase()
+  const position=t=>normalized.indexOf(t.topic.toLowerCase())
+  const [match,second]=data.filter(t=>position(t)>=0).sort((a,b)=>position(a)-position(b))
   if(match){
     subject=match.id
-    const second=data.find(t=>t.id!==subject && q.toLowerCase().includes(t.topic.toLowerCase()))
     if(second)rival=second.id
     else if(rival===subject)rival=data.find(t=>t.id!==subject).id
   }
