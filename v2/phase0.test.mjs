@@ -241,6 +241,10 @@ test('Ask form · two topics, role changes, first topic fallback and retained in
     d.events.submit({target:{id:'questionForm'},preventDefault(){}})
   }
   submit('Compare Receipt poetry vs Blind dates with books')
+  assert.equal(d.run('subject'),'receipt')
+  assert.equal(d.run('rival'),'wrap')
+  submit('Compare Blind dates with books vs Receipt poetry')
+  assert.equal(d.run('subject'),'wrap')
   assert.equal(d.run('rival'),'receipt')
   submit('Why Receipt poetry?')
   assert.equal(d.run('subject'),'receipt')
