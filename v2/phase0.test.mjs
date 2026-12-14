@@ -437,3 +437,59 @@ test('Review · bounded escaped history and invalidation on revision',()=>{
   d.click('reset')
   assert.equal(d.run('reviews.size'),0)
 })
+
+function scanner(){
+  const d=demo()
+  return (rows=records,hour=9,limit=6)=>JSON.parse(d.run('JSON.stringify(scanRows('+JSON.stringify(rows.map(r=>({scan:'2026-06-12T09:00Z',...r})))+','+hour+','+limit+'))'))
+}
+test('engine · independent review survives rank changes and preserves inputs',()=>{
+  const scan=scanner(), original=JSON.stringify(records)
+  const results=scan()
+  assert.deepEqual(results.map(x=>x.rank),[1,2,3,4,5,6,null])
+  assert.deepEqual(results.filter(x=>x.reason==='Review').map(x=>x.id),['wrap','walk','receipt'])
+  assert.deepEqual(scan([...records].reverse()),results)
+  assert.deepEqual(scan(records,9,1).map(x=>x.reason),results.map(x=>x.reason))
+  assert.equal(JSON.stringify(records),original)
+})
+test('engine · inclusive cutoff, exclusive expiry, no future observations',()=>{
+  const scan=scanner()
+  const a=scan(records,8).find(x=>x.id==='receipt')
+  assert.equal(a.n,5)
+  assert.equal(a.reason,'Limited support')
+  assert.deepEqual(a.notes.map(n=>n[0]),['07:46'])
+  const t={...records[0],sources:[['07:00','expired','a'],['09:00','Final','b'],['08:59',' final ','c']]}
+  assert.deepEqual(scan([t])[0].notes,[t.sources[1]])
+  assert.equal(scan([t])[0].reason,'Limited support')
+  assert.equal(scan([t],4)[0].reason,'Unknown momentum')
+})
+test('engine · reject bad envelopes, malformed observations and collisions',()=>{
+  const scan=scanner(),r=records[0]
+  for(const bad of [{id:''},{scan:'other'},{series:[1]},{series:[1,2,3,4,5,-1]},{sources:[['09:01','a','b']]},{sources:[['08:21','a','']]}])
+    assert.equal(scan([{...r,...bad}]),null)
+  for(const args of [[[r,r]],[Array(101).fill(r)],[[r],10],[[r],9,21]])assert.equal(scan(...args),null)
+  assert.deepEqual(scan([]),[])
+})
+test('engine · weak growth, missing baseline and first sightings never advance',()=>{
+  const scan=scanner()
+  for(const [a,b,reason] of [[5,9,'Below threshold'],[10,14,'Below threshold'],[10,15,'Review'],[0,15,'Unknown momentum'],[null,45,'Unknown momentum'],[25,null,'Unknown momentum']]){
+    const [x]=scan([{...records[0],series:[1,2,3,4,a,b]}])
+    assert.equal(x.reason,reason)
+    if(b===null)assert.equal(x.rank,null)
+  }
+})
+test('engine · panel state, selection and recovery respect edition readiness',()=>{
+  const d=demo()
+  d.go('Research');d.click('',{desk:'Engine'})
+  const panel=()=>d.get('#lab').innerHTML
+  assert.match(panel(),/0 rank differences/)
+  d.events.change({target:{id:'study',value:'receipt'}})
+  assert.match(panel(),/Cafe board/)
+  d.events.change({target:{id:'hour',value:'8'}})
+  assert.doesNotMatch(panel(),/Cafe board/)
+  for(const mode of ['Quiet','Stale','Partial']){
+    d.get('#scenario').value=mode;d.run('render()')
+    assert.equal(panel(),'')
+  }
+  d.get('#scenario').value='Complete';d.go('Billboard')
+  assert.equal(d.run('rows(page,"Complete","All categories","").map(t=>t.id).join()'),'wrap,walk,coffee,notes,garden,loops')
+})
