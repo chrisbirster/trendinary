@@ -1,0 +1,15 @@
+{
+  "name": "trendinary-preview-tests",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test ../../v2/*.test.mjs *.test.mjs",
+    "browsers": "playwright test",
+    "all": "npm test && npm run browsers"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "axe-core": "4.11.0"
+  }
+}
