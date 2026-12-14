@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Trendinary • Fictional edition</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#131d32;--muted:#58657a;--line:#dce1eb;--blue:#3445d7;--soft:#eff1ff;--green:#08765d}
+body{margin:0;color:var(--ink);background:#f6f7fa;font:15px/1.48 system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:9px;padding:9px 13px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{background:var(--soft);color:var(--blue)}
+:focus-visible{outline:3px solid #dd8400;outline-offset:2px}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1180px,94%);margin:auto}
+.flex,nav,.brand,.row,.tools{display:flex;align-items:center;gap:12px}
+.flex{justify-content:space-between;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:850;letter-spacing:-1.4px;gap:7px}
+header .flex{padding:12px 0}
+nav{gap:4px}
+nav button,.link{border:0;font-weight:600;font-size:14px}
+[aria-pressed=true]{background:var(--soft);color:var(--blue)}
+label,.meta,small,.sub{font-size:13px;color:var(--muted)}
+label{display:flex;align-items:center;gap:7px}
+label select{background:#fff7df;border-color:#f5dc94;color:#755410;font-weight:650}
+main{padding:38px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.13;letter-spacing:-.055em;margin:7px 0}
+h2{font-size:29px;line-height:1.1;letter-spacing:-1.1px;margin:10px 0 14px}
+h3,.tag,.heads{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted)}
+.tag{color:var(--blue)}
+.sub{font-size:15px}
+.tools{gap:7px;flex-wrap:wrap}
+.tools>*{font-size:14px;min-width:0}
+input{width:190px}
+.grid{display:grid;grid-template-columns:1.52fr 1fr;gap:22px;align-items:start;margin-top:25px}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 14px #13224c05}
+.row{width:100%;border:none;border-radius:0;border-bottom:1px solid var(--line);text-align:left;min-height:80px;padding:12px 20px;gap:16px}
+.row:last-child{border:0}
+.row.active{box-shadow:inset 4px 0 var(--blue);background:var(--soft)}
+.num{width:22px;text-align:center;font:600 15px monospace;color:var(--muted)}
+.topic{flex:1;font-size:16px;font-weight:690;letter-spacing:-.3px}
+.topic small{display:block;font-weight:450;letter-spacing:0;margin-top:3px}
+.delta{width:74px;text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.up{color:var(--green)}
+.down{color:#b13e50}
+.spark{width:93px;display:block}
+.heads{min-height:43px;background:#fbfcff}
+.heads>*{font:inherit;letter-spacing:inherit}
+article{padding:24px}
+article p{margin:6px 0 16px}
+article .flex{gap:6px}
+.plot{background:#f5f7ff;border-radius:12px;padding:14px;margin:16px 0}
+.plot svg{width:100%;display:block;margin:12px 0 5px}
+details{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+summary{color:var(--blue);font-weight:600}
+details p{margin:8px 0 3px}
+.action,.action:hover{background:var(--blue);color:white;border-color:transparent}
+article .tools{margin-top:18px}
+article h3{margin-top:17px}
+textarea{width:100%;margin-top:10px;min-height:154px}
+.note{padding:28px}
+footer{padding:14px 0}
+.notice{margin-top:18px;padding:12px;background:#fff4d3;color:#704700;border-radius:10px}
+[hidden]{display:none}
+@media(max-width:950px){
+.grid{grid-template-columns:1.26fr 1fr;gap:12px}
+.spark{display:none}
+.row{padding:11px 13px;gap:9px}
+nav{order:3;width:100%;justify-content:center}
+}
+@media(max-width:740px){
+.grid{display:block;margin-top:15px}
+article{margin-top:14px;padding:18px}
+header .flex{gap:8px}
+.brand{font-size:21px}
+label{font-size:11px;gap:4px}
+label select{padding:7px 4px;max-width:94px}
+nav{justify-content:space-between;gap:0}
+@media(min-width:365px){nav button{padding:10px 5px;font-size:13px}header .flex{justify-content:space-between}}
+main{padding:20px 0}
+.tools input{flex:1;width:100px}
+header .flex{justify-content:center}
+nav button{padding:10px 3px;font-size:12px}
+.row{min-height:68px}
+.heads{min-height:38px}
+.topic{font-size:15px}
+.sub{font-size:14px}
+}
+</style>
+<header><div class="wrap flex">
+<div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3445d7"/><path d="M5 22L13 13L18 18L26 8M17 8H26V17" stroke="white" fill="none" stroke-width="3"/></svg>trendinary</div>
+<nav aria-label="Explore"></nav>
+<label>Fictional data<select id="scenario"><option>Complete</option><option>Quiet</option><option>Partial</option><option>Stale</option></select></label>
+</div></header>
+<main class="wrap">
+<div class="flex">
+<div><div class="tag">Demo edition 01 · 12 June · 09:00 UTC</div><h1></h1><p class="sub"></p></div>
+<div class="tools"><input id="query" aria-label="Search topics" type="search" placeholder="Search topics"><select aria-label="Category" id="category"></select></div>
+</div>
+<div id="warning" class="notice" role="status" hidden></div>
+<div class="grid"><section><div class="panel" id="list" aria-label="Topics"></div><footer class="meta flex"><span id="count" aria-live="polite"></span><button class="link" id="reset">Reset demo</button></footer></section>
+<article class="panel" tabindex="-1" aria-label="Selected topic"></article></div>
+</main>
+<script type="application/json" id="edition">
+[
+{"id":"wrap","rank":1,"topic":"Blind dates with books","category":"Books","series":[10,16,14,20,29,48],"why":"Shops hid book covers and wrote a mood on each wrapper. Librarians have started copying the format, giving readers a way to choose by feeling.","sources":[["07:15","Shop display","A bookseller wraps six titles in kraft paper. Each label gives a mood and a reading time."],["08:34","Library bulletin","Two branches invite readers to borrow wrapped books using only a three-word clue."]],"limit":"Participation is visible. Sales and checkout rates are unknown.","idea":"Film three mystery picks. Ask readers to choose a mood before the reveal."},
+{"id":"walk","rank":2,"topic":"The one-colour walk","category":"Culture","series":[9,12,20,24,22,42],"why":"Photo clubs turned a colour scavenger hunt into a short walking challenge. A second city posted its own route.","sources":[["07:05","Photo club","A club asks walkers to photograph five red objects."],["08:50","City guide","A local guide publishes a blue route with five stops."]],"limit":"Two cities give no estimate of national reach.","idea":"Invite followers to find your brand colour on their commute."},
+{"id":"coffee","rank":3,"topic":"Espresso ice trays","category":"Food","series":[12,19,24,20,33,36],"why":"Home brewers are testing frozen espresso cubes after a cafe shared a recipe.","sources":[["08:18","Recipe thread","Readers compare melting times in oat milk."]],"limit":"One thread may amplify the same group.","idea":"Compare two cubes in a timed melt test."},
+{"id":"notes","rank":4,"topic":"Handwritten subtitles","category":"Design","series":[22,27,23,30,28,24],"why":"Editors are sharing hand-lettered captions, though mentions eased this hour.","sources":[["08:11","Editing forum","An editor demonstrates tracing captions frame by frame."]],"limit":"Accessibility has not been tested.","idea":"Try a hand-lettered title with accessible captions."},
+{"id":"garden","rank":5,"topic":"Balcony seed swaps","category":"Culture","series":[7,9,14,12,16,20],"why":"Apartment gardeners are trading leftover seed packets in building lobbies.","sources":[["08:03","Neighbourhood board","Three residents coordinate a seed exchange."]],"limit":"All reports come from one building.","idea":"Ask which herbs fit a windowsill."},
+{"id":"loops","rank":6,"topic":"Pocket synth loops","category":"Music","series":[6,8,7,10,14,18],"why":"Musicians are layering tiny synth recordings into a collaborative loop.","sources":[["08:37","Music forum","A keyboard player adds a bass line to a shared loop."]],"limit":"Reuse rights are unknown.","idea":"Record an original four-bar loop."},
+{"id":"receipt","rank":null,"topic":"Receipt poetry","category":"Books","series":[1,1,2,3,5,11],"why":"A tiny poetry format is moving from a zine to cafe counters. The starting count is small.","sources":[["07:46","Zine digest","Writers print one stanza on receipt paper."],["08:41","Cafe board","A cafe runs a short-poem exchange at the till."]],"limit":"An illustrative early lead. Future growth is unknown.","idea":"Invite a local poet to write a line for a bookmark."}
+]
+</script>
+<script>
+const $ = s => document.querySelector(s)
+const data = JSON.parse($('#edition').textContent)
+const pages = {
+  Billboard:['The Billboard','NOW · Ranked topics. Change compares the last two hourly mention counts.'],
+  Rising:['Rising','PEEP concept · Handpicked fictional leads. A topic can also appear in NOW.'],
+  Briefing:['Morning briefing','Three stories to discuss at the morning meeting.'],
+  Radar:['Your radar','Topics you watch in this tab. Reloading clears your list.'],
+  Studio:['Pitch studio','Draft a pitch and record a decision. This rehearsal stays in memory.']
+}
+const leads = ['receipt','walk']
+const watch = new Set(), drafts = new Map(), decisions = new Map()
+let page = 'Billboard', selected
+const escapeText = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const category = $('#category'), query = $('#query'), scenario = $('#scenario')
+category.innerHTML = ['All categories', ...new Set(data.map(t=>t.category))].map(x=>'<option>'+x+'</option>').join('')
+function rows(mode, state, filter, search) {
+  if (state !== 'Complete') return []
+  const order = {Rising:leads, Briefing:['wrap','walk','notes'], Radar:[...watch], Studio:[...drafts.keys()]}[mode]
+  const pool = order ? order.map(id=>data.find(t=>t.id===id)) : data.filter(t=>t.rank)
+  return pool.filter(t=>(filter==='All categories'||filter===t.category) && t.topic.toLowerCase().includes(search.trim().toLowerCase()))
+}
+function change(t) {
+  const a=t.series.at(-2), b=t.series.at(-1)
+  if (!a || b==null) return 'Unknown'
+  const d=Math.round((b-a)*100/a)
+  return (d>0?'+':'')+d+'%'
+}
+function graph(t, large=false) {
+  const h = large?72:30, w = large?340:93
+  const pts=t.series.map((v,i)=>[2+(w-4)*i/(t.series.length-1),h-3-(h-6)*v/Math.max(...t.series)]).join(' ')
+  return `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}"><polygon points="2,${h} ${pts} ${w-2},${h}" fill="#3445d710"/><polyline fill="none" stroke="#3445d7" stroke-linejoin="round" stroke-width="${large?3:2}" points="${pts}"/></svg>`
+}
+function go(next,id) {
+  page=next
+  query.value=''
+  category.selectedIndex=0
+  selected=id
+  render()
+}
+function render() {
+  $('nav').innerHTML=Object.keys(pages).map(p=>`<button aria-pressed="${p===page}" data-page="${p}">${p}</button>`).join('')
+  $('h1').textContent=pages[page][0]
+  $('.sub').textContent=pages[page][1]
+  const state=scenario.value
+  const msg={Partial:'One input is missing. Rankings and decisions are paused.',Stale:'The edition has expired. No current rankings are available.',Quiet:'Complete scan. No topic met the minimum evidence threshold.'}[state]
+  $('#warning').hidden=!msg
+  $('#warning').textContent=msg||''
+  const items=rows(page,state,category.value,query.value)
+  const current=items.find(t=>t.id===selected)||items[0]
+  selected=current?.id
+  $('#count').textContent=items.length+' shown · Fictional sources · Resets on reload'
+  const empty=msg?'Switch to Complete to resume.':query.value||category.selectedIndex?'No matches. Clear your filters.':page==='Radar'?'Watch a topic on the Billboard to see it here.':'Choose Draft pitch on a topic to begin.'
+  $('#list').innerHTML=!current?`<div class="note">${empty}</div>`:
+    '<div class="row heads"><span class="num">Now</span><span class="topic">Topic</span><span class="spark">6 hours</span><span class="delta">1h Δ</span></div>'+
+    items.map(t=>`<button class="row ${t===current?'active':''}" aria-pressed="${t===current}" data-id="${t.id}">
+    <span class="num">${t.rank??'—'}</span><span class="topic">${t.topic}<small>${t.category} · ${page==='Studio'?decisions.get(t.id)||'Undecided':t.series.at(-1)+' mentions'}</small></span>
+    <span class="spark">${graph(t)}</span><span class="delta ${change(t).startsWith('-')?'down':'up'}">${change(t)}</span></button>`).join('')
+  $('article').hidden=!current
+  if (!current) { $('article').replaceChildren(); return }
+  const t=current
+  $('article').innerHTML=`
+    <div class="flex"><span class="tag">${t.rank?'NOW #'+t.rank:'Outside NOW'} · ${t.category}</span><button id="watch" aria-pressed="${watch.has(t.id)}">${watch.has(t.id)?'✓ Watching':'+ Watch'}</button></div>
+    <h2>${t.topic}</h2>
+    ${page==='Studio'?`<label for="draft">Editable pitch · fictional evidence</label><textarea id="draft">${escapeText(drafts.get(t.id))}</textarea>
+    <div class="tools">${['Pitch','Monitor','Pass'].map(x=>`<button data-choice="${x}" aria-pressed="${decisions.get(t.id)===x}">${x}</button>`).join('')}</div>`:''}
+    <h3>Why now</h3><p>${t.why}</p>
+    <div class="plot"><div class="flex"><b>Hourly mentions</b><small>UTC · Last 6h</small></div>${graph(t,true)}<div class="flex">${t.series.map((n,i)=>`<small>0${i+4}h <b>${n}</b></small>`).join('')}</div></div>
+    <h3>Source notes · tap to expand · fictional</h3>
+    ${t.sources.map(([time,name,body])=>`<details><summary>${time} · ${name}</summary><p>${body}</p></details>`).join('')}
+    <h3>What we don't know</h3><p class="meta">${t.limit}</p>
+    <div class="tools">${page!=='Studio'?'<button class="action" id="pitch">Draft pitch →</button>':''}<button id="back">Back to list ↑</button></div>`
+}
+document.addEventListener('click',event=>{
+  const b=event.target.closest('button')
+  if (!b) return
+  const {id,choice,page:next}=b.dataset
+  if (next) { go(next); $('[data-page="'+next+'"]').focus(); return }
+  if (b.id==='reset') {
+    watch.clear(); drafts.clear(); decisions.clear(); scenario.selectedIndex=0; go('Billboard'); return
+  }
+  if (id) {
+    selected=id; render()
+    if (matchMedia('(max-width:740px)').matches) $('article').focus()
+    else $('[data-id="'+id+'"]').focus()
+  }
+  if (b.id==='watch') {
+    watch.has(selected)?watch.delete(selected):watch.add(selected)
+    render(); ($('#watch')||$('nav button')).focus()
+  }
+  if (b.id==='pitch') {
+    const t=data.find(x=>x.id===selected)
+    if (!drafts.has(selected)) drafts.set(selected,[t.idea,t.why,t.limit].join('\n\n'))
+    go('Studio',selected); $('#draft').focus()
+  }
+  if (choice) { decisions.set(selected,choice); render(); $('[data-choice="'+choice+'"]').focus() }
+  if (b.id==='back') $('[data-id="'+selected+'"]').focus()
+})
+document.addEventListener('input',e=>{
+  if (e.target.id==='draft') drafts.set(selected,e.target.value)
+  if (e.target===query) render()
+})
+category.onchange=scenario.onchange=render
+render()
+</script>
+</html>
