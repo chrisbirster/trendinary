@@ -32,3 +32,16 @@ test('snapshot · isolate generations, enforce explicit clock and completeness',
   }
   assert.equal(compareCharts(full,full).result,'incomparable')
 })
+
+test('comparison staging · same validator in browser and offline, no remote dependencies',async()=>{
+  const {comparisonPage}=await import('./compare.mjs')
+  const page=comparisonPage()
+  assert.match(page,/function compareCharts/)
+  assert.doesNotMatch(page,/\b(?:localStorage|sessionStorage|indexedDB)\b|<script src/)
+  const vm=await import('node:vm')
+  new vm.Script(page.split('<script>')[1].split('</script>')[0])
+  for(const cutoff of [-1,Number.MAX_SAFE_INTEGER]){
+    const a={...full,cutoff}
+    assert.equal(compareCharts(a,a,clock).result,'incomparable')
+  }
+})
