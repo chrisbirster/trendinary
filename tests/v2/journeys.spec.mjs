@@ -126,6 +126,10 @@ const states=[
   ['report',openStory],
   ['studio',p=>by(p,'pitch').click()],
   ['ask',async p=>{await view(p,'Ask');await p.locator('[data-prompt="0"]').click()}],
+  ['replay',p=>view(p,'Replay')],
+  ['opportunity',p=>view(p,'Personal')],
+  ['preferences',p=>by(p,'customize').click()],
+  ['alerts',async p=>{await view(p,'Radar');await by(p,'ruleName').fill('Books');await by(p,'keyword').fill('books');await p.locator('#ruleForm button').click()}],
   ['stale',p=>by(p,'scenario').selectOption({label:'Stale'})]
 ]
 test('WCAG A and AA automated rules on every surface',async({page:p})=>{
@@ -189,4 +193,72 @@ test('Ask · compare, cite, change perspective, restore history and safely appen
   await by(p,'scenario').selectOption({label:'Complete'})
   await by(p,'clearAsk').click()
   await expect(p.locator('[data-history]')).toHaveCount(0)
+})
+
+test('Replay · preserve cutoff across windows, comparison and historical notes',async({page:p})=>{
+  await p.locator('[data-replay="wrap"]').click()
+  await by(p,'compareHistory').selectOption('walk')
+  await expect(by(p,'frame')).toContainText('Dashed · The one-colour walk · 42')
+  await by(p,'scrub').press('ArrowLeft')
+  await expect(by(p,'frame')).toContainText('Shop display')
+  await expect(by(p,'frame')).not.toContainText('Library bulletin')
+  await by(p,'latest').click()
+  await expect(by(p,'frame')).toContainText('Library bulletin')
+  for(const range of ['1H','6H','24H','7D','30D','90D']){
+    await p.locator('[data-span="'+range+'"]').click()
+    await fits(p)
+  }
+  await expect(by(p,'frame')).toContainText('previous spike')
+  await by(p,'play').click()
+  await expect(by(p,'play')).toHaveText('Pause')
+  await expect(by(p,'frame')).not.toContainText('previous spike')
+  await by(p,'play').click()
+  await expect(by(p,'play')).toHaveText('Play')
+  await by(p,'scenario').selectOption({label:'Partial'})
+  await expect(by(p,'lab')).toBeHidden()
+})
+
+test('Opportunity and personal profile · rerank separately and transfer a pitch',async({page:p})=>{
+  const original=await ids(p)
+  await p.locator('[data-score="wrap"]').click()
+  await expect(by(p,'assessment')).toContainText('71/100')
+  await by(p,'customize').click()
+  await by(p,'brand').fill('Bean Counter')
+  await by(p,'facet0').selectOption('Food')
+  await by(p,'exclude').fill('books')
+  await fits(p)
+  await p.getByRole('button',{name:'Apply preferences'}).click()
+  await expect(p.locator('[data-pick]').first()).toHaveAttribute('data-pick','coffee')
+  await expect(p.locator('[data-pick="wrap"]')).toHaveCount(0)
+  await p.locator('[data-pick="coffee"]').click()
+  await expect(by(p,'assessment')).toContainText('Matches your industry')
+  await fits(p)
+  await p.locator('[data-follow="coffee"]').click()
+  await p.locator('[data-plan="coffee"]').click()
+  await expect(by(p,'draft')).toHaveValue(/Bean Counter/)
+  await view(p,'Radar');expect(await ids(p)).toEqual(['coffee'])
+  await view(p,'Billboard');expect(await ids(p)).toEqual(original)
+})
+
+test('Advanced Radar · simulate a constrained alert, feedback and daily/weekly digests',async({page:p})=>{
+  await view(p,'Radar')
+  await by(p,'ruleName').fill('Picks')
+  await by(p,'keyword').fill('books')
+  await by(p,'competitor').selectOption('Paper Kite')
+  await by(p,'include-wrap').check()
+  await by(p,'minimum').fill('48')
+  await fits(p)
+  await p.locator('#ruleForm button').click()
+  await expect(by(p,'lab')).toContainText('Daily digest · 1 alert after')
+  const noise=p.locator('[data-vote="Noise"]').first()
+  await noise.click()
+  await expect(by(p,'lab')).toContainText('Daily digest · 0 alerts')
+  await p.locator('[data-cadence="Weekly"]').click()
+  await expect(noise).toHaveAttribute('aria-pressed','true')
+  await noise.click()
+  await expect(by(p,'lab')).toContainText('Weekly digest · 1 alert after')
+  await fits(p)
+  await p.locator('[data-remove]').click()
+  await expect(by(p,'builder')).toHaveAttribute('open','')
+  await expect(p.locator('[data-feedback]')).toHaveCount(0)
 })
