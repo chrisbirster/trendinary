@@ -10,6 +10,11 @@ const edition = html.match(/id="edition">([\s\S]*?)<\/script>/)[1]
 const records = JSON.parse(edition)
 
 // Run the same handlers as the page. A minimal DOM double does not test layout or focus.
+const program=html.match(/<script>([\s\S]*?)<\/script>/)[1]
+const metrics=process.env.V2_GATE==='1'?await import('../tests/v2/quality.mjs'):null
+const executable=metrics?metrics.instrument(program):program
+if(metrics)test.after(()=>metrics.verify())
+
 function demo() {
   const nodes = new Map()
   function get(key) {
@@ -27,13 +32,14 @@ function demo() {
   get('#scenario').selectedIndex=get('#category').selectedIndex=0
   const events={}
   const ctx=vm.createContext({
+    __coverage__:metrics?.shared,
     document:{querySelector:get,addEventListener:(name,fn)=>events[name]=fn},
     matchMedia:()=>({matches:false})
   })
   const run=code=>vm.runInContext(code,ctx,{timeout:1000})
-  run(html.match(/<script>([\s\S]*?)<\/script>/)[1])
+  run(executable)
   function click(id='',dataset={}) {events.click({target:{closest:()=>({id,dataset})}})}
-  return {get,run,click,go:page=>click('',{page}),input:events.input,
+  return {get,run,click,events,go:page=>click('',{page}),input:events.input,
     list:()=>get('#list').innerHTML, detail:()=>get('article').innerHTML}
 }
 
@@ -180,4 +186,71 @@ test('incomplete edition clears the report and restores navigation',()=>{
   assert.equal(d.get('.grid').className,'grid')
   d.click('reset')
   assert.match(d.detail(),/Explore trend/)
+})
+
+test('Ask unit · instructions, counts and distinct evidence lanes',()=>{
+  const d=demo()
+  for(const [q,pattern] of [['compare',/overlap/],['peak',/unknown/],['channel',/channel/],['why',/origin/],['something else',/cannot answer/]]){
+    const a=d.run('answer(data[0],data[1],'+JSON.stringify(q)+',"Creator")')
+    assert.match(a.takeaway,pattern)
+    assert.equal(a.notes.length,q==='compare'?4:2)
+    assert.equal(a.facts.length,q==='compare'?2:1)
+  }
+  for(const [q,role,pattern] of [['wine ideas','Creator',/three bottles/],['ideas','Bookshop',/staff pick/],['ideas','Creator',/challenge/]]){
+    assert.match(d.run('answer(data[0],data[1],"'+q+'","'+role+'").idea'),pattern)
+  }
+  for(const values of [[1,1,1],[1,2,3],[1,3,4],[4,3,1],[1,2,4]])d.run('pace({series:'+JSON.stringify(values)+'})')
+  assert.equal(d.run('change({series:[1,1]})'),'0%')
+})
+test('Ask integration · topic selection, compare and restore without overwriting edits',()=>{
+  const d=demo()
+  d.go('Rising');d.click('askTopic')
+  assert.equal(d.run('subject'),'receipt')
+  d.run('ask("compare")')
+  assert.match(d.get('#ask').innerHTML,/Zine digest/)
+  d.click('',{prompt:'2'})
+  d.click('',{history:'1'})
+  d.run('drafts.set("receipt","Hand edited")')
+  d.click('saveAnswer');d.go('Ask');d.click('saveAnswer')
+  assert.match(d.detail(),/Hand edited/)
+  assert.equal(d.run('drafts.get("receipt").split("Zine digest").length'),2)
+  d.go('Ask');d.click('clearAsk')
+  assert.equal(d.run('historyItems.length'),0)
+})
+test('Ask regression · bounded text, history, stale guard, unsupported questions and reset',()=>{
+  const d=demo()
+  d.go('Ask')
+  d.run('ask("   ")')
+  assert.equal(d.run('historyItems.length'),0)
+  d.run('for(let i=0;i<15;i++)ask("<img>"+"!".repeat(300))')
+  assert.equal(d.run('historyItems.length'),12)
+  assert.equal(d.run('historyItems[0].question.length'),200)
+  assert.doesNotMatch(d.get('#ask').innerHTML,/<img>/)
+  d.get('#scenario').value='Stale'
+  d.get('#scenario').onchange()
+  d.run('ask("why")')
+  assert.equal(d.get('#ask').innerHTML,'')
+  assert.equal(d.run('historyItems[0].question.length'),200)
+  d.click('reset');assert.equal(d.run('historyItems.length'),0)
+})
+test('Ask form · two topics, role changes, first topic fallback and retained input',()=>{
+  const d=demo()
+  d.go('Ask')
+  const submit=value=>{
+    d.get('#question').value=value
+    d.events.submit({target:{id:'questionForm'},preventDefault(){}})
+  }
+  submit('Compare Receipt poetry vs Blind dates with books')
+  assert.equal(d.run('rival'),'receipt')
+  submit('Why Receipt poetry?')
+  assert.equal(d.run('subject'),'receipt')
+  submit('where?')
+  for(const [id,value] of [['subject','wrap'],['rival','coffee'],['audience','Wine shop']]){
+    d.events.change({target:{id,value}})
+    assert.equal(d.get('#question').value,'where?')
+  }
+  d.click('',{prompt:'3'})
+  assert.match(d.get('#ask').innerHTML,/tasting list/)
+  d.click('saveAnswer')
+  assert.match(d.detail(),/tasting list/)
 })
