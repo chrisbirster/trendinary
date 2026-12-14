@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { stage } from '../../v2/preview.mjs'
 
 // A separate, immutable reference. Never regenerate it from the candidate.
-const baseline='34bd6ba6761f781334e147bdb2d6da3b31ac6c7b'
+const baseline='5533d9a950ed22d9bb0ee0cd212ec02e09cfb8e9'
 const tmp=mkdtempSync(join(tmpdir(),'trendinary-test-'))
 let candidate,reference
 try {
