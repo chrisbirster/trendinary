@@ -12,7 +12,7 @@ let candidate,reference,review,compare
 try {
   stage(join(tmp,'site'))
   compare=readFileSync(join(tmp,"site/compare.html"))
-  review=readFileSync(join(tmp,"site/feature.html"))
+  review=readFileSync(join(tmp,"site/features.html"))
   candidate=readFileSync(join(tmp,'site/index.html'))
   for(const file of ['index.html','preview.mjs']){
     const bytes=execFileSync('git',['show',baseline+':v2/'+file])
@@ -22,7 +22,8 @@ try {
   reference=readFileSync(join(tmp,'golden/index.html'))
 } finally { rmSync(tmp,{recursive:true,force:true}) }
 createServer((req,res)=>{
-  if(req.method!=='GET'||!['/','/baseline','/feature','/features','/compare'].includes(req.url))return res.writeHead(404).end()
+  if(req.method==='GET'&&req.url==='/feature')return res.writeHead(301,{Location:'/features'}).end()
+  if(req.method!=='GET'||!['/','/baseline','/features','/compare'].includes(req.url))return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
-  res.end(req.url==='/compare'?compare:['/feature','/features'].includes(req.url)?review:req.url==='/'?candidate:reference)
+  res.end(req.url==='/compare'?compare:req.url==='/features'?review:req.url==='/'?candidate:reference)
 }).listen(4188,'127.0.0.1')
