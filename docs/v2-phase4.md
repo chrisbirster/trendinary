@@ -1,6 +1,6 @@
 # Phase 4 · Acceptance review and published chart checks
 
-Open [/feature](https://v2.trendinary.com/feature) or run npm --prefix v2 run dev and visit http://127.0.0.1:4173/feature. Static staging renders feature.html from the branch register. The main edition stays fictional. Cloudflare Pages serves the extensionless path.
+Open [/features](https://v2.trendinary.com/features) or run npm --prefix v2 run dev and visit http://127.0.0.1:4173/features. Static staging renders features.html from the branch register. The main edition stays fictional. Cloudflare Pages serves the extensionless path.
 
 Every feature starts pending. Filter by epic or decision, inspect the criterion and tasks, and record what you checked. Approve or deny the feature as a whole. Reopen returns it to pending and keeps the note. Next pending respects filters. A URL fragment such as #05.1 selects the feature only.
 
@@ -12,7 +12,7 @@ v2/snapshot.mjs accepts response strings in memory only. inspectChart returns an
 
 The pinned public list schema lacks the scan envelope. Do not infer timestamps from story start or join requests by proximity. Stop if completeness, generation or freshness is missing. Do not perform any polling or storage. A live input and any broader read permissions are separate from this code. See [comparison gates](../v2/PARITY.md).
 
-Run npm test in tests/v2. Run npm run browsers there with the configured Playwright image and reference commit. Verify /feature separately after a dashboard upload because the existing automatic smoke checks the homepage only.
+Run npm test in tests/v2. Run npm run browsers there with the configured Playwright image and reference commit. Verify /features separately after a dashboard upload because the existing automatic smoke checks the homepage only.
 
 ## Comparison dashboard
 
@@ -21,3 +21,7 @@ Open [/compare](https://v2.trendinary.com/compare) or choose Compare charts in F
 Local files are read in the browser. A single public list can populate the control column. A bare list has no matched generation. For a paired offline check each file needs a JSON envelope containing generation (nonempty string), cutoff (UTC epoch milliseconds), complete (true) and response (an object containing the public data array). Metadata must come from the publisher of the same immutable scan. Equal labels supplied by a person are not proof. The illustrative freshness limit is 15 minutes. Switching to Mock clears local rows. File contents and differences are never written into acceptance notes.
 
 The preview disables Live. The singleRead transport is exercised with injected synthetic responses only. It has no timer-based polling, retry or credentials. Production browser access would also require the public API to allow the preview origin. No proxy, production code, permissions or API headers have been changed.
+
+## Revision reviews
+
+The old singular bookmark redirects to /features. The same local feature keys and criteria remain in use. The review queue lists pinned drafts and direct branch checks separately. Revision decisions do not accept related backlog features. Check the current head and CI before review. Retain prior entries when adding revisions to v2/reviews.mjs. History begins with this update and stays on this browser. Backups include history and restore merges it by event ID. Export before switching devices or clearing site data.
