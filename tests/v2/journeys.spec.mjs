@@ -130,6 +130,8 @@ const states=[
   ['opportunity',p=>view(p,'Personal')],
   ['preferences',p=>by(p,'customize').click()],
   ['alerts',async p=>{await view(p,'Radar');await by(p,'ruleName').fill('Books');await by(p,'keyword').fill('books');await p.locator('#ruleForm button').click()}],
+  ['competitors',p=>view(p,'Research')],
+  ...['Ideas','Deep dive','Perspectives','Analytics'].map(name=>[name.replace(' ','-'),p=>p.locator('[data-desk="'+name+'"]').click()]),
   ['stale',p=>by(p,'scenario').selectOption({label:'Stale'})]
 ]
 test('WCAG A and AA automated rules on every surface',async({page:p})=>{
@@ -261,4 +263,63 @@ test('Advanced Radar · simulate a constrained alert, feedback and daily/weekly 
   await p.locator('[data-remove]').click()
   await expect(by(p,'builder')).toHaveAttribute('open','')
   await expect(p.locator('[data-feedback]')).toHaveCount(0)
+})
+
+const deskTab=(p,name)=>p.locator('[data-desk="'+name+'"]').click()
+async function downloadText(p,id){
+  const pending=p.waitForEvent('download',{timeout:10000})
+  await by(p,id).click()
+  const file=await pending
+  const {readFileSync}=await import('node:fs')
+  return readFileSync(await file.path(),'utf8')
+}
+test('Research · competitive opening to creative test and scoped sources',async({page:p})=>{
+  await view(p,'Research')
+  await expect(by(p,'findings')).toContainText('80%')
+  await by(p,'peer').selectOption('Daybreak')
+  await p.locator('[data-gap="wrap"]').click()
+  await p.locator('[data-angle="Challenge"]').click()
+  await expect(by(p,'findings')).toContainText('your own version')
+  await fits(p)
+  await deskTab(p,'Deep dive')
+  await by(p,'source').selectOption({label:'Note 2'})
+  await by(p,'intent').selectOption('Find whitespace')
+  await expect(by(p,'findings')).toContainText('Verify demand')
+  const report=await downloadText(p,'exportStudy')
+  expect(report).toContain('Library bulletin')
+  expect(report).not.toContain('Shop display')
+  await deskTab(p,'Perspectives')
+  await expect(by(p,'findings')).toContainText('independence is unknown')
+  await by(p,'study').selectOption('coffee')
+  await expect(by(p,'findings')).toContainText('One source only')
+  await deskTab(p,'Analytics')
+  await by(p,'window').selectOption('7D')
+  await p.locator('[data-analytic="receipt"]').click()
+  await expect(by(p,'study')).toHaveValue('receipt')
+  await fits(p)
+  await by(p,'scenario').selectOption({label:'Stale'})
+  await expect(by(p,'lab')).toBeHidden()
+})
+test('Personal brief → cited pitch → simulated team review → revised draft',async({page:p})=>{
+  await pick(p,'notes').click()
+  await by(p,'watch').click()
+  await view(p,'Briefing')
+  const brief=await downloadText(p,'downloadBrief')
+  expect(brief.split('\n')[2]).toContain('Handwritten subtitles')
+  await p.locator('[data-study="notes"]').click()
+  await expect(by(p,'findings')).toContainText('Editing forum')
+  await by(p,'collect').click()
+  await expect(by(p,'draft')).toHaveValue(/Editing forum/)
+  await by(p,'reviewLabel').click()
+  await by(p,'role').selectOption('Strategist')
+  await by(p,'note').fill('Keep the caption track')
+  await p.locator('[data-review="Approved"]').click()
+  await expect(by(p,'reviewLabel')).toContainText('Approved')
+  await expect(p.locator('article')).toContainText('Strategist · Approved · Keep the caption track')
+  await by(p,'draft').fill('A new angle')
+  await expect(by(p,'reviewLabel')).toContainText('Draft')
+  await fits(p)
+  await p.reload()
+  await view(p,'Studio')
+  expect(await ids(p)).toEqual([])
 })
