@@ -1,0 +1,35 @@
+name: V2 offline browser tests
+on:
+  push:
+    branches: [v2]
+    paths: ['tests/v2/**', 'v2/**', '.github/workflows/v2-browser-tests.yml']
+permissions:
+  contents: read
+concurrency:
+  group: trendinary-v2-browser-tests
+  cancel-in-progress: true
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    defaults:
+      run:
+        working-directory: tests/v2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test local fictional editions
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run all
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: v2-browser-failures
+          path: tests/v2/test-results/
+          retention-days: 2
+          if-no-files-found: ignore
