@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Chart comparison · Trendinary</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#131d32;background:#f6f7fa;font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:20px}header,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header b{font-size:21px}a{color:#3445c7;font-weight:650}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:0}
+h2,h3,p{margin:0 0 8px}small,p,label{color:#506079}small{font-size:14px}
+button,select,input{max-width:100%;font:inherit;padding:10px;border:1px solid #bac4d6;border-radius:9px;background:white;color:inherit}
+button,summary,select{cursor:pointer}button[aria-pressed=true]{background:#3445c7;color:white}button:disabled{cursor:default}
+:focus-visible{outline:3px solid #3445c7;outline-offset:3px}
+.panel,details.row{margin:14px 0;background:white;border:1px solid #dce1eb;border-radius:14px;padding:18px;overflow-wrap:anywhere}
+#summary{background:#e9edff;border-left:5px solid #3445c7}#summary[data-tone=warn]{background:#fff2de;border-color:#ad5200}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pair>div+div{border-left:1px solid #dce1eb;padding-left:16px}
+#labels{padding:0 18px}#labels b{font-size:18px}#labels small,span,input{display:block}
+summary{font-weight:650}summary small{font-weight:400}.delta{color:#9f351a;font-weight:650;margin-top:10px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dt{font-weight:600;margin-top:8px}dd{margin:0;color:#506079}
+[hidden]{display:none!important}
+@media(max-width:580px){main,header{padding:12px}.panel,details.row{padding:12px}.pair{gap:8px}.pair>div+div{padding-left:8px}#labels{padding:0 12px}dl{display:block}#imports .pair{grid-template-columns:1fr}}
+</style>
+<header><b>Trendinary</b><nav><a href="/">Preview</a> · <a href="/feature">Feature review</a></nav></header>
+<main>
+<h1>Compare charts</h1>
+<p>Inspect the published NOW chart side by side. Expand any position to see the evidence behind a difference.</p>
+<div class="panel">
+<div class="bar"><div><button id="mock" aria-pressed="true">Mock</button> <button id="local" aria-pressed="false">Local files</button> <button id="live" disabled>Live · off</button></div>
+<label id="examples">Fictional replay <select id="scenario"><option>Rank swap</option><option>Same fields</option><option>Score change</option><option>Short chart</option><option>Mixed scans</option><option>Stale</option><option>Incomplete</option></select></label></div>
+<div id="imports" hidden>
+<p>Choose public chart JSON on your device. Files stay in this tab. Each file can be up to 2 MiB.</p>
+<div class="pair"><label>V1 control<input type="file" id="control" accept=".json"></label><label>V2 candidate<input type="file" id="candidate" accept=".json"></label></div>
+<details><summary>Accepted formats</summary><p>Use a public response with a data array to inspect a chart. To compare two exports, each must supply generation, cutoff in UTC milliseconds, complete set to true and the public response under response. Only use independently verified metadata. This preview cannot authenticate a file.</p></details>
+</div>
+</div>
+<section id="summary" class="panel" role="status"><h2 id="verdict"></h2><p id="explain"></p></section>
+<div id="labels" class="pair"></div>
+<div id="list"></div>
+<p>Checks ten published fields, including order and score. A match cannot establish scoring parity, early discovery quality or coverage of rejected candidates. The freshness limit here is 15 minutes.</p>
+</main>
+<script>
+/*SNAPSHOT*/
+const $=id=>document.getElementById(id)
+const el=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
+const names={slug:'Slug',rank:'Rank',name:'Topic',category:'Category',score:'Score',change:'Movement',status:'Status',confidence_tier:'Confidence',reason:'Reason',started:'Started'}
+const reasons={metadata:'Missing scan ID, cutoff or confirmed completeness.',mixed:'The scan IDs or cutoffs differ.',freshness:'A cutoff is stale or in the future.',entry:'Invalid chart entry or duplicate slug.',roster:'Expected up to 20 published entries.',json:'Invalid JSON.',size:'File exceeds 2 MiB.'}
+const maxAgeMs=900000
+let sequence=0
+function reset(title,body,warn=true){
+  $('summary').dataset.tone=warn?'warn':''
+  $('verdict').textContent=title
+  $('explain').textContent=body
+  $('labels').replaceChildren()
+  $('list').replaceChildren()
+}
+function draw(a,b,now,source){
+  const blocks=[a,b].map(side=>side?readChart(side.bytes):{chart:[]})
+  const bad=blocks.find(x=>!x.chart)
+  if(bad)return reset('Invalid snapshot',reasons[bad.reason])
+  const result=compareCharts(a,b,{now,maxAgeMs})
+  const different=result.result==='difference',unknown=result.result==='incomparable'
+  const [l,r]=blocks.map(x=>x.chart)
+  const n=result.differences?.length+Math.abs(l.length-r.length)
+  reset(unknown?'Incomparable':different?n+' differing position'+(n===1?'':'s'):l.length?'Published fields match':'Both charts empty',
+    source+' · '+(unknown?reasons[result.reason]:'Same reported generation and cutoff. '+(different?'Expand marked rows to inspect the changes.':'No differences in the ten checked fields.')),unknown||different)
+  for(const [i,side] of [a,b].entries()){
+    const label=el('div','')
+    label.append(el('b',i?'V2 candidate':'V1 control'),el('small',side?blocks[i].chart.length+' published':'No input'),
+      el('small',side&&Number.isSafeInteger(side.cutoff)&&side.cutoff>=0&&side.cutoff<=8640000000000000?'Cutoff '+new Date(side.cutoff).toISOString():'Cutoff unknown'))
+    $('labels').append(label)
+  }
+  for(let j=0;j<Math.max(l.length,r.length);j++){
+    const row=el('details','','row'),summary=el('summary',''),pair=el('span','','pair'),body=el('div','','pair')
+    for(const t of [l[j],r[j]]){
+      const cell=el('span',t?'#'+t.rank+' · '+t.name:'—'),dl=el('dl','')
+      if(t){
+        cell.append(el('small','Score '+t.score+' · '+t.change))
+        for(const k of fields){
+          const item=el('div','')
+          item.append(el('dt',names[k]),el('dd',t[k]))
+          dl.append(item)
+        }
+      }
+      pair.append(cell);body.append(dl)
+    }
+    summary.append(pair)
+    if(!unknown){
+      const diff=result.differences.find(x=>x.position===j+1)
+      if(!l[j]||!r[j]||diff)summary.append(el('span',diff?diff.fields.map(k=>names[k]).join(' · '):'Unpaired position','delta'))
+    }
+    row.append(summary,body);$('list').append(row)
+  }
+}
+function fixture(){
+  const now=Date.UTC(2026,5,12,9),scenario=$('scenario').value
+  const control=['Blind dates with books','The one-colour walk','Espresso ice trays'].map((name,i)=>({
+    name,slug:'sample-'+i,rank:i+1,score:82-5*i,change:'+'+(3-i),category:'Culture',status:'RISING',confidence_tier:'Medium',reason:'Fictional example '+(i+1),started:'08:00 UTC'
+  }))
+  const candidate=control.map(x=>({...x}))
+  if(scenario==='Rank swap'){
+    candidate.reverse()
+    candidate.forEach((x,i)=>x.rank=i+1)
+  }
+  if(scenario==='Short chart')candidate.pop()
+  if(scenario==='Score change')candidate[0].score++
+  const side=data=>({generation:'demo',cutoff:now,complete:true,bytes:JSON.stringify({data})})
+  const b=side(candidate)
+  if(scenario==='Mixed scans')b.generation='other'
+  if(scenario==='Stale')b.cutoff-=maxAgeMs+1
+  if(scenario==='Incomplete')b.complete=false
+  draw(side(control),b,now,'Fictional replay')
+}
+function mode(id){
+  sequence++
+  for(const k of ['mock','local','live'])$(k).setAttribute('aria-pressed',id===k)
+  $('examples').hidden=id!=='mock'
+  $('imports').hidden=id!=='local'
+  $('control').value=$('candidate').value=''
+  if(id==='mock')fixture()
+  else reset('Awaiting snapshots','Select a control or candidate to inspect.',false)
+}
+async function loadFile(input){
+  const f=input.files[0]
+  if(!f)return
+  if(f.size>2097152)throw Error()
+  const packet=JSON.parse(await f.text())
+  if(!packet||typeof packet!=='object')throw Error()
+  const {generation,cutoff,complete,response}=packet
+  return response?{generation,cutoff,complete,bytes:JSON.stringify(response)}:{bytes:JSON.stringify(packet)}
+}
+async function loadPair(){
+  const ticket=++sequence
+  reset('Reading files','Checking chart structure.',false)
+  try{
+    const [a,b]=await Promise.all([loadFile($('control')),loadFile($('candidate'))])
+    if(ticket===sequence)draw(a,b,Date.now(),'Local files')
+  }catch{if(ticket===sequence)reset('Invalid snapshot','Use valid JSON up to 2 MiB.')}
+}
+$('mock').onclick=()=>mode('mock')
+$('local').onclick=()=>mode('local')
+$('control').onchange=$('candidate').onchange=loadPair
+$('scenario').onchange=fixture
+window.addEventListener('pagehide',()=>mode('mock'))
+fixture()
+</script>
+</html>
