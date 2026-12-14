@@ -2,7 +2,9 @@
   "name": "trendinary-preview-tests",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test ../../v2/*.test.mjs *.test.mjs",
     "browsers": "playwright test",
@@ -10,6 +12,10 @@
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
-    "axe-core": "4.11.0"
+    "axe-core": "4.11.0",
+    "istanbul-lib-instrument": "6.0.3",
+    "istanbul-lib-coverage": "3.2.2",
+    "typescript": "5.9.3",
+    "eslint": "9.39.1"
   }
 }
