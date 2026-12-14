@@ -45,7 +45,8 @@ test('Review · keyboard, accessibility, narrow layouts and invalid backups',asy
 test('Review queue · exact revisions, independent decisions and preserved history',async({page:p})=>{
   await p.locator('#note').fill('Prior evidence')
   await p.locator('#approve').click()
-  await p.goto('/features#05.1')
+  await expect(p).toHaveURL(/\/features#05\.1$/)
+  await p.reload()
   await expect(p.locator('#state')).toHaveText('Approved')
   await expect(p.locator('#note')).toHaveValue('Prior evidence')
   await expect(p.locator('#choose option')).toHaveCount(6)
