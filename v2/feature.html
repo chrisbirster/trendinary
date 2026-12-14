@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Feature review · Trendinary</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#131d32;font:15px/1.55 system-ui,sans-serif}
+main,header{max-width:1180px;margin:auto;padding:20px}header,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}h2{line-height:1.24;letter-spacing:-.025em}h3{font-size:16px}
+header b{font-size:21px;letter-spacing:-.04em}a,.id{color:#3445c7;font-weight:650}small,label,.muted{color:#506079;font-size:14px}
+button,select,input,textarea{background:white;font:inherit;color:inherit;border:1px solid #bac4d6;border-radius:9px;padding:10px;max-width:100%}
+button,summary{cursor:pointer;font-weight:600}button:hover,button[aria-current]{background:#eff1ff;border-color:#3445d7}
+:focus-visible{outline:3px solid #4253db;outline-offset:2px}button.approve,.Approved{color:#05654c}button.deny,.Denied{color:#aa263c}
+.approve[aria-pressed=true]{background:#05654c;color:white}.deny[aria-pressed=true]{background:#aa263c;color:white}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 8px}
+#stats div,article,details.panel{background:white;border:1px solid #dce1eb;border-radius:14px;padding:18px}
+#stats b{display:block;font-size:26px}progress{width:100%;height:9px;accent-color:#3445d7}
+.filters,.layout{display:grid;gap:14px;margin:16px 0;grid-template-columns:2fr 2fr 1fr}
+.layout{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
+input,select,textarea{display:block;width:100%;margin-top:5px}textarea{resize:vertical}
+#list{max-height:74vh;overflow:auto;padding:4px}#list button{width:100%;text-align:left;margin-bottom:6px;border-color:#dce1eb;padding:14px}
+#list button[aria-current]{box-shadow:inset 4px 0 #3445d7}article{padding:24px;overflow-wrap:anywhere}
+#criterion{background:#eff1ff;padding:16px;border-radius:10px;font-size:17px}
+summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padding:4px 0}
+#notice{min-height:24px;color:#38487a}#notice.error{color:#aa263c}
+@media(max-width:700px){.layout,.filters{grid-template-columns:1fr}#list{max-height:28vh}#stats{grid-template-columns:repeat(2,1fr)}#stats div,article{padding:13px}main,header{padding:12px}}
+</style>
+<header><b>Trendinary <span class="id">/ Review</span></b><a href="/">Open v2 preview ↗</a></header>
+<main>
+<h1>Feature acceptance</h1>
+<p class="muted">Decide whether each feature meets its criteria. Decisions stay in this browser. Export a backup before switching devices or clearing site data.</p>
+<div id="stats"></div>
+<progress aria-label="Features reviewed" id="meter"></progress>
+<div class="line"><small id="progress"></small><div class="line"><button id="save">Export review</button><button id="restore">Restore review</button><input type="file" id="upload" accept=".json" style="display:none"></div></div>
+<div role="status" id="notice"></div>
+<div class="filters">
+<label>Find a feature<input id="search" type="search" placeholder="Search ID, criteria or task"></label>
+<label>Epic<select id="epic"><option value="">All epics</option></select></label>
+<label>Decision<select id="filter"><option value="">All decisions</option><option>Pending</option><option>Approved</option><option>Denied</option></select></label>
+</div>
+<div class="layout"><div><small id="count"></small><div id="list"></div></div>
+<article id="card" tabindex="-1">
+<div class="line"><p class="id" id="meta"></p><p id="state"></p></div>
+<h2 id="title"></h2><p class="muted" id="group"></p>
+<h3>Acceptance criteria</h3><p id="criterion"></p>
+<details id="work"><summary id="tasks"></summary><ul id="items"></ul></details>
+<div id="dependencies"></div>
+<section><label>Review notes<textarea id="note" rows="3" maxlength="1500" placeholder="What did you verify? What needs to change?"></textarea></label></section>
+<div class="line"><div class="line"><button class="approve" id="approve">Approve</button><button class="deny" id="deny">Deny</button><button id="clear">Reopen</button></div><button id="next">Next pending →</button></div>
+</article></div>
+<p class="muted">A decision records your review only. It does not release software, change GitHub or affect the live chart. Notes are included in your export. Keep sensitive information out.</p>
+</main>
+<script>
+const rows=/*REGISTER*/
+const $=id=>document.getElementById(id)
+const find=id=>rows.find(x=>x.id===id)
+const key='trendinary.review.1'
+const statuses=['Pending','Approved','Denied']
+const say=(message,error=false)=>{$('notice').textContent=message;$('notice').className=error?'error':''}
+function parseReview(raw){
+  const packet=JSON.parse(raw)
+  if(packet?.format!==key||!Array.isArray(packet.entries)||packet.entries.length>rows.length)throw Error()
+  const map=new Map()
+  for(const {id,version,status,note,at} of packet.entries){
+    if(!find(id)||find(id).version!==version||map.has(id)||!statuses.includes(status)||
+       typeof note!=='string'||note.length>1500||!Number.isSafeInteger(at)||at<0||at>8640000000000000)throw Error()
+    map.set(id,{id,version,status,note,at})
+  }
+  return map
+}
+let reviews=new Map(),blocked=false,prior=null
+try{
+  prior=localStorage.getItem(key)
+  if(prior)reviews=parseReview(prior)
+}catch{blocked=true;say('Saved review unavailable or criteria changed. This session is temporary. Export to keep edits.',true)}
+const serialize=()=>JSON.stringify({format:key,entries:[...reviews.values()]})
+function persist(){
+  try{
+    if(blocked||localStorage.getItem(key)!==prior)throw Error()
+    const raw=serialize()
+    localStorage.setItem(key,raw)
+    prior=raw
+    say('Saved in this browser.')
+  }catch{blocked=true;say('Storage unavailable or changed in another tab. Export now to keep these edits.',true)}
+}
+const state=id=>reviews.get(id)?.status||'Pending'
+const period=n=>n===0?'Week 1':'Month '+n
+const element=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
+for(const [i,name] of [...new Set(rows.map(x=>x.epic))].entries())$('epic').add(new Option((i+1)+' · '+name,name))
+let current=find(location.hash.slice(1))||rows[0]
+function matches(x){
+  const q=$('search').value.toLowerCase().trim()
+  return (!$('epic').value||x.epic===$('epic').value)&&(!$('filter').value||state(x.id)===$('filter').value)&&
+    [x.id,x.feature,x.acceptance,x.epic,...Object.values(x.tasks)].some(t=>t.toLowerCase().includes(q))
+}
+function draw(){
+  const pending=rows.filter(x=>state(x.id)==='Pending').length
+  $('stats').replaceChildren(...['Features',...statuses].map(s=>{
+    const box=element('div','',s)
+    box.append(element('b',s==='Features'?rows.length:rows.filter(x=>state(x.id)===s).length),s)
+    return box
+  }))
+  $('meter').max=rows.length;$('meter').value=rows.length-pending
+  $('progress').textContent=(rows.length-pending)+' reviewed · '+new Set(rows.map(x=>x.epic)).size+' epics · '+rows.reduce((n,x)=>n+Object.keys(x.tasks).length,0)+' tasks'
+  const pool=rows.filter(matches)
+  $('count').textContent=pool.length?pool.length+' matching features':'No matches. Change your filters.'
+  $('list').replaceChildren(...pool.map(x=>{
+    const b=element('button',''),line=element('span','','line')
+    line.append(element('small',x.id+' · '+period(x.period)),element('small',state(x.id),state(x.id)))
+    b.append(line,x.feature)
+    if(x===current)b.setAttribute('aria-current','true')
+    b.onclick=()=>openRow(x,true)
+    return b
+  }))
+  $('next').disabled=!pool.some(x=>x!==current&&state(x.id)==='Pending')
+}
+function openRow(x,focus=false){
+  current=x
+  $('card').hidden=!x
+  history.replaceState(null,'',location.pathname+(x?'#'+x.id:''))
+  draw()
+  if(!x)return
+  $('meta').textContent=x.id+' · '+period(x.period)
+  $('title').textContent=x.feature
+  $('group').textContent=x.epic
+  $('criterion').textContent=x.acceptance
+  $('work').open=false
+  $('tasks').textContent=Object.keys(x.tasks).length+' implementation tasks'
+  $('items').replaceChildren(...Object.entries(x.tasks).map(([id,t])=>element('li',id+' · '+t)))
+  $('dependencies').replaceChildren(...x.needs.map(id=>{
+    const b=element('button',id+' · '+find(id).feature+' · '+state(id))
+    b.onclick=()=>{for(const k of ['epic','search','filter'])$(k).value='';openRow(find(id),true)}
+    return b
+  }))
+  if(x.needs.length)$('dependencies').prepend(element('h3','Depends on'))
+  $('note').value=reviews.get(x.id)?.note||''
+  badge()
+  if(focus)$('card').focus()
+}
+function badge(){
+  const s=state(current.id)
+  $('state').textContent=s;$('state').className=s
+  $('approve').setAttribute('aria-pressed',s==='Approved')
+  $('deny').setAttribute('aria-pressed',s==='Denied')
+  $('clear').disabled=s==='Pending'
+}
+function decide(status){
+  const {id,version}=current
+  reviews.set(id,{id,version,status,note:$('note').value,at:Date.now()})
+  persist()
+  if(!matches(current))openRow(rows.find(matches))
+  else{badge();draw()}
+}
+for(const id of ['search','epic','filter'])$(id).oninput=()=>openRow(rows.find(matches))
+$('approve').onclick=()=>decide('Approved')
+$('deny').onclick=()=>decide('Denied')
+$('clear').onclick=()=>decide('Pending')
+$('note').oninput=()=>decide(state(current.id))
+$('next').onclick=()=>{
+  const i=rows.indexOf(current)+1
+  openRow([...rows.slice(i),...rows.slice(0,i)].find(x=>matches(x)&&state(x.id)==='Pending'),true)
+}
+$('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}))
+  a.download='trendinary-review.json';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('restore').onclick=()=>$('upload').click()
+$('upload').onchange=async()=>{
+  const f=$('upload').files[0];$('upload').value=''
+  if(!f)return
+  try{
+    if(f.size>1000000)throw Error()
+    const restored=parseReview(await f.text())
+    if(!confirm('Replace this browser review with '+restored.size+' saved entries?'))return
+    reviews=restored;persist();openRow(current&&matches(current)?current:rows.find(matches))
+  }catch{say('Invalid backup or different criteria. No changes made.',true)}
+}
+openRow(current)
+</script>
+</html>
