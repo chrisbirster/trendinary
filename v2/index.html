@@ -370,19 +370,14 @@ document.addEventListener('submit',event=>{
 })
 document.addEventListener('change',event=>{
   const {id,value}=event.target
-  if(['study','peer','intent','source','window'].includes(id)){
+  if(['study','peer','intent','source','window','hour'].includes(id)){
     if(id==='study'){desk.id=value;desk.source='All notes'}
     else desk[id]=value
     drawLab();$('#'+id).focus();return
   }
   if(id==='replayTopic'||id==='compareHistory'){
     stopReplay()
-    if(['study','peer','intent','source','window'].includes(id)){
-    if(id==='study'){desk.id=value;desk.source='All notes'}
-    else desk[id]=value
-    drawLab();$('#'+id).focus();return
-  }
-  if(id==='replayTopic'){replayId=value;if(vs===value)vs='None'}
+    if(id==='replayTopic'){replayId=value;if(vs===value)vs='None'}
     else vs=value
     cursor=windows[span][0]-1;drawLab();$('#'+id).focus();return
   }
@@ -600,11 +595,11 @@ function radar(){
 }
 // Fictional posts in the same order as the three Radar peers.
 const posts=[[4,1,0],[1,5,2],[0,1,4],[1,6,3],[3,0,1],[0,3,5],[0,0,1]]
-const desks=['Competitors','Ideas','Deep dive','Perspectives','Analytics']
+const desks=['Competitors','Ideas','Deep dive','Perspectives','Analytics','Engine']
 const angles=['How-to','Challenge','Counterpoint']
 const peers=options(6).slice(1)
 const reviews=new Map()
-const initialDesk=()=>({id:'wrap',peer:peers[0],angle:angles[0],window:'6H',tab:desks[0],intent:'Test a pitch',source:'All notes'})
+const initialDesk=()=>({id:'wrap',peer:peers[0],angle:angles[0],hour:'9',window:'6H',tab:desks[0],intent:'Test a pitch',source:'All notes'})
 let desk=initialDesk()
 function coverageGap(t,peer){
   const counts=posts[data.indexOf(t)]
@@ -665,7 +660,53 @@ function rivalPanel(t){
     <div><h3>Openings for ${escapeText(profile.brand)}</h3><p>Zero or one post from ${desk.peer}, sorted by your opportunity score.</p>
     ${gaps.map(x=>`<button class="row" data-gap="${x.id}"><span class="topic">${x.topic}<small>${coverageGap(x,desk.peer).label}</small></span><b>${grade(x).points}</b></button>`).join('')||'No gaps match your filters.'}</div></div>`
 }
+// The embedded fixture is one UTC edition. Never join by display name.
+const generation='2026-06-12T09:00Z'
+function scanRows(records,hour,limit){
+  if(!Number.isInteger(hour)||hour<4||hour>9||!Number.isInteger(limit)||limit<1||limit>20||
+    !Array.isArray(records)||records.length>100)return null
+  const ids=new Set(),out=[]
+  for(const r of records){
+    if(!r||r.scan!==generation||typeof r.id!=='string'||!/^[-a-z0-9]{1,60}$/.test(r.id)||ids.has(r.id)||
+      !Array.isArray(r.series)||r.series.length!==6||!Array.isArray(r.sources)||r.sources.length>20)return null
+    ids.add(r.id)
+    const series=Array.from(r.series).slice(0,hour-3)
+    if(series.some(n=>n!==null&&(!Number.isSafeInteger(n)||n<0||n>1e8)))return null
+    const notes=new Map()
+    for(const note of r.sources){
+      if(!Array.isArray(note)||note.length!==3||Array.from(note).some(x=>typeof x!=='string'||x.length>500||!x.trim()))return null
+      const [time,label]=note
+      if(!/^0[0-9]:[0-5][0-9]$/.test(time)||time>'09:00')return null
+      if(time>'0'+hour+':00'||time<='0'+(hour-2)+':00')continue
+      const key=label.trim().toLowerCase()
+      if(!notes.has(key)||time>notes.get(key)[0])notes.set(key,note)
+    }
+    const n=series.at(-1),base=series.at(-2)
+    const reason=n==null||!base?'Unknown momentum':notes.size<2?'Limited support':
+      n<10||n<base*1.5?'Below threshold':'Review'
+    out.push({id:r.id,n,series,notes:[...notes.values()],reason})
+  }
+  out.sort((a,b)=>(b.n??-1)-(a.n??-1)||(a.id<b.id?-1:1))
+  let rank=0
+  return out.map(x=>({...x,rank:x.n&&x.notes.length&&rank<limit?++rank:null}))
+}
+function engineView(t){
+  const h=Number(desk.hour)
+  const list=scanRows(data.map(x=>({scan:generation,...x})),h,6)
+  if(!list)return '<p>Invalid edition</p>'
+  const x=list.find(y=>y.id===t.id)
+  return `${selectBox('hour','Replay cutoff · UTC',['9','8','7','6','5','4'],desk.hour)}
+  <div class="plot"><div class="tag">PEEP · ${x.reason}</div><h2>${t.topic}</h2>
+  <p>Change · ${change(x)} · ${x.notes.length} recent source labels</p>
+  <p>Hourly mentions from 04 UTC · ${x.series.map(n=>n??'Unknown').join(' → ')}</p>
+  ${x.notes.map(([time,label,text])=>`<p>${time} · ${escapeText(label)} — ${escapeText(text)}</p>`).join('')||'No recent notes'}</div>
+  <h3>Experimental NOW · 12 Jun</h3>
+  <p>Top six by positive hourly volume with a note in the last two hours. PEEP checks all topics for 10+ mentions, 50% growth and two recent labels. Independence unknown. Review only.</p>
+  ${list.map(y=>`<p><b>${y.rank?'#'+y.rank:'Outside'} · ${topic(y.id).topic}</b> · ${y.n??'Unknown'} mentions · ${y.reason}</p>`).join('')}
+  <small>${h===9?list.filter(y=>topic(y.id).rank!==y.rank).length+' rank differences vs fictional Billboard':'No matched Billboard at this hour'}. Other panels and exports use the full edition.</small>`
+}
 function workBody(t){
+  if(desk.tab==='Engine')return engineView(t)
   if(desk.tab==='Competitors')return rivalPanel(t)
   if(desk.tab==='Ideas'){
     const [hook,format,body,measure]=concept(t,desk.angle)
