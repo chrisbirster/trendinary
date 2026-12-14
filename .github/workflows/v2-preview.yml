@@ -1,0 +1,57 @@
+name: V2 fictional preview
+on:
+  push:
+    branches: [v2]
+    paths:
+      - 'v2/**'
+      - '.github/workflows/v2-preview.yml'
+
+permissions:
+  contents: read
+concurrency:
+  group: trendinary-v2-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'chrisbirster/trendinary' && github.ref == 'refs/heads/v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check offline fixtures and stage public files only
+        run: |
+          node --test v2/*.test.mjs
+          node v2/preview.mjs stage "$RUNNER_TEMP/site"
+      - name: Check preview access and prepare isolated Pages project
+        env: &preview
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_DEFAULT_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node v2/preview.mjs prepare
+      - name: Install pinned Pages CLI outside the repository
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.173.1
+      - name: Publish fictional page
+        env: *preview
+        run: |
+          cd "$RUNNER_TEMP"
+          cli/node_modules/.bin/wrangler pages deploy site --project-name trendinary-v2-1351878858 --branch v2 --commit-hash "$GITHUB_SHA"
+      - name: Bind only the v2 hostname
+        env: *preview
+        run: node v2/preview.mjs bind
+      - name: Verify HTTPS content and indexing protection
+        run: |
+          for attempt in {1..18}; do
+            if curl -fsS --max-time 8 -D "$RUNNER_TEMP/headers" https://v2.trendinary.com/ -o "$RUNNER_TEMP/page" &&
+              cmp -s "$RUNNER_TEMP/site/index.html" "$RUNNER_TEMP/page" &&
+              grep -iq '^x-robots-tag:.*noindex' "$RUNNER_TEMP/headers"; then
+              echo 'Verified https://v2.trendinary.com/'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Preview verification pending. Check certificate and custom domain status."
+          exit 1
