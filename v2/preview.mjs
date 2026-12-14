@@ -17,7 +17,7 @@ export function stage(dir) {
       !html.includes('<title>') || !html.includes('<header>')) throw Error('Missing preview safeguards')
   mkdirSync(dir)
   writeFileSync(join(dir,'compare.html'),comparisonPage())
-  writeFileSync(join(dir,'feature.html'),featurePage())
+  for(const name of ['feature.html','features.html'])writeFileSync(join(dir,name),featurePage())
   writeFileSync(join(dir,'index.html'),html
     .replace('<title>', '<meta name="robots" content="noindex,nofollow,noarchive">\n<title>V2 Preview · ')
     .replace('<header>', '<header><div style="background:#131d32;color:white;text-align:center;padding:4px;font-size:13px">V2 Preview · Fictional data only</div>'))
