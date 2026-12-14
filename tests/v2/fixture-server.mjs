@@ -22,7 +22,7 @@ try {
   reference=readFileSync(join(tmp,'golden/index.html'))
 } finally { rmSync(tmp,{recursive:true,force:true}) }
 createServer((req,res)=>{
-  if(req.method!=='GET'||!['/','/baseline','/feature','/compare'].includes(req.url))return res.writeHead(404).end()
+  if(req.method!=='GET'||!['/','/baseline','/feature','/features','/compare'].includes(req.url))return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
-  res.end(req.url==='/compare'?compare:req.url==='/feature'?review:req.url==='/'?candidate:reference)
+  res.end(req.url==='/compare'?compare:['/feature','/features'].includes(req.url)?review:req.url==='/'?candidate:reference)
 }).listen(4188,'127.0.0.1')
