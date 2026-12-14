@@ -13,3 +13,11 @@ v2/snapshot.mjs accepts response strings in memory only. inspectChart returns an
 The pinned public list schema lacks the scan envelope. Do not infer timestamps from story start or join requests by proximity. Stop if completeness, generation or freshness is missing. Do not perform any polling or storage. A live input and any broader read permissions are separate from this code. See [comparison gates](../v2/PARITY.md).
 
 Run npm test in tests/v2. Run npm run browsers there with the configured Playwright image and reference commit. Verify /feature separately after a dashboard upload because the existing automatic smoke checks the homepage only.
+
+## Comparison dashboard
+
+Open [/compare](https://v2.trendinary.com/compare) or choose Compare charts in Feature review. The default fictional example swaps two positions. Choose Same fields, Short chart or Score change to inspect differences. Stale, Incomplete and Mixed scans intentionally withhold differential badges.
+
+Local files are read in the browser. A single public list can populate the control column. A bare list has no matched generation. For a paired offline check each file needs a JSON envelope containing generation (nonempty string), cutoff (UTC epoch milliseconds), complete (true) and response (an object containing the public data array). Metadata must come from the publisher of the same immutable scan. Equal labels supplied by a person are not proof. The illustrative freshness limit is 15 minutes. Switching to Mock clears local rows. File contents and differences are never written into acceptance notes.
+
+The preview disables Live. The singleRead transport is exercised with injected synthetic responses only. It has no timer-based polling, retry or credentials. Production browser access would also require the public API to allow the preview origin. No proxy, production code, permissions or API headers have been changed.
