@@ -131,7 +131,7 @@ const states=[
   ['preferences',p=>by(p,'customize').click()],
   ['alerts',async p=>{await view(p,'Radar');await by(p,'ruleName').fill('Books');await by(p,'keyword').fill('books');await p.locator('#ruleForm button').click()}],
   ['competitors',p=>view(p,'Research')],
-  ...['Ideas','Deep dive','Perspectives','Analytics'].map(name=>[name.replace(' ','-'),p=>p.locator('[data-desk="'+name+'"]').click()]),
+  ...['Ideas','Deep dive','Perspectives','Analytics','Engine'].map(name=>[name.replace(' ','-'),p=>p.locator('[data-desk="'+name+'"]').click()]),
   ['stale',p=>by(p,'scenario').selectOption({label:'Stale'})]
 ]
 test('WCAG A and AA automated rules on every surface',async({page:p})=>{
@@ -322,4 +322,29 @@ test('Personal brief → cited pitch → simulated team review → revised draft
   await p.reload()
   await view(p,'Studio')
   expect(await ids(p)).toEqual([])
+})
+
+test('Engine · reserve review, clock isolation and unchanged control',async({page:p})=>{
+  const control=await ids(p)
+  await view(p,'Research')
+  await deskTab(p,'Engine')
+  const panel=by(p,'findings')
+  await expect(panel).toContainText('0 rank differences')
+  await expect(panel).toContainText('#1 · Blind dates with books')
+  await by(p,'study').selectOption('receipt')
+  await expect(panel).toContainText('Outside · Receipt poetry')
+  await expect(panel).toContainText('PEEP · Review')
+  await expect(panel).toContainText('Cafe board')
+  await fits(p)
+  await by(p,'hour').selectOption('8')
+  await expect(panel).not.toContainText('Cafe board')
+  await expect(panel).toContainText('PEEP · Limited support')
+  await expect(panel).toContainText('No matched Billboard')
+  await by(p,'hour').selectOption('4')
+  await expect(panel).toContainText('Unknown momentum')
+  await by(p,'scenario').selectOption({label:'Partial'})
+  await expect(panel).toHaveCount(0)
+  await by(p,'scenario').selectOption({label:'Complete'})
+  await view(p,'Billboard')
+  expect(await ids(p)).toEqual(control)
 })
