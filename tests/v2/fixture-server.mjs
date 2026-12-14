@@ -8,9 +8,10 @@ import { stage } from '../../v2/preview.mjs'
 // A separate, immutable reference. Never regenerate it from the candidate.
 const baseline='5533d9a950ed22d9bb0ee0cd212ec02e09cfb8e9'
 const tmp=mkdtempSync(join(tmpdir(),'trendinary-test-'))
-let candidate,reference,review
+let candidate,reference,review,compare
 try {
   stage(join(tmp,'site'))
+  compare=readFileSync(join(tmp,"site/compare.html"))
   review=readFileSync(join(tmp,"site/feature.html"))
   candidate=readFileSync(join(tmp,'site/index.html'))
   for(const file of ['index.html','preview.mjs']){
@@ -21,7 +22,7 @@ try {
   reference=readFileSync(join(tmp,'golden/index.html'))
 } finally { rmSync(tmp,{recursive:true,force:true}) }
 createServer((req,res)=>{
-  if(req.method!=='GET'||!['/','/baseline','/feature'].includes(req.url))return res.writeHead(404).end()
+  if(req.method!=='GET'||!['/','/baseline','/feature','/compare'].includes(req.url))return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
-  res.end(req.url==='/feature'?review:req.url==='/'?candidate:reference)
+  res.end(req.url==='/compare'?compare:req.url==='/feature'?review:req.url==='/'?candidate:reference)
 }).listen(4188,'127.0.0.1')
