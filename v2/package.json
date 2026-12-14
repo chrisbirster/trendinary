@@ -1,0 +1,8 @@
+{
+  "name": "trendinary-concept",
+  "private": true,
+  "scripts": {
+    "test": "node --test phase0.test.mjs",
+    "dev": "node serve.mjs"
+  }
+}
