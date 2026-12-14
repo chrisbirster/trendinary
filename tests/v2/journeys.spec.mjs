@@ -125,6 +125,7 @@ const states=[
   ['radar',async p=>{await by(p,'watch').click();await view(p,'Radar')}],
   ['report',openStory],
   ['studio',p=>by(p,'pitch').click()],
+  ['ask',async p=>{await view(p,'Ask');await p.locator('[data-prompt="0"]').click()}],
   ['stale',p=>by(p,'scenario').selectOption({label:'Stale'})]
 ]
 test('WCAG A and AA automated rules on every surface',async({page:p})=>{
@@ -155,4 +156,37 @@ test('visual regression against frozen published edition',async({page:p,context}
     expect.soft(await capture(p)).toMatchSnapshot(file,{threshold:0,maxDiffPixels:0})
   }
   await ref.close()
+})
+
+test('Ask · compare, cite, change perspective, restore history and safely append',async({page:p})=>{
+  await view(p,'Rising')
+  await by(p,'askTopic').click()
+  await expect(by(p,'subject')).toHaveValue('receipt')
+  await by(p,'question').fill('Compare Receipt poetry vs Blind dates with books')
+  await by(p,'question').press('Enter')
+  await expect(by(p,'response')).toContainText('5 → 11')
+  await expect(by(p,'response')).toContainText('29 → 48')
+  await p.locator('#response summary').first().click()
+  await expect(p.locator('#response details p').first()).toBeVisible()
+  await fits(p)
+  await by(p,'audience').selectOption({label:'Wine shop'})
+  await p.locator('[data-prompt="3"]').click()
+  await expect(by(p,'response')).toContainText('adult audience')
+  await p.locator('[data-history="1"]').click()
+  await by(p,'saveAnswer').click()
+  await expect(by(p,'draft')).toHaveValue(/Zine digest/)
+  await by(p,'draft').fill('Keep this edit')
+  await view(p,'Ask')
+  await by(p,'saveAnswer').click()
+  await expect(by(p,'draft')).toHaveValue(/^Keep this edit\n\nCompare/)
+  await view(p,'Ask')
+  await by(p,'question').fill('<b>Unknown & unsafe</b>')
+  await p.getByRole('button',{name:'Ask →',exact:true}).click()
+  await expect(by(p,'response')).toContainText('cannot answer')
+  await expect(p.locator('#response h2 b')).toHaveCount(0)
+  await by(p,'scenario').selectOption({label:'Stale'})
+  await expect(by(p,'ask')).toBeHidden()
+  await by(p,'scenario').selectOption({label:'Complete'})
+  await by(p,'clearAsk').click()
+  await expect(p.locator('[data-history]')).toHaveCount(0)
 })
