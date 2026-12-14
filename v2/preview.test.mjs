@@ -10,8 +10,8 @@ test('preview is an allowlist with visible demo and crawler controls',()=>{
   try {
     const out=join(dir,'public')
     stage(out)
-    assert.deepEqual(readdirSync(out).sort(),['_headers','compare.html','feature.html','features.html','index.html','robots.txt'])
-    assert.deepEqual(readFileSync(join(out,'features.html')),readFileSync(join(out,'feature.html')))
+    assert.deepEqual(readdirSync(out).sort(),['_headers','_redirects','compare.html','features.html','index.html','robots.txt'])
+    assert.equal(readFileSync(join(out,'_redirects'),'utf8'),'/feature /features 301\n')
     assert.match(readFileSync(join(out,'index.html'),'utf8'),/V2 Preview · Fictional data only/)
     assert.match(readFileSync(join(out,'_headers'),'utf8'),/X-Robots-Tag: noindex/)
     assert.throws(()=>stage(out))
