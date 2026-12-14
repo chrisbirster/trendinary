@@ -29,7 +29,7 @@ export function verify(){
   const missing=target.getUncoveredLines()
   console.log('Inline application line coverage',pct,'uncovered',missing)
   assert.ok(pct>=90,'Require 90% of executable inline application lines')
-  for(const name of ['change','pace','answer']){
+  for(const name of ['change','pace','answer','grade','matchesRule','alertsFor']){
     const fn=Object.values(target.fnMap).find(x=>x.name===name)
     assert.ok(fn)
     const counts=Object.entries(target.branchMap).filter(([,b])=>b.loc.start.line>=fn.loc.start.line&&b.loc.end.line<=fn.loc.end.line).flatMap(([id])=>target.b[id])
