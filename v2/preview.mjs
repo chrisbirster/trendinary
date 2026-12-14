@@ -8,11 +8,14 @@ const project = 'trendinary-v2-1351878858'
 const target = project + '.pages.dev'
 const marker = 'Trendinary v2 fictional preview'
 
+import {featurePage} from './features.mjs'
+
 export function stage(dir) {
   const html = readFileSync(new URL('index.html', import.meta.url), 'utf8')
   if (!html.includes('Fictional data') || !html.includes('default-src \'none\'') ||
       !html.includes('<title>') || !html.includes('<header>')) throw Error('Missing preview safeguards')
   mkdirSync(dir)
+  writeFileSync(join(dir,'feature.html'),featurePage())
   writeFileSync(join(dir,'index.html'),html
     .replace('<title>', '<meta name="robots" content="noindex,nofollow,noarchive">\n<title>V2 Preview · ')
     .replace('<header>', '<header><div style="background:#131d32;color:white;text-align:center;padding:4px;font-size:13px">V2 Preview · Fictional data only</div>'))
