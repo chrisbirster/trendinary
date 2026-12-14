@@ -1,0 +1,15 @@
+# Phase 4 · Acceptance review and published chart checks
+
+Open [/feature](https://v2.trendinary.com/feature) or run npm --prefix v2 run dev and visit http://127.0.0.1:4173/feature. Static staging renders feature.html from the branch register. The main edition stays fictional. Cloudflare Pages serves the extensionless path.
+
+Every feature starts pending. Filter by epic or decision, inspect the criterion and tasks, and record what you checked. Approve or deny the feature as a whole. Reopen returns it to pending and keeps the note. Next pending respects filters. A URL fragment such as #05.1 selects the feature only.
+
+The register, including tasks, is public. This is a personal checklist without accounts or shared writes. Decisions and notes live in this browser on this origin. Site data clearing or a private session can erase them. Export JSON periodically and before updates. Restore replaces the local set after confirmation. Versions cover criteria, tasks and other register fields. A mismatched saved review fails closed to a temporary session. Restore rejects incompatible backups. Do not enter secrets. Approval does not change deployment, GitHub, backlog status or evidence requirements.
+
+## Chart comparison
+
+v2/snapshot.mjs accepts response strings in memory only. inspectChart returns an aggregate count or validation reason. compareCharts requires separate trusted generation, complete flag and UTC cutoff in epoch milliseconds for each side, plus an explicit evaluation clock and maximum age. Compare ordered slug, rank, name, category, score, change, status, confidence tier, reason and started. Only counts, positions and changed field names leave the comparator. Neither source details nor personal data are returned. This is a projection check, not complete API, UI or scanner parity. No fixture supplies proof about real discovery.
+
+The pinned public list schema lacks the scan envelope. Do not infer timestamps from story start or join requests by proximity. Stop if completeness, generation or freshness is missing. Do not perform any polling or storage. A live input and any broader read permissions are separate from this code. See [comparison gates](../v2/PARITY.md).
+
+Run npm test in tests/v2. Run npm run browsers there with the configured Playwright image and reference commit. Verify /feature separately after a dashboard upload because the existing automatic smoke checks the homepage only.
