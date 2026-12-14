@@ -493,3 +493,53 @@ test('engine · panel state, selection and recovery respect edition readiness',(
   d.get('#scenario').value='Complete';d.go('Billboard')
   assert.equal(d.run('rows(page,"Complete","All categories","").map(t=>t.id).join()'),'wrap,walk,coffee,notes,garden,loops')
 })
+
+// Test-only envelope. Public responses alone do not establish generation identity.
+const cutoff='2026-06-12T09:00Z'
+function frozenBatch(size){
+  const observations=Array.from({length:size},(_,i)=>({
+    id:'item-'+i,generation:'demo-1',scan:cutoff,series:[1,2,3,4,5,60-i],
+    sources:[['08:40','Example','Fictional note']]
+  }))
+  const zeros=keys=>Object.fromEntries(keys.map(key=>[key,0]))
+  const schemas=JSON.parse(read('../docs/openapi.yaml')).components.schemas
+  const data=observations.map(({id},i)=>({
+    slug:id,rank:i+1,name:'Example '+i,category:'INTERNET',score:80-i,
+    change:'NEW',status:'RISING',confidence_tier:'low',reason:'fixture',
+    started:cutoff,vibe:'example',quality:zeros(schemas.TrendQuality.required),
+    provenance:{publisher_count:1,platform_count:1,signal_count:1},
+    chart:{movement:'new'},sources:null,
+    perspective:{...zeros(schemas.Perspective.required),note:'unrated'}
+  }))
+  for(const trend of data)for(const key of schemas.Trend.required)assert.ok(key in trend,key)
+  return JSON.stringify({generation:'demo-1',cutoff,complete:true,response:{data},observations})
+}
+function compareFrozen(bytes,scan){
+  const b=JSON.parse(bytes)
+  if(b.generation!=='demo-1'||b.cutoff!==cutoff||b.complete!==true||
+     !Array.isArray(b.response?.data)||!Array.isArray(b.observations)||
+     b.observations.some(x=>!x||x.generation!==b.generation||x.scan!==cutoff))return 'incomparable'
+  const out=scan(b.observations,9,20)
+  if(!out)return 'incomparable'
+  const ranks=out.filter(x=>x.rank)
+  const control=b.response.data
+  return ranks.length===control.length&&ranks.every((x,i)=>
+    x.id===control[i]?.slug&&x.rank===control[i].rank)?'rank match':'difference'
+}
+test('matched replay · full, short, empty and deliberate rank/order changes',()=>{
+  const scan=scanner()
+  for(const n of [20,3,0])assert.equal(compareFrozen(frozenBatch(n),scan),'rank match')
+  const b=JSON.parse(frozenBatch(20))
+  b.observations.reverse()
+  assert.equal(compareFrozen(JSON.stringify(b),scan),'rank match')
+  b.response.data[0].rank=2
+  assert.equal(compareFrozen(JSON.stringify(b),scan),'difference')
+  b.response.data[0].rank=1
+  b.response.data.reverse()
+  assert.equal(compareFrozen(JSON.stringify(b),scan),'difference')
+})
+test('matched replay · no credit for unknown, stale, incomplete or mixed packets',()=>{
+  const scan=scanner(),b=JSON.parse(frozenBatch(3))
+  for(const patch of [{generation:null},{cutoff:'2026-06-12T08:00Z'},{complete:false},{response:{data:null}},{observations:[{...b.observations[0],generation:'other'}]},{observations:[{...b.observations[0],scan:'other'}]}])
+    assert.equal(compareFrozen(JSON.stringify({...b,...patch}),scan),'incomparable')
+})
