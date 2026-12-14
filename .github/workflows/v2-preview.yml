@@ -1,71 +1,56 @@
 name: V2 fictional preview
 on:
-  push:
-    branches: [v2]
-    paths:
-      - 'v2/**'
-      - '.github/workflows/v2-preview.yml'
-
+  workflow_call:
+    secrets:
+      V2_CLOUDFLARE_ACCOUNT_ID:
+        required: false
+      V2_CLOUDFLARE_API_TOKEN:
+        required: false
 permissions:
   contents: read
 concurrency:
   group: trendinary-v2-preview
   cancel-in-progress: false
-
 jobs:
   preview:
-    if: github.repository == 'chrisbirster/trendinary' && github.ref == 'refs/heads/v2'
+    if: github.repository == 'chrisbirster/trendinary' && github.ref == 'refs/heads/v2' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Check offline fixtures and stage public files only
-        run: |
-          node --test v2/*.test.mjs
-          node v2/preview.mjs stage "$RUNNER_TEMP/site"
-      - name: Check dedicated preview credentials
+      - name: Stage only the tested edition
+        run: node v2/preview.mjs stage "$RUNNER_TEMP/site"
+      - name: Check preview access
         id: access
-        env: &preview
+        env:
+          ACCOUNT: ${{ secrets.V2_CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.V2_CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ -n "$ACCOUNT" && -n "$TOKEN" ]]; then
+            echo ready=true >> "$GITHUB_OUTPUT"
+          else
+            echo '### Manual upload required. Cloudflare preview credentials unavailable.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Install CLI outside checkout
+        if: steps.access.outputs.ready == 'true'
+        run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.100.0
+      - name: Publish to isolated Pages project with guarded rollback
+        if: steps.access.outputs.ready == 'true'
+        env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.V2_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.V2_CLOUDFLARE_API_TOKEN }}
+        run: node tests/v2/release.mjs "$RUNNER_TEMP"
+      - name: Verify existing public preview when automatic upload is unavailable
+        if: steps.access.outputs.ready != 'true'
         run: |
-          if [[ -n "$CLOUDFLARE_ACCOUNT_ID" && -n "$CLOUDFLARE_API_TOKEN" ]]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+          curl --max-time 30 --retry 2 -fsS -D "$RUNNER_TEMP/headers" https://v2.trendinary.com/ -o "$RUNNER_TEMP/public"
+          grep -iq '^x-robots-tag:.*noindex' "$RUNNER_TEMP/headers"
+          grep -q 'V2 Preview · Fictional data only' "$RUNNER_TEMP/public"
+          if cmp -s "$RUNNER_TEMP/public" "$RUNNER_TEMP/site/index.html"; then
+            echo 'Verified exact public edition' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Verified exact public edition'
           else
-            echo "::notice::No preview credentials. Publish skipped. Checking the manual deployment."
+            echo '::warning::Public edition differs. Manual upload pending.'
           fi
-      - name: Install pinned Pages CLI outside the repository
-        if: steps.access.outputs.ready == 'true'
-        run: |
-          cd "$RUNNER_TEMP"
-          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.173.1
-      # main is the live slot of this direct-upload Pages project only.
-      # GitHub checkout stays on v2. No DNS or v1 environment access.
-      - name: Publish fictional page
-        if: steps.access.outputs.ready == 'true'
-        env: *preview
-        run: |
-          cd "$RUNNER_TEMP"
-          cli/node_modules/.bin/wrangler pages deploy site --project-name trendinary-v2-1351878858 --branch main --commit-hash "$GITHUB_SHA"
-      - name: Verify HTTPS content and indexing protection
-        run: |
-          for attempt in {1..18}; do
-            if curl -fsS --max-time 8 -D "$RUNNER_TEMP/headers" https://v2.trendinary.com/ -o "$RUNNER_TEMP/page" &&
-              grep -q "V2 Preview · Fictional data only" "$RUNNER_TEMP/page" &&
-              grep -iq '^x-robots-tag:.*noindex' "$RUNNER_TEMP/headers"; then
-              if ! cmp -s "$RUNNER_TEMP/site/index.html" "$RUNNER_TEMP/page"; then
-                if [[ "${{ steps.access.outputs.ready }}" == true ]]; then
-                  sleep 10
-                  continue
-                fi
-                echo "::warning::Manual preview differs from this commit. Upload the new staged files."
-              fi
-              echo 'Verified https://v2.trendinary.com/'
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Preview verification pending. Check certificate and custom domain status."
-          exit 1
