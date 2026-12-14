@@ -88,6 +88,28 @@ nav button{padding:10px 3px;font-size:12px}
 .topic{font-size:15px}
 .sub{font-size:14px}
 }
+#story{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.grid.reading{display:block;margin-top:0}
+.reading section,main:has(.reading)>.flex{display:none}
+.reading article{padding:clamp(16px,3vw,38px);outline-offset:4px}
+.reading h2{font-size:clamp(30px,4vw,52px);letter-spacing:-.05em;max-width:860px}
+.lede{font-size:19px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,4vw,64px);margin-top:24px}
+.columns>div{min-width:0}
+.columns h3{color:var(--blue);margin:0 0 6px}
+.columns p{margin-bottom:20px}
+.reading .plot{margin:0 0 22px;padding:18px}
+.reading .plot button{font-size:13px;padding:6px 10px}
+.metric{font-size:32px;font-weight:750;letter-spacing:-1px}
+.timeline{border-left:2px solid var(--line);margin:16px 0 8px 5px;padding-left:19px}
+.timeline details{position:relative;padding:0 0 14px;border:0}
+.timeline details:before{position:absolute;content:"";left:-25px;top:5px;background:var(--blue);height:10px;width:10px;border-radius:100%}
+.timeline p{margin:5px 0}
+.next{background:var(--ink);color:white;border-radius:14px;padding:20px}
+.next h3{color:#bec8ff}
+.next p{margin-bottom:12px}
+.next .action{background:white;color:var(--ink);font-weight:650}
+@media(max-width:740px){.columns{grid-template-columns:1fr;gap:4px}.reading article{margin-top:0}.lede{font-size:16px}}
 </style>
 <header><div class="wrap flex">
 <div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3445d7"/><path d="M5 22L13 13L18 18L26 8M17 8H26V17" stroke="white" fill="none" stroke-width="3"/></svg>trendinary</div>
@@ -105,13 +127,13 @@ nav button{padding:10px 3px;font-size:12px}
 </main>
 <script type="application/json" id="edition">
 [
-{"id":"wrap","rank":1,"topic":"Blind dates with books","category":"Books","series":[10,16,14,20,29,48],"why":"Shops hid book covers and wrote a mood on each wrapper. Librarians have started copying the format, giving readers a way to choose by feeling.","sources":[["07:15","Shop display","A bookseller wraps six titles in kraft paper. Each label gives a mood and a reading time."],["08:34","Library bulletin","Two branches invite readers to borrow wrapped books using only a three-word clue."]],"limit":"Participation is visible. Sales and checkout rates are unknown.","idea":"Film three mystery picks. Ask readers to choose a mood before the reveal."},
-{"id":"walk","rank":2,"topic":"The one-colour walk","category":"Culture","series":[9,12,20,24,22,42],"why":"Photo clubs turned a colour scavenger hunt into a short walking challenge. A second city posted its own route.","sources":[["07:05","Photo club","A club asks walkers to photograph five red objects."],["08:50","City guide","A local guide publishes a blue route with five stops."]],"limit":"Two cities give no estimate of national reach.","idea":"Invite followers to find your brand colour on their commute."},
-{"id":"coffee","rank":3,"topic":"Espresso ice trays","category":"Food","series":[12,19,24,20,33,36],"why":"Home brewers are testing frozen espresso cubes after a cafe shared a recipe.","sources":[["08:18","Recipe thread","Readers compare melting times in oat milk."]],"limit":"One thread may amplify the same group.","idea":"Compare two cubes in a timed melt test."},
-{"id":"notes","rank":4,"topic":"Handwritten subtitles","category":"Design","series":[22,27,23,30,28,24],"why":"Editors are sharing hand-lettered captions, though mentions eased this hour.","sources":[["08:11","Editing forum","An editor demonstrates tracing captions frame by frame."]],"limit":"Accessibility has not been tested.","idea":"Try a hand-lettered title with accessible captions."},
-{"id":"garden","rank":5,"topic":"Balcony seed swaps","category":"Culture","series":[7,9,14,12,16,20],"why":"Apartment gardeners are trading leftover seed packets in building lobbies.","sources":[["08:03","Neighbourhood board","Three residents coordinate a seed exchange."]],"limit":"All reports come from one building.","idea":"Ask which herbs fit a windowsill."},
-{"id":"loops","rank":6,"topic":"Pocket synth loops","category":"Music","series":[6,8,7,10,14,18],"why":"Musicians are layering tiny synth recordings into a collaborative loop.","sources":[["08:37","Music forum","A keyboard player adds a bass line to a shared loop."]],"limit":"Reuse rights are unknown.","idea":"Record an original four-bar loop."},
-{"id":"receipt","rank":null,"topic":"Receipt poetry","category":"Books","series":[1,1,2,3,5,11],"why":"A tiny poetry format is moving from a zine to cafe counters. The starting count is small.","sources":[["07:46","Zine digest","Writers print one stanza on receipt paper."],["08:41","Cafe board","A cafe runs a short-poem exchange at the till."]],"limit":"An illustrative early lead. Future growth is unknown.","idea":"Invite a local poet to write a line for a bookmark."}
+{"id": "wrap", "rank": 1, "topic": "Blind dates with books", "category": "Books", "series": [10, 16, 14, 20, 29, 48], "why": "A three-word clue makes the reveal easy to recreate. A library bulletin shows the idea spreading beyond retail displays.", "sources": [["07:15", "Shop display", "A bookseller wraps six titles in kraft paper. Each label gives a mood and a reading time."], ["08:34", "Library bulletin", "Two branches invite readers to borrow wrapped books using only a three-word clue."]], "limit": "Participation is visible. Sales and checkout rates are unknown.", "idea": "Film three mystery picks. Ask readers to choose a mood before the reveal.", "what": "Readers pick a wrapped book by mood before seeing the cover.", "who": "Booksellers set the rules. Librarians adapted them for borrowing.", "check": "Check whether another library runs its own version before ordering a large print run.", "measure": "Count requests for a specific mystery pick."},
+{"id": "walk", "rank": 2, "topic": "The one-colour walk", "category": "Culture", "series": [9, 12, 20, 24, 22, 42], "why": "A club challenge now has a ready-made walking route. The colour changed from red to blue, but the rules stayed simple.", "sources": [["07:05", "Photo club", "A club asks walkers to photograph five red objects."], ["08:50", "City guide", "A local guide publishes a blue route with five stops."]], "limit": "Two cities give no estimate of national reach.", "idea": "Invite followers to find your brand colour on their commute.", "what": "Walkers photograph objects of a single colour and share their routes.", "who": "Photo club members supply the challenge. A city guide turns it into a local itinerary.", "check": "Look for walkers completing the second route before sponsoring an event.", "measure": "Count original photo submissions."},
+{"id": "coffee", "rank": 3, "topic": "Espresso ice trays", "category": "Food", "series": [12, 19, 24, 20, 33, 36], "why": "A recipe thread has turned into a comparison of melting times in oat milk.", "sources": [["08:18", "Recipe thread", "Readers compare melting times in oat milk."]], "limit": "One thread may amplify the same group.", "idea": "Compare two cubes in a timed melt test.", "what": "Home brewers freeze espresso to chill milk without diluting the drink.", "who": "Home brewers in one recipe thread are comparing results.", "check": "Wait for an independent recipe test before claiming a better drink.", "measure": "Count saves of the comparison recipe."},
+{"id": "notes", "rank": 4, "topic": "Handwritten subtitles", "category": "Design", "series": [22, 27, 23, 30, 28, 24], "why": "A frame-by-frame tutorial makes the technique easier to copy. Attention fell in the latest hour.", "sources": [["08:11", "Editing forum", "An editor demonstrates tracing captions frame by frame."]], "limit": "Accessibility has not been tested.", "idea": "Try a hand-lettered title with accessible captions.", "what": "Editors draw subtitles by hand, one frame at a time.", "who": "One editor demonstrates the technique. Wider adoption is unknown.", "check": "Check legibility on a phone and keep a separate caption track.", "measure": "Ask viewers whether they could read the title on first viewing."},
+{"id": "garden", "rank": 5, "topic": "Balcony seed swaps", "category": "Culture", "series": [7, 9, 14, 12, 16, 20], "why": "A neighbourhood board gave three residents a place to coordinate the swap.", "sources": [["08:03", "Neighbourhood board", "Three residents coordinate a seed exchange."]], "limit": "All reports come from one building.", "idea": "Ask which herbs fit a windowsill.", "what": "Neighbours leave spare seed packets in a shared lobby.", "who": "Residents of one building are organising the exchange.", "check": "Check whether a second building starts a swap before calling it a local movement.", "measure": "Count offers to host another exchange."},
+{"id": "loops", "rank": 6, "topic": "Pocket synth loops", "category": "Music", "series": [6, 8, 7, 10, 14, 18], "why": "A shared loop gives another musician a starting point for a bass line.", "sources": [["08:37", "Music forum", "A keyboard player adds a bass line to a shared loop."]], "limit": "Reuse rights are unknown.", "idea": "Record an original four-bar loop.", "what": "Players add short instrumental parts to a shared recording.", "who": "A keyboard player is adding bass. Other contributors are unconfirmed.", "check": "Use original recordings until collaborators confirm reuse rights.", "measure": "Count replies that add an original part."},
+{"id": "receipt", "rank": null, "topic": "Receipt poetry", "category": "Books", "series": [1, 1, 2, 3, 5, 11], "why": "A cafe has picked up a format also seen in a zine. Six extra mentions more than doubled the hourly count.", "sources": [["07:46", "Zine digest", "Writers print one stanza on receipt paper."], ["08:41", "Cafe board", "A cafe runs a short-poem exchange at the till."]], "limit": "An illustrative early lead. Future growth is unknown.", "idea": "Invite a local poet to write a line for a bookmark.", "what": "Short poems are printed on the narrow paper used for receipts.", "who": "Zine writers and a cafe are trying the same format. Their connection is unknown.", "check": "Watch for an independent venue or another hour of growth before committing a budget.", "measure": "Count readers who request a second poem."}
 ]
 </script>
 <script>
@@ -147,7 +169,54 @@ function graph(t, large=false) {
   const pts=t.series.map((v,i)=>[2+(w-4)*i/(t.series.length-1),h-3-(h-6)*v/Math.max(...t.series)]).join(' ')
   return `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}"><polygon points="2,${h} ${pts} ${w-2},${h}" fill="#3445d710"/><polyline fill="none" stroke="#3445d7" stroke-linejoin="round" stroke-width="${large?3:2}" points="${pts}"/></svg>`
 }
+let reading=false, hours=6
+function pace(t) {
+  const [before,previous,latest]=t.series.slice(-3)
+  if (![before,previous,latest].every(Number.isFinite)) return 'Momentum unknown'
+  const delta=latest-previous
+  if (delta<0) return 'Cooling'
+  if (!delta) return 'Flat'
+  return delta>previous-before?'Accelerating':delta===previous-before?'Steady growth':'Growth slowing'
+}
+function report(t) {
+  const points=t.series.slice(-hours)
+  const high=Math.max(...points)
+  const first=t.sources[0]
+  const delta=t.series.at(-1)-t.series.at(-2)
+  const comparison=delta>0?'+'+delta:String(delta)
+  return `
+    <div class="flex"><button id="back">← Back to ${page}</button>
+    <span class="tag">12 June · 09:00 UTC · Fictional</span>
+    <button id="watch" aria-pressed="${watch.has(t.id)}">${watch.has(t.id)?'✓ Watching':'+ Watch'}</button></div>
+    <h2>${t.topic}</h2>
+    <div class="tag">${t.rank?"NOW #"+t.rank:"Outside NOW"} · ${t.category}</div>
+    <p class="lede">${t.what}</p>
+    <div class="columns">
+    <div>
+      <div class="plot">
+        <div class="flex"><h3>Hourly mentions</h3><div class="tools" style="margin:0">${[3,6].map(n=>`<button data-hours="${n}" aria-pressed="${n===hours}">${n}h</button>`).join('')}</div></div>
+        <div class="flex"><span class="metric">${points.at(-1)} <small>latest hour</small></span><b class="${delta<0?'down':'up'}">${change(t)} · ${pace(t)}</b></div>
+        <small>${points.at(-2)} → ${points.at(-1)} (${comparison}) vs previous hour</small>
+        ${graph({...t,series:points},true)}
+        <div class="flex">${points.map((n,i)=>`<small>0${10-hours+i}h <b>${n}</b></small>`).join('')}</div>
+      </div>
+      <h3>Peak timing</h3>
+      <p>Highest in this window · <b>${high} at 0${10-hours+points.indexOf(high)}:00 UTC.</b> ${points.at(-1)===high?'The latest hour is the high so far.':'Attention has fallen since that high.'} Future peak unknown. Six hours cannot establish a forecast.</p>
+      <h3>Source timeline · UTC</h3>
+      <div class="timeline">${t.sources.map(([time,name,body],i)=>`<details open><summary>${time} · ${name} [${i+1}]</summary><p>${body}</p></details>`).join('')}</div>
+      <p class="meta">${first[1]} is the earliest note in this edition. Mentions predate it. The original creator and starting point are unknown.</p>
+    </div>
+    <div>
+      <h3>Why now · interpretation</h3><p>${t.why}</p>
+      <h3>Who's involved · ${t.sources.map((_,i)=>'['+(i+1)+']').join(' ')}</h3><p>${t.who}</p>
+      <h3>Evidence limits</h3><p>${t.limit}</p>
+      <div class="next"><h3>Try this</h3><p><strong>${t.idea}</strong></p>
+      <p>${t.check}</p><h3>Measure</h3><p>${t.measure}</p>
+      <button class="action" id="pitch">${drafts.has(t.id)?'Open draft':'Draft pitch'} →</button></div>
+    </div></div>`
+}
 function go(next,id) {
+  reading=false
   page=next
   query.value=''
   category.selectedIndex=0
@@ -173,6 +242,12 @@ function render() {
     <span class="num">${t.rank??'—'}</span><span class="topic">${t.topic}<small>${t.category} · ${page==='Studio'?decisions.get(t.id)||'Undecided':t.series.at(-1)+' mentions'}</small></span>
     <span class="spark">${graph(t)}</span><span class="delta ${change(t).startsWith('-')?'down':'up'}">${change(t)}</span></button>`).join('')
   $('article').hidden=!current
+  if (!current) reading=false
+  $('.grid').className=reading?'grid reading':'grid'
+  if (reading) {
+    $('article').innerHTML=report(current)
+    return
+  }
   if (!current) { $('article').replaceChildren(); return }
   const t=current
   $('article').innerHTML=`
@@ -180,6 +255,7 @@ function render() {
     <h2>${t.topic}</h2>
     ${page==='Studio'?`<label for="draft">Editable pitch · fictional evidence</label><textarea id="draft">${escapeText(drafts.get(t.id))}</textarea>
     <div class="tools">${['Pitch','Monitor','Pass'].map(x=>`<button data-choice="${x}" aria-pressed="${decisions.get(t.id)===x}">${x}</button>`).join('')}</div>`:''}
+    <button class="action" id="story">Explore trend <span>→</span></button>
     <h3>Why now</h3><p>${t.why}</p>
     <div class="plot"><div class="flex"><b>Hourly mentions</b><small>UTC · Last 6h</small></div>${graph(t,true)}<div class="flex">${t.series.map((n,i)=>`<small>0${i+4}h <b>${n}</b></small>`).join('')}</div></div>
     <h3>Source notes · tap to expand · fictional</h3>
@@ -191,6 +267,16 @@ document.addEventListener('click',event=>{
   const b=event.target.closest('button')
   if (!b) return
   const {id,choice,page:next}=b.dataset
+  if (b.id==='story') {
+    reading=true; hours=6; render(); $('article').focus()
+    $('article').scrollIntoView?.({block:'start'})
+    return
+  }
+  if (b.dataset.hours) {
+    hours=Number(b.dataset.hours); render()
+    $('[data-hours="'+hours+'"]').focus()
+    return
+  }
   if (next) { go(next); $('[data-page="'+next+'"]').focus(); return }
   if (b.id==='reset') {
     watch.clear(); drafts.clear(); decisions.clear(); scenario.selectedIndex=0; go('Billboard'); return
@@ -202,14 +288,18 @@ document.addEventListener('click',event=>{
   }
   if (b.id==='watch') {
     watch.has(selected)?watch.delete(selected):watch.add(selected)
+    if (page==='Radar' && !watch.has(selected)) reading=false
     render(); ($('#watch')||$('nav button')).focus()
   }
   if (b.id==='pitch') {
     const t=data.find(x=>x.id===selected)
-    if (!drafts.has(selected)) drafts.set(selected,[t.idea,t.why,t.limit].join('\n\n'))
+    if (!drafts.has(selected)) drafts.set(selected,[t.idea,t.why,t.limit,t.check,t.measure,'Fictional notes · '+t.sources.map(([time,name])=>time+' UTC '+name).join(', ')].join('\n\n'))
     go('Studio',selected); $('#draft').focus()
   }
   if (choice) { decisions.set(selected,choice); render(); $('[data-choice="'+choice+'"]').focus() }
+  if (b.id==='back' && reading) {
+    reading=false; render(); $('#story').focus(); return
+  }
   if (b.id==='back') $('[data-id="'+selected+'"]').focus()
 })
 document.addEventListener('input',e=>{
