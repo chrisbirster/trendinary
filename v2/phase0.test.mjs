@@ -129,3 +129,55 @@ test('backlog totals and dependency references',()=>{
   assert.equal(tasks.length,544)
   assert.equal(new Set(tasks).size,544)
 })
+
+test('all seven reports separate attribution, observation and advice',()=>{
+  const d=demo()
+  for(const t of records) {
+    d.go(t.rank?'Billboard':'Rising')
+    d.click('',{id:t.id})
+    d.click('story')
+    for(const fact of [t.what,t.why,t.who,t.check,t.measure,t.limit,t.idea,'Future peak unknown','starting point are unknown',...t.sources.flat()]) {
+      assert.ok(fact && d.detail().includes(fact),t.id+' missing '+fact)
+    }
+    assert.ok(t.sources.every(([time],i)=>time<='09:00' && (!i || time>t.sources[i-1][0])))
+    d.click('back')
+    assert.equal(d.run('selected'),t.id)
+    assert.match(d.detail(),/Explore trend/)
+  }
+})
+test('range switch shows the observed high and preserves adjacent-hour comparison',()=>{
+  const d=demo()
+  d.click('',{id:'notes'}); d.click('story')
+  assert.match(d.detail(),/30 at 07:00 UTC/)
+  assert.match(d.detail(),/-14% · Cooling/)
+  d.click('',{hours:'3'})
+  assert.doesNotMatch(d.detail(),/04h/)
+  assert.match(d.detail(),/28 → 24 \(-4\)/)
+  d.click('',{hours:'6'})
+  assert.match(d.detail(),/04h/)
+  assert.equal(d.run('pace({series:[1,null,2]})'),'Momentum unknown')
+})
+test('early story carries small counts, checks and sources into an editable draft',()=>{
+  const d=demo()
+  d.go('Rising'); d.click('story')
+  assert.match(d.detail(),/5 → 11 \(\+6\)/)
+  d.click('watch');d.click('pitch')
+  assert.match(d.detail(),/07:46 UTC Zine digest/)
+  assert.match(d.detail(),/Count readers/)
+  d.input({target:{id:'draft',value:'Keep my changes'}})
+  d.click('story'); d.click('pitch')
+  assert.match(d.detail(),/Keep my changes/)
+  d.go('Radar');d.click('story');d.click('watch')
+  assert.equal(d.detail(),'')
+  assert.equal(d.run('reading'),false)
+})
+test('incomplete edition clears the report and restores navigation',()=>{
+  const d=demo()
+  d.click('story')
+  d.get('#scenario').value='Partial'
+  d.get('#scenario').onchange()
+  assert.equal(d.detail(),'')
+  assert.equal(d.get('.grid').className,'grid')
+  d.click('reset')
+  assert.match(d.detail(),/Explore trend/)
+})
