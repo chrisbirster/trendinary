@@ -153,12 +153,18 @@ nav button{padding-inline:9px}
 #frame{font-size:14px}
 @media(max-width:740px){
 .duo,.split{grid-template-columns:minmax(0,1fr)}
-nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav{display:grid;grid-template-columns:repeat(3,1fr)}
 nav button{padding:9px 2px}
 .box .tools{gap:5px}
 .mix{gap:4px}
 .mix div{padding:9px}
 }
+@media(min-width:741px) and (max-width:1160px){nav{order:3;width:100%;justify-content:center}}
+#findings select,#role{max-width:100%;color:var(--ink);background:white;border-color:#8490a4}
+#findings .row{padding:10px;min-height:60px}
+#findings .topic{min-width:0;overflow-wrap:anywhere}
+#findings .plot{border-left:4px solid var(--blue)}
+article details p{overflow-wrap:anywhere}
 </style>
 <header><div class="wrap flex">
 <div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3445d7"/><path d="M5 22L13 13L18 18L26 8M17 8H26V17" stroke="white" fill="none" stroke-width="3"/></svg>trendinary</div>
@@ -194,6 +200,7 @@ const pages = {
   Billboard:['The Billboard','NOW · Ranked topics. Change compares the last two hourly mention counts.'],
   Rising:['Rising','PEEP concept · Handpicked fictional leads. A topic can also appear in NOW.'],
   Briefing:['Morning briefing','Three stories to discuss at the morning meeting.'],
+  Research:['Research','Compare fictional publishers, test a creative angle and inspect the supporting notes.'],
   Replay:['Trend replay','Rewind a fictional 90-day archive. Compare mentions at the same point in time.'],
   Personal:['For you','Find opportunities for your brand. Personalization leaves the Billboard unchanged.'],
   Radar:['Your radar','Test alert rules above your watched topics. All changes stay in this tab.'],
@@ -202,6 +209,10 @@ const pages = {
 }
 const leads = ['receipt','walk']
 const watch = new Set(), drafts = new Map(), decisions = new Map()
+function writeDraft(id,text){
+  if(drafts.get(id)!==text&&reviews.has(id))reviews.get(id).status='Draft'
+  drafts.set(id,text)
+}
 let page = 'Billboard', selected
 const escapeText = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const category = $('#category'), query = $('#query'), scenario = $('#scenario')
@@ -244,7 +255,7 @@ function report(t) {
     <button id="watch" aria-pressed="${watch.has(t.id)}">${watch.has(t.id)?'✓ Watching':'+ Watch'}</button></div>
     <h2>${t.topic}</h2>
     <div class="tag">${t.rank?"NOW #"+t.rank:"Outside NOW"} · ${t.category}</div>
-    <div class="tools">${replayButton(t)}${scoreButton(t)}</div>
+    <div class="tools">${replayButton(t)}${scoreButton(t)}<button data-study="${t.id}">Research topic</button></div>
     <p class="lede">${t.what}</p>
     <div class="columns">
     <div>
@@ -311,7 +322,7 @@ function ask(q){
 function saveAnswer(a){
   const entry=[a.question,...a.facts,a.takeaway,a.idea,a.limit,...a.notes.map(n=>n.title)].filter(Boolean).join('\n')
   const prior=drafts.get(a.subject)||''
-  if(!prior.includes(entry))drafts.set(a.subject,[prior,entry].filter(Boolean).join('\n\n'))
+  if(!prior.includes(entry))writeDraft(a.subject,[prior,entry].filter(Boolean).join('\n\n'))
   go('Studio',a.subject)
   $('#draft').focus()
 }
@@ -359,9 +370,19 @@ document.addEventListener('submit',event=>{
 })
 document.addEventListener('change',event=>{
   const {id,value}=event.target
+  if(['study','peer','intent','source','window'].includes(id)){
+    if(id==='study'){desk.id=value;desk.source='All notes'}
+    else desk[id]=value
+    drawLab();$('#'+id).focus();return
+  }
   if(id==='replayTopic'||id==='compareHistory'){
     stopReplay()
-    if(id==='replayTopic'){replayId=value;if(vs===value)vs='None'}
+    if(['study','peer','intent','source','window'].includes(id)){
+    if(id==='study'){desk.id=value;desk.source='All notes'}
+    else desk[id]=value
+    drawLab();$('#'+id).focus();return
+  }
+  if(id==='replayTopic'){replayId=value;if(vs===value)vs='None'}
     else vs=value
     cursor=windows[span][0]-1;drawLab();$('#'+id).focus();return
   }
@@ -577,11 +598,151 @@ function radar(){
       <div class="tools">${['Useful','Noise'].map(v=>`<button data-feedback="${h.key}" data-vote="${v}" aria-pressed="${feedback.get(h.key)===v}">${v}</button>`).join('')}${replayButton(h.t)}</div></div>`).join('')||'<p>No alerts at these thresholds.</p>'}`:''}
     </div>`
 }
+// Fictional posts in the same order as the three Radar peers.
+const posts=[[4,1,0],[1,5,2],[0,1,4],[1,6,3],[3,0,1],[0,3,5],[0,0,1]]
+const desks=['Competitors','Ideas','Deep dive','Perspectives','Analytics']
+const angles=['How-to','Challenge','Counterpoint']
+const peers=options(6).slice(1)
+const reviews=new Map()
+const initialDesk=()=>({id:'wrap',peer:peers[0],angle:angles[0],window:'6H',tab:desks[0],intent:'Test a pitch',source:'All notes'})
+let desk=initialDesk()
+function coverageGap(t,peer){
+  const counts=posts[data.indexOf(t)]
+  const count=counts[peers.indexOf(peer)]
+  const share=Math.round(count*100/total(counts))
+  return {count,share,label:count===0?'Uncovered':count===1?'Light coverage':'Active'}
+}
+function stats(t,window){
+  const points=seriesFor(t,window)
+  return {volume:total(points),high:Math.max(...points),mean:(total(points)/points.length).toFixed(1)}
+}
+function notesFor(t){
+  return t.sources.map(([time,name,text],i)=>({key:'Note '+(i+1),text,title:'['+(i+1)+'] '+name+' · '+time+' UTC'}))
+}
+function concept(t,angle){
+  const [,,market,platform,format,goal]=info(t)
+  const script={
+    'How-to':['How to try '+t.topic.toLowerCase()+' today',t.idea+' Show one step at a time.'],
+    Challenge:['Can you make your own version of '+t.topic.toLowerCase()+'?',t.idea+' Invite a response and feature one with permission.'],
+    Counterpoint:['What the numbers behind '+t.topic.toLowerCase()+' leave out',t.limit+' Show a counterexample and ask what would change the conclusion.']
+  }[angle]
+  return [script[0],platform+' · '+format+' · '+market+' · '+goal,script[1],t.measure]
+}
+function evidence(t){
+  const notes=notesFor(t).filter(n=>desk.source==='All notes'||n.key===desk.source)
+  const gap=coverageGap(t,desk.peer)
+  return [
+    t.topic+' · '+desk.intent,
+    'Observed · '+t.series.at(-2)+' → '+t.series.at(-1)+' hourly mentions ('+change(t)+').',
+    ...notes.map(n=>n.title+' — '+n.text),
+    'Interpretation · '+(notes.length===t.sources.length?t.why:'Only one selected account. Wider adoption is unconfirmed.'),
+    'Challenge · '+t.limit,
+    'Next step · '+({'Test a pitch':t.idea+' '+t.measure,'Check risk':t.check,'Find whitespace':desk.peer+' has '+gap.count+' sample posts. '+(gap.count?'Try a different angle.':'Verify demand before treating this gap as an opening.')})[desk.intent]
+  ]
+}
+function reportText(t){
+  const s=stats(t,desk.window)
+  return ['TRENDINARY · FICTIONAL RESEARCH · 12 JUN 2026 09:00 UTC',...evidence(t),
+    desk.window+' · '+s.volume+' mentions · interval high '+s.high,
+    'Sample posts · '+peers.map(p=>p+' '+coverageGap(t,p).count).join(' / '),
+    'Creative option',...concept(t,desk.angle),'Demo only. No live measurements or forecast.'].join('\n\n')
+}
+function output(name,text){
+  const link=document.createElement('a')
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  link.setAttribute('href',url)
+  link.download='trendinary-'+name+'.txt'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function rivalPanel(t){
+  const g=coverageGap(t,desk.peer)
+  const gaps=shortlist().filter(x=>coverageGap(x,desk.peer).count<=1)
+  return `<div class="duo"><div><h3>Share of sample posts</h3><h2>${g.share}% · ${g.label}</h2>
+    <p>${desk.peer} published ${g.count} of ${total(posts[data.indexOf(t)])} fictional posts on this topic.</p>
+    ${peers.map(p=>`<div class="rule"><div class="flex"><b>${p}</b><span>${coverageGap(t,p).count} posts</span></div><div class="track"><i style="width:${coverageGap(t,p).share}%"></i></div></div>`).join('')}
+    <p class="meta">Three publishers · 24-hour sample. A gap says nothing about customer demand.</p></div>
+    <div><h3>Openings for ${escapeText(profile.brand)}</h3><p>Zero or one post from ${desk.peer}, sorted by your opportunity score.</p>
+    ${gaps.map(x=>`<button class="row" data-gap="${x.id}"><span class="topic">${x.topic}<small>${coverageGap(x,desk.peer).label}</small></span><b>${grade(x).points}</b></button>`).join('')||'No gaps match your filters.'}</div></div>`
+}
+function workBody(t){
+  if(desk.tab==='Competitors')return rivalPanel(t)
+  if(desk.tab==='Ideas'){
+    const [hook,format,body,measure]=concept(t,desk.angle)
+    return `<div class="tools">${angles.map(a=>`<button data-angle="${a}" aria-pressed="${a===desk.angle}">${a}</button>`).join('')}</div>
+      <div class="plot"><div class="tag">${format}</div><h2>${hook}</h2><p>${body}</p><h3>Test</h3>${measure}</div>
+      <p>${desk.peer} · ${coverageGap(t,desk.peer).label}. ${t.check}</p>`
+  }
+  if(desk.tab==='Deep dive')return `<div class="fields">${selectBox('intent','Research goal',['Test a pitch','Check risk','Find whitespace'],desk.intent)}
+    ${selectBox('source','Evidence selection',['All notes',...notesFor(t).map(n=>n.key)],desk.source)}</div>
+    <div class="plot"><h3>Simulated analysis · preset reasoning</h3>${evidence(t).map(line=>`<p>${line}</p>`).join('')}</div><button id="askResearch">Follow up in Ask</button>`
+  if(desk.tab==='Perspectives')return `<h3>Source comparison · fictional notes</h3>
+    ${notesFor(t).map(n=>`<details open><summary>${n.title}</summary><p>${n.text}</p></details>`).join('')}
+    <div class="split"><div><h3>Supportive reading</h3><p>${t.why}</p></div><div><h3>Skeptical reading</h3><p>${t.limit} ${t.check}</p></div></div>
+    <small>${t.sources.length===1?'One source only. No corroboration.':'Two accounts. Their independence is unknown.'} These readings are editorial interpretations.</small>`
+  const s=stats(t,desk.window)
+  return `${selectBox('window','Analysis window',Object.keys(windows),desk.window)}
+    <div class="mix"><div><b>${s.volume}</b>Total mentions</div><div><b>${s.mean}</b>Mean per interval</div><div><b>${s.high}</b>Highest interval</div></div>
+    <p>Intervals of ${windows[desk.window][1]} minutes · all seven topics by volume</p>
+    ${data.slice().sort((a,b)=>stats(b,desk.window).volume-stats(a,desk.window).volume).map(x=>`<button class="row" data-analytic="${x.id}" aria-pressed="${x===t}"><span class="topic">${x.topic}</span><span class="spark">${graph({series:seriesFor(x,desk.window)})}</span><b>${stats(x,desk.window).volume}</b></button>`).join('')}`
+}
+function research(){
+  const t=topic(desk.id)
+  return `<div class="box"><div class="fields">${selectBox('study','Research topic',topicIds,t.id)}${selectBox('peer','Compare publisher',peers,desk.peer)}</div>
+  <div class="tools">${desks.map(x=>`<button data-desk="${x}" aria-pressed="${desk.tab===x}">${x}</button>`).join('')}</div>
+  <div class="rule" id="findings">${workBody(t)}</div>
+  <div class="tools"><button id="collect" class="action">Add to Studio</button><button id="exportStudy">Download report</button>${replayButton(t)}</div>
+  <small>The report includes the selected notes, publisher sample, ${desk.angle} concept and ${desk.window} analytics.</small></div>`
+}
+const picksToday=()=>shortlist().sort((a,b)=>Number(watch.has(b.id))-Number(watch.has(a.id))).slice(0,3)
+function morning(){
+  const picks=picksToday()
+  return `<div class="box"><div class="tag">Morning picks · ${escapeText(profile.brand)}</div><p>Watched topics first, then personal opportunity. The shared editorial list follows below.</p>
+  ${picks.map(t=>`<div class="rule"><div class="flex"><b>${t.topic} · ${change(t)}</b><button data-study="${t.id}">Research</button></div>${grade(t).action} · ${t.idea}</div>`).join('')||'Your exclusions hide every pick.'}
+  ${picks.length?'<button id="downloadBrief">Download morning brief</button>':''}</div>`
+}
+function review(t){
+  const r=reviews.get(t.id)
+  return `<details><summary id="reviewLabel">Team review · ${r?.status||'Draft'}</summary><p class="meta">Simulated roles in this tab. No invitations or messages.</p>
+    ${selectBox('role','Review as',['Editor','Strategist'],r?.role||'Editor')}
+    <label for="note">Review note</label><textarea id="note" maxlength="400"></textarea>
+    <div class="tools">${['In review','Revise','Approved'].map(x=>`<button data-review="${x}">${x}</button>`).join('')}</div>
+    ${(r?.log||[]).map(x=>`<p>${escapeText(x)}</p>`).join('')}</details>`
+}
+function researchClick(b){
+  const {desk:tab,angle,gap,study,analytic,review:status}=b.dataset
+  const t=topic(desk.id)
+  if(status){
+    const role=$('#role').value
+    const entry=role+' · '+status+' · '+$('#note').value
+    reviews.set(selected,{role,status,log:[entry,...reviews.get(selected)?.log||[]].slice(0,8)})
+    render();$('#role').closest('details').open=true;$('#role').focus();return true
+  }
+  if(b.id==='exportStudy'){output(t.id,reportText(t));return true}
+  if(b.id==='downloadBrief'){
+    output('brief',['FICTIONAL BRIEF · 12 JUN 09:00 UTC',...picksToday().map(x=>[x.topic,change(x),grade(x).action,x.idea,x.limit].join(' · '))].join('\n\n'));return true
+  }
+  if(b.id==='askResearch'){subject=t.id;if(rival===subject)rival=topicIds.find(x=>x!==subject);active=-1;go('Ask');$('#question').focus();return true}
+  if(b.id==='collect'){
+    const prior=drafts.get(t.id)||'', entry=reportText(t)
+    if(!prior.includes(entry))writeDraft(t.id,[prior,entry].filter(Boolean).join('\n\n'))
+    go('Studio',t.id);$('#draft').focus();return true
+  }
+  if(gap||study||analytic){
+    desk.id=gap||study||analytic;desk.source='All notes'
+    desk.tab=gap?'Ideas':study?'Deep dive':'Analytics'
+    go('Research')
+  }else if(tab)desk.tab=tab
+  else if(angle)desk.angle=angle
+  else return false
+  drawLab();$('#lab').focus();return true
+}
+
 function drawLab(){
   const panel=$('#lab')
-  const enabled=scenario.value==='Complete'&&!reading&&['Replay','Personal','Radar'].includes(page)
+  const enabled=scenario.value==='Complete'&&!reading&&['Replay','Personal','Radar','Research','Briefing'].includes(page)
   panel.hidden=!enabled
-  panel.innerHTML=enabled?({Replay:replayPanel,Personal:personal,Radar:radar})[page]():''
+  panel.innerHTML=enabled?({Research:research,Briefing:morning,Replay:replayPanel,Personal:personal,Radar:radar})[page]():''
 }
 function labForm(event){
   const form=event.target.id
@@ -658,7 +819,7 @@ function render() {
   $('#warning').textContent=msg||''
   stopReplay()
   drawLab()
-  const full=page==='Replay'||page==='Personal'
+  const full=page==='Research'||page==='Replay'||page==='Personal'
   const asking=page==='Ask'
   $('.grid').hidden=asking||full
   $('#query').hidden=asking||full
@@ -690,8 +851,9 @@ function render() {
     <h2>${t.topic}</h2>
     ${page==='Studio'?`<label for="draft">Editable pitch · fictional evidence</label><textarea id="draft">${escapeText(drafts.get(t.id))}</textarea>
     <div class="tools">${['Pitch','Monitor','Pass'].map(x=>`<button data-choice="${x}" aria-pressed="${decisions.get(t.id)===x}">${x}</button>`).join('')}</div>`:''}
+    ${page==='Studio'?review(t):''}
     <button class="action" id="story">Explore trend <span>→</span></button>
-    <div class="tools">${replayButton(t)}${scoreButton(t)}</div>
+    <div class="tools">${replayButton(t)}${scoreButton(t)}<button data-study="${t.id}">Research topic</button></div>
     <h3>Why now</h3><p>${t.why}</p>
     <div class="plot"><div class="flex"><b>Hourly mentions</b><small>UTC · Last 6h</small></div>${graph(t,true)}<div class="flex">${t.series.map((n,i)=>`<small>0${i+4}h <b>${n}</b></small>`).join('')}</div></div>
     <h3>Source notes · tap to expand · fictional</h3>
@@ -703,7 +865,7 @@ document.addEventListener('click',event=>{
   const b=event.target.closest('button')
   if (!b) return
   const {id,choice,page:next}=b.dataset
-  if(labButton(b))return
+  if(researchClick(b)||labButton(b))return
   if(b.id==='askTopic'){
     subject=selected
     if(rival===subject)rival=data.find(t=>t.id!==subject).id
@@ -730,6 +892,7 @@ document.addEventListener('click',event=>{
   }
   if (next) { go(next); $('[data-page="'+next+'"]').focus(); return }
   if (b.id==='reset') {
+    reviews.clear();desk=initialDesk()
     profile=defaults();rules.length=0;feedback.clear();ruleId=0;cadence='Daily';editing=false;focusId=''
     replayId='wrap';vs='walk';cursor=5;span='6H'
     historyItems.length=0;active=-1;subject="wrap";rival="walk";audience="Creator"
@@ -758,7 +921,10 @@ document.addEventListener('click',event=>{
 })
 document.addEventListener('input',e=>{
   if(e.target.id==='scrub'){stopReplay();setFrame(Number(e.target.value));return}
-  if (e.target.id==='draft') drafts.set(selected,e.target.value)
+  if (e.target.id==='draft') {
+    writeDraft(selected,e.target.value)
+    if(reviews.has(selected))$('#reviewLabel').textContent='Team review · Draft'
+  }
   if (e.target===query) render()
 })
 category.onchange=scenario.onchange=render
