@@ -23,6 +23,7 @@ jobs:
           fetch-depth: 0
       - name: Test local fictional editions
         run: |
+          export HOME=/root
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm install --ignore-scripts --no-audit --no-fund
           npm run all
