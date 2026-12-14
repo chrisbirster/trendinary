@@ -55,6 +55,7 @@ test('integration · real loopback server serves only the demo and rejects write
   const review=await fetch(url+'/feature')
   assert.equal(review.status,200)
   assert.match(await review.text(),/Feature acceptance/)
+  assert.equal((await fetch(url+'/features')).status,200)
   assert.equal((await fetch(url+'/feature',{method:'POST'})).status,404)
   for(const path of ['/api/v1/trends','/backlog.jsonl','/preview.mjs','/?q=test'])
     assert.equal((await fetch(url+path)).status,404)
