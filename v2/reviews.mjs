@@ -1,5 +1,8 @@
 // Add new revisions as new records. Never reuse a key for a different head.
 const repo='https://github.com/chrisbirster/trendinary'
+const claims='0d951bff585abbc4037aa1dcdcde9fbce79f898f'
+const control='9e6beef6dece596dd5d46c2be6e01dc160c32aad'
+const offlineRun=repo+'/actions/runs/49458275179'
 const baseline='cade01bc20ded064be60e2f50c224532d39ca2af'
 const recovery='541cde1f4e76b81a9803159a0e83eeb4770b002e'
 const fullChart='a298ddd3de6bbcd91ba2b6b9f8327bc47ff6c09d'
@@ -123,5 +126,55 @@ export const reviews=[
       ['Go back. Search for pocket kites. Use Enter on the source link, choose Watch and go back again.','The one result keeps rank 20. Growth is unknown because the previous hour was zero. Focus, search and Watch return with you.'],
       ['Clear search. Select Three examples, then Twenty topics.','You see three rows followed by twenty. Each reason has a source. A fresh tab can open a topic link without the decision.'],
       ['Open Compare charts, choose Edition replay and Twenty topics. Expand the final row.','All 20 positions match across the ten published fields. The last item is the pocket kite example.']
+    ]},
+  {title:'Claims · inspect disputed and missing evidence',head:claims,ids:['06.1','08.1','05.2'],
+    status:'Fictional practice. The six cases are separate from the ranked chart.',
+    link:'/#reader/evidence-review',label:'Open evidence review',
+    steps:[
+      ['Select Compare both records. Then open Inspect original in the copied notice.','Saturday and Sunday are both visible. The date stays unknown. The copy adds no second source.'],
+      ['Check Missing source, Withdrawn, Outside the window and Unsupported cause.','Each explains what is missing. No rejected record or pitch control is shown.'],
+      ['Return to all 20 topics and open Vinyl swaps at the bakery. Choose Check counts, then When was it observed? and the second citation.','Focus moves to the count window and then to the note at 08:42 UTC. Who took part? leaves the number of participants unknown.']
+    ]},
+  {title:'Study · count decisions without inventing outcomes',head:claims,ids:['01.1','01.2','01.3','01.4','10.1'],
+    status:'Review the protocol only. This check does not authorize recruitment, trial activity or purchases.',
+    link:repo+'/blob/'+claims+'/docs/v2-reader-study.md',label:'Open the study script',
+    steps:[
+      ['Read Buyer rehearsal and compare the first five interviews with the 15-interview target.','The initial five count toward the total. Each reconstructs three decisions. Unprompted mentions are counted separately.'],
+      ['Run node --test tests/v2/decision-evidence.test.mjs with the fictional examples.','Missing days remain unknown. A pitch must be confirmed on two different assisted days. A service purchase cannot demonstrate software demand.']
+    ]},
+  {title:'Scanner · inspect why each row qualified',head:control,ids:['04.2','04.1','03.2'],
+    status:'Synthetic inputs only. Proposed reasons are test output. The scanner is unchanged.',
+    link:offlineRun,label:'Inspect the scanner job',
+    steps:[
+      ['Find TestEditionReasons in the scanner job and read docs/v2/edition-reasons.md at this revision.','Two runs agree on 35 chart rows across 30 cases. The proposed explanation withholds a stale percentage even where the control has a number.'],
+      ['Find the independence bridge and compare its mirrored and same-text cases.','The original and 100 copies are one evidence item. Two scripted roots with identical text expose an ambiguity in the Go control.']
+    ]},
+  {title:'Recovery · race two publishers and restore the chart',head:control,ids:['16.2','16.5'],
+    status:'Disposable SQLite databases. The measured restore is specific to these fixtures.',
+    link:offlineRun,label:'Inspect the recovery tests',
+    steps:[
+      ['Run node --test scripts/edition-recovery.test.mjs with Node 24 on Linux. Inspect both crash points and the competing processes.','All 14 tests pass. A reader sees the old chart before commit and the complete replacement after commit. One writer wins the slot.'],
+      ['Inspect the cold restore result and compare it with the newer edition.','The original 20 rows and metadata return. One later edition is excluded. The newer database remains intact.']
+    ]},
+  {title:'Capacity · check constrained scanner runs',head:control,ids:['16.3','02.3','05.3'],
+    status:'Single-run synthetic measurements. Remote database cost and live headroom remain unknown.',
+    link:offlineRun,label:'Inspect the bounded run',
+    steps:[
+      ['Find TestEditionBudget in the scanner job and inspect docs/v2/edition-budget.md.','Thirty scans complete under one CPU and 256 MiB. Fault cases release their workers and keep the last good chart readable.'],
+      ['Find the budget scans=30 line. Check p95, peak RSS, sampled heap and history calls.','All four measurements are present. The start interval is modeled and history calls are not a SQL count.']
+    ]},
+  {title:'Safety · rehearse corrections and cache removal',head:control,ids:['18.3','16.4','16.5'],
+    status:'Fictional queues, cache and clock. Distributed purge and rollback are unverified.',
+    link:repo+'/blob/'+control+'/docs/v2/edition-safety.md',label:'Open the safety drill',
+    steps:[
+      ['Run node --test scripts/edition-safety.test.mjs with Node 24. Inspect the removal and appeal examples.','All 19 checks pass. Twelve story cases cover chart, detail, cached brief and pending alerts. Removed material stays hidden unless a reviewed replacement is allowed.'],
+      ['Inspect the two fictional tenants and the rollback boundary.','Private requests bypass the shared cache. Restoring an obsolete correction fails. A simulated rollback beyond 15 minutes is flagged.']
+    ]},
+  {title:'Routes · compare the reference and isolated reader',head:control,ids:['16.1','05.2','06.1'],
+    status:'Mocked browser responses and in-memory handlers. The Solid reader has no public route.',
+    link:offlineRun,label:'Open both comparison jobs',
+    steps:[
+      ['In the scanner job, search for Matched 33. Check the reference revision against 8bb6f84.','Both Go checkouts pass seven named tests. The ordered results match on 33 operations across 31 paths.'],
+      ['In the reader job inspect both Chromium checks.','The isolated component matches 15 fictional views. Both application builds agree on 16 entries plus missing trend and denied inbox after direct entry and reload.']
     ]}
 ].map(r=>({...r,key:(r.pr||r.ids.join('-'))+'-'+r.head,url:repo+'/commit/'+r.head,prUrl:r.pr?repo+'/pull/'+r.pr:null}))

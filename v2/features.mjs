@@ -48,9 +48,44 @@ export function deliveryPlan(rows){
   if(seen.size!==rows.length)throw Error('Incomplete delivery plan')
   return groups
 }
+// Review evidence is independent of acceptance, edit history and the signed-off criteria.
+// [what a reviewer can inspect now, what still needs verification]
+export const evidence={
+  '01.1':['The interview script asks each lead to reconstruct three recent decisions.','Obtain consent, observe five leads and obtain permission for three redacted examples.'],
+  '02.1':['The source ledger covers 72 registrations or templates and identifies gaps in cultural examples.','Review active coverage and source limits. Registrations alone do not show availability.'],
+  '05.1':['The three-topic reader and timed study script are ready to rehearse.','Four of five first-time creators must explain a change and find its source unaided in 60 seconds.'],
+  '16.1':['Offline checks compared 33 API operations and 16 browser entries, plus two error cases, against pinned v1 source.','Confirm release artifact identity, compatible rollback and deployed routing in an authorized environment.'],
+  '17.1':['The December 13 register lists 40 reported absences and five unknown chart outcomes. The observable denominator is unknown.','Reconcile individual records against same-window evidence. Recall remains undefined.'],
+  '18.1':['The offline ledger lists proposed owners and destinations. Unreviewed uses are blocked in the fixture.','Approve actual processing boundaries, access and deletion for each data class before collection.'],
+  '02.2':['The fixture checks permission separately for each destination, including expiration.','Verify terms, attribution and removal obligations for each new use. No real source has been cleared here.'],
+  '01.2':['The interview guide separates unprompted problems from reactions to a demo.','Complete 15 consented interviews and count independent mentions of the same problem.'],
+  '10.1':['Six fictional brand scenarios pair evidence with a decision and a reason to wait.','Time preparation, check citations and have an independent reader defend each brief.'],
+  '01.3':['A two-week trial protocol defines baseline and assisted days. No trial is running.','Secure six teams, consent, approvers and evaluation dates before starting.'],
+  '01.4':['Synthetic tests distinguish repeated pitch use, purchases and unknown outcomes.','Measure real repeat use on separate days and confirmed purchases. Practice labels do not qualify.'],
+  '03.1':['Thirty fictional observations replay with stable keys and distinct clocks.','Verify missing times and identity against permitted source records before mapping them into a scanner.'],
+  '03.2':['One hundred copies retain their citations but count as one original. The Go comparison exposes a same-text ambiguity.','Review ambiguous independent examples. Report an unknown actor count when evidence is incomplete.'],
+  '04.1':['The pinned Go probes and both Node bridges ran without skips. Paired charts matched.','Repeat the frozen comparison on each candidate revision before evaluating any ranking change.'],
+  '16.2':['Temporary SQLite tests cover failed scans, writer crashes and restarts.','Rehearse the actual application and database restart path in isolation, including a cold read.'],
+  '02.3':['Six fictional interruptions preserve the last chart and identify the missing window.','Set required sources, coverage thresholds and allowed age per source before relying on recovery.'],
+  '16.3':['Thirty synthetic Go scans ran under one CPU and 256 MiB with four injected fault scenarios.','Measure representative loads, remote database cost and sustained memory use before sizing a release.'],
+  '05.2':['The free reader shows exact three-row and twenty-row charts with movement and source notes.','Check comprehension and verify that the real published rows supply the required evidence.'],
+  '06.1':['Twenty fictional topics link claims to their notes. Six practice cases cover disputes, reuse and missing support.','Review the evidence behind each claim. Verify permitted originals and usability with readers.'],
+  '04.2':['Thirty scanner examples produced 35 rows with reproducible reasons. A stale batch exposed an unsupported change in the control.','Resolve the stale comparison before rollout. Only the proposed explanation suppresses it.'],
+  '05.3':['The reader separates current, impaired, expired and quiet examples. An attempted refresh cannot redate the chart.','Validate source-level clocks, freshness limits and last successful publication with representative inputs.'],
+  '08.1':['Each fictional answer links to a time or count, or states what remains unknown. Disputed records stay separate.','Independently review claim support, including causal language and missing evidence.'],
+  '18.3':['Twelve offline correction, suppression and appeal cases exercise the chart, detail, brief and pending alerts.','Assign reviewers and confirm actual removal and invalidation across all destinations.'],
+  '16.4':['The simulated shared cache bypasses private requests and keeps the original publication time.','Verify real cache boundaries, purge behavior and a timed rollback with compatible artifacts.'],
+  '16.5':['Two temporary writers compete for one slot. A cold restore checks all 20 original rows.','Agree recovery targets and verify an authorized backup and restore with the actual service.']
+}
+
 export function featurePage(){
   const rows=register(read('backlog.jsonl'))
-  const payload={CHECKS:reviews,REGISTER:rows,PLAN:deliveryPlan(rows)}
-  return read('feature.html').replace(/\/\*(CHECKS|REGISTER|PLAN)\*\//g,
+  const plan=deliveryPlan(rows)
+  const scope=plan.slice(0,5).flatMap(group=>group.ids)
+  if(scope.length!==Object.keys(evidence).length||scope.some(id=>
+    evidence[id]?.length!==2||!evidence[id].every(value=>typeof value==='string'&&value.trim())||
+    !reviews.some(review=>review.ids.includes(id))))throw Error('Incomplete first release evidence')
+  const payload={CHECKS:reviews,REGISTER:rows,PLAN:plan,EVIDENCE:evidence}
+  return read('feature.html').replace(/\/\*(CHECKS|REGISTER|PLAN|EVIDENCE)\*\//g,
     (_,name)=>JSON.stringify(payload[name]).replaceAll('<','\\u003c'))
 }

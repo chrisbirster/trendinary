@@ -116,3 +116,21 @@ test('review · the full chart has its own review separate from the comprehensio
   assert.equal(check.steps.length,4)
   assert.equal(reviews.filter(r=>r.link==='/#reader'&&r.ids.includes('05.1')).length,1)
 })
+
+test('review · release evidence covers exactly 25 features without deciding any of them',async()=>{
+  const {evidence}=await import('./features.mjs')
+  const {reviews}=await import('./reviews.mjs')
+  const scope=deliveryPlan(rows).slice(0,5).flatMap(g=>g.ids)
+  assert.equal(scope.length,25)
+  assert.equal(rows.filter(row=>scope.includes(row.id)).reduce((n,row)=>n+Object.keys(row.tasks).length,0),146)
+  assert.deepEqual(Object.keys(evidence).sort(),scope.slice().sort())
+  for(const id of scope){
+    assert.equal(evidence[id].length,2)
+    assert.ok(evidence[id].every(t=>t.trim().length>10))
+    assert.ok(reviews.some(r=>r.ids.includes(id)))
+  }
+  assert.match(evidence['17.1'][1],/undefined/)
+  assert.match(evidence['04.2'][1],/stale/)
+  assert.doesNotMatch(featurePage(),/\/\*EVIDENCE\*\//)
+  assert.ok(reviews.some(r=>r.link==='/#reader/evidence-review'&&r.ids.includes('06.1')))
+})

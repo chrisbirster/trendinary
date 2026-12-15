@@ -22,6 +22,7 @@ button,summary{cursor:pointer;font-weight:600}button:hover,button[aria-current]{
 input,select,textarea{display:block;width:100%;margin-top:5px}textarea{resize:vertical}
 #list{max-height:74vh;overflow:auto;padding:4px}#list button{width:100%;text-align:left;margin-bottom:6px;border-color:#dce1eb;padding:14px}
 #list button[aria-current]{box-shadow:inset 4px 0 #3445d7}article{padding:24px;overflow-wrap:anywhere}
+#evidence{padding:4px 0 8px}#evidence h3{margin-bottom:3px}#checks button{margin:0 4px 6px 0;text-align:left}
 #criterion{background:#eff1ff;padding:16px;border-radius:10px;font-size:17px}
 summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padding:4px 0}
 #notice{min-height:24px;color:#38487a}#notice.error{color:#aa263c}
@@ -54,6 +55,7 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 <option value="">Original · by epic</option>
 <option value="all">Delivery · all packages</option>
 <option value="first">First scope · A–D</option>
+<option value="release">First scope + release · A–E</option>
 </select></label>
 <label>Epic<select id="epic"><option value="">All epics</option></select></label>
 <label>Decision<select id="filter"><option value="">All decisions</option><option>Pending</option><option>Approved</option><option>Denied</option></select></label>
@@ -63,6 +65,10 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 <div class="line"><p class="id" id="meta"></p><p id="state"></p></div>
 <h2 id="title"></h2><p class="muted" id="group"></p>
 <h3>Acceptance criteria</h3><p id="criterion"></p>
+<div id="evidence" hidden>
+<h3>Available to review</h3><p id="proof"></p>
+<h3>Still to verify</h3><p id="remaining"></p>
+</div>
 <div id="checks"></div>
 <details id="work"><summary id="tasks"></summary><ul id="items"></ul></details>
 <div id="dependencies"></div>
@@ -75,6 +81,7 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 const rows=/*REGISTER*/
 const checks=/*CHECKS*/
 const plan=/*PLAN*/
+const evidence=/*EVIDENCE*/
 const packageOf=id=>plan.find(group=>group.ids.includes(id))
 const $=id=>document.getElementById(id)
 const find=id=>rows.find(x=>x.id===id)
@@ -257,7 +264,7 @@ function jumpTo(id){
 function selectedRows(){
   const order=$('order').value
   if(!order)return rows
-  const groups=order==='all'?plan:order==='first'?plan.slice(0,4):plan.filter(g=>g.code===order)
+  const groups=order==='all'?plan:order==='first'?plan.slice(0,4):order==='release'?plan.slice(0,5):plan.filter(g=>g.code===order)
   return groups.flatMap(group=>group.ids.map(find))
 }
 function matches(x){
@@ -297,6 +304,10 @@ function openRow(x,focus=false){
   const group=packageOf(x.id)
   $('group').textContent=x.epic+' · '+group.code+' · '+group.name
   $('criterion').textContent=x.acceptance
+  const checkpoint=evidence[x.id]
+  $('evidence').hidden=!checkpoint
+  $('proof').textContent=checkpoint?.[0]||''
+  $('remaining').textContent=checkpoint?.[1]||''
   $('checks').replaceChildren()
   checks.forEach((r,i)=>{
     if(!r.ids.includes(x.id))return
