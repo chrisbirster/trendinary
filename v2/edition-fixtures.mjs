@@ -1,6 +1,7 @@
 // One fictional source of truth for the Billboard, reader and comparison views.
 // No polling, live adapter, local file intake or production publication path.
 import {practiceBriefs} from './briefs.mjs'
+import {fullChart} from './full-chart.mjs'
 import {readFileSync} from 'node:fs'
 import {editionID,publisher,controlBytes,readEdition,policy} from './edition.mjs'
 import {compareCharts} from './snapshot.mjs'
@@ -144,6 +145,9 @@ export function scenarios() {
   const practice=publisher()
   if(submit(practice,practiceEdition())!=='published') throw Error('Invalid practice examples')
   add('Three examples',practice.read(p.published),p.published,'Compare a recurring format, an announcement and a weak signal.')
+  const full=publisher()
+  if(submit(full,fullChart(p))!=='published')throw Error('Invalid full chart')
+  add('Twenty topics',full.read(p.published),p.published,'Open a topic to check its sources. The count compares two hours ending at 09:00 UTC.')
   const quiet=publisher()
   const empty={...fixture(),rows:[],zeroEligible:true,attempt:'verified-quiet'}
   empty.generation=editionID(empty)

@@ -1,5 +1,6 @@
 <style>
 #reader{width:min(950px,92%);margin:auto;padding:24px 0 60px}
+#reader [hidden]{display:none!important}
 #reader a{color:var(--blue);font-weight:600}
 #reader .mast{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:28px}
 #reader .lead{margin:12px 0 22px}
@@ -14,6 +15,20 @@
 #reader .card{padding:22px;display:grid;grid-template-columns:44px 1fr;gap:8px;margin:12px 0}
 #reader .rank{color:var(--blue);font:650 18px/1.5 ui-monospace,monospace}
 #reader .card h2{font-size:23px;margin:4px 0 10px;letter-spacing:-.6px}
+#reader .card h2 a{color:var(--ink);text-decoration:none;font-weight:720}
+#reader .card h2 a:hover{text-decoration:underline}
+#reader .card .citation{font-size:13px;white-space:nowrap}
+#reader #chart-tools{gap:12px;margin:14px 0}
+#reader #reader-query{width:min(260px,78vw)}
+#reader #matches{font-size:14px;color:var(--muted)}
+#reader #topic-view{max-width:750px;margin:0 auto}
+#reader #topic-view h1{font-size:clamp(30px,5vw,48px);margin:24px 0 12px}
+#reader #topic-view h2{font-size:21px;letter-spacing:-.5px;margin:24px 0 8px}
+#reader #topic-view .intro{font-size:19px;max-width:60ch}
+#reader #topic-view .proof{background:white;border:1px solid var(--line);padding:18px}
+#reader #topic-view .proof:focus{outline:3px solid var(--blue)}
+#reader #topic-view .proof p{margin-top:7px}
+#reader #topic-view input{width:100%}
 #reader .card p{margin:6px 0}
 #reader .counts{font-size:14px;font-variant-numeric:tabular-nums}
 #reader .proof{padding:12px;background:#f4f6ff;border-radius:9px;margin-top:10px}
@@ -49,6 +64,7 @@
     <span class="brand">trendinary</span>
     <div class="tools"><a href="/">Full preview</a><a href="/compare">Compare charts</a><a href="/features#05.1">Review</a></div>
   </div>
+  <div id="reader-chart">
   <div class="topline">NOW &nbsp; / &nbsp; FICTIONAL EDITION</div>
   <div class="flex lead">
     <h1>What changed?</h1>
@@ -62,6 +78,14 @@
     <button id="recover">Show recovery at 09:00 UTC</button>
   </div>
   <div id="first-moves" role="group" aria-label="Jump to a topic"></div>
+  <div id="chart-tools" class="flex">
+    <label>Find a topic <input id="reader-query" type="search" maxlength="80" placeholder="Topic or category"></label>
+    <span id="matches" role="status"></span>
+    <details><summary>How ranked</summary>
+      <p>Positions come from the selected fictional edition. Search and decisions leave the order intact. These sample scores have no real-world weights.</p>
+      <p>Change compares the latest complete hour with the preceding hour. A missing count, a prior count of zero or a coverage gap leaves change unknown.</p>
+    </details>
+  </div>
   <details id="brief" class="panel">
     <summary>Practice a morning brief · six fictional brands</summary>
     <label>Audience<select id="brief-brand"></select></label>
@@ -72,6 +96,8 @@
     <p id="fingerprint"></p>
     <p>This example uses fictional hourly counts. A source note describes an event. Counts cannot establish cause, reach or sales. Choices stay in this tab until reload. No alerts are sent.</p>
   </details>
+  </div>
+  <div id="topic-view" hidden></div>
 </main>
 <script>
 ;(()=>{
@@ -79,6 +105,12 @@
   const briefs=/*PRACTICE*/
   const get=id=>document.getElementById(id)
   const root=get('reader'), menu=get('rehearsal'), list=get('edition-cards')
+  const query=get('reader-query'),chart=get('reader-chart'),topicView=get('topic-view')
+  const routes=new Map(Object.keys(states).map(label=>[
+    label==='Current'?'#reader':label==='Twenty topics'?'#reader/top-20':'#reader/'+label.toLowerCase().replaceAll(' ','-'),label
+  ]))
+  const chartPath=()=>Array.from(routes).find(([,label])=>label===menu.value)[0]
+  let shown,returnPoint
   const decisions=new Map()
   const time=ms=>new Date(ms).toISOString().slice(11,16)+' UTC'
   function child(parent,tag,content,cls=''){
@@ -94,8 +126,15 @@
     child(item,'span','#'+t.rank,'rank')
     const body=child(item,'div','')
     child(body,'div',t.category.toUpperCase(),'tag')
-    child(body,'h2',t.name)
     const current=view.state==='current'
+    const heading=child(body,'h2',current?'':t.name)
+    const path=chartPath()+'/'+t.id+'/'+view.digest
+    function topicLink(parent,text,cls){
+      const link=child(parent,'a',text,cls)
+      link.href=path
+      link.onclick=()=>{returnPoint={path,link,y:window.scrollY}}
+    }
+    if(current)topicLink(heading,t.name)
     const delta=!current||t.movement==null?'Change unknown':(t.movement>0?'+':'')+t.movement+'%'
     if(t.rank<=3){
       const jump=child(get('first-moves'),'button','')
@@ -111,7 +150,8 @@
     if(current)child(body,'div',(t.before??'Unknown')+' → '+(t.after??'Unknown')+' hourly mentions · '+delta,
       'counts '+(t.movement===null?'limit':t.movement<0?'down':'up'))
     else child(body,'div','Last published position · Change unknown','counts limit')
-    child(body,'p',t.reason)
+    const reason=child(body,'p',t.reason+' ')
+    if(current)topicLink(reason,'['+(t.notes.findIndex(n=>n.id===t.sourceID)+1)+'] Source','citation')
     const proof=child(body,'details','')
     child(proof,'summary','View evidence · '+t.notes.map(n=>n.title).join(' + '))
     for(const note of t.notes){
@@ -121,7 +161,10 @@
       child(source,'p',note.summary)
     }
     child(proof,'p','Evidence limit · '+t.limit,'limit')
-    if(view.state!=='current')return
+    if(current)decide(body,t,view)
+  }
+  const refresh=new Map()
+  function decide(body,t,view,detail=false){
     const key=view.digest+'-'+t.id
     const group=child(body,'div','','choices')
     group.setAttribute('role','group')
@@ -140,8 +183,10 @@
         if(decisions.get(key)?.action===action)decisions.delete(key)
         else decisions.set(key,{action,cutoff:view.cutoff,source:t.notes.find(n=>n.id===t.sourceID).title})
         show()
+        if(detail)refresh.get(key)?.()
       }
     }
+    if(!detail)refresh.set(key,show)
     show()
   }
   const brand=get('brief-brand')
@@ -166,6 +211,7 @@
       child(block,'strong',option.decision+' · '+topic.name)
       child(block,'p','Observed · '+note.summary)
       child(block,'button',note.title+' · '+time(note.observed)).onclick=()=>{
+        if(query.value){query.value='';filterChart()}
         const target=list.querySelector('[data-topic="'+topic.id+'"] details')
         target.open=true
         target.querySelector('summary').focus()
@@ -177,8 +223,24 @@
     }
   }
   brand.onchange=renderBrief
+  function filterChart(){
+    const text=query.value.trim().toLowerCase()
+    const rows=states[menu.value].cards
+    let count=0
+    rows.forEach((t,i)=>{
+      const match=(t.name+' '+t.category).toLowerCase().includes(text)
+      list.children[i].hidden=!match
+      if(match)count++
+    })
+    get('first-moves').hidden=!!text||!rows.length
+    get('matches').textContent=!text?'':count?count+' of '+rows.length+' topics':'No matching topics. Clear search to see the chart.'
+  }
+  query.oninput=filterChart
   function renderEdition(){
     const view=states[menu.value]
+    shown=menu.value
+    query.value=''
+    get('chart-tools').hidden=!view.cards.length
     const minutes=Math.floor((view.now-view.cutoff)/60000)
     get('as-of').textContent=view.cutoff ? '12 Jun 2026 · Evidence through '+time(view.cutoff)+
       ' · '+(minutes?minutes+' min ago':'<1 min ago')+' in replay · '+view.cards.length+' topics' : '12 Jun 2026 · No chart available'
@@ -195,25 +257,115 @@
       ' · Rejected '+(m.rejected??'unknown')+'. Audience activity is unknown.':''
     get('fingerprint').textContent=view.digest ? 'Published at '+time(view.published)+' · '+view.generation+
       ' · SHA-256 '+view.digest : 'No retained edition.'
+    refresh.clear()
     list.replaceChildren()
     get('first-moves').replaceChildren()
     get('first-moves').hidden=view.cards.length===0
     for(const t of view.cards)card(t,view)
+    filterChart()
     renderBrief()
   }
   for(const label of Object.keys(states))child(menu,'option',label)
-  menu.onchange=renderEdition
+  menu.onchange=()=>{
+    history.replaceState(null,'',chartPath())
+    returnPoint=null
+    renderEdition()
+  }
   get('recover').onclick=()=>{
     menu.value='Current'
-    renderEdition()
+    menu.onchange()
     menu.focus()
   }
+  function showTopic(path,label,id,digest){
+    const view=states[label]
+    const t=view?.state==='current'&&view.digest===digest&&view.cards.find(c=>c.id===id)
+    chart.hidden=true
+    topicView.hidden=false
+    topicView.replaceChildren()
+    const back=child(topicView,'a','← Back to chart')
+    back.href=label?path:'#reader'
+    if(returnPoint?.path===location.hash)back.onclick=event=>{
+      event.preventDefault()
+      history.back()
+    }
+    if(!t){
+      child(topicView,'h1','Topic unavailable')
+      child(topicView,'p','This link does not match a complete edition. Open the chart to choose a topic.')
+      back.focus()
+      return
+    }
+    const title=child(topicView,'h1',t.name)
+    title.tabIndex=-1
+    child(topicView,'p','Fictional edition · 12 Jun 2026 · '+time(view.cutoff)+' · #'+t.rank+' in NOW','stamp')
+    const intro=child(topicView,'p',t.reason+' ','intro')
+    const i=t.notes.findIndex(n=>n.id===t.sourceID)
+    const cite=child(intro,'button','['+(i+1)+'] '+t.notes[i].title,'link')
+    child(topicView,'h2','What changed?')
+    const hour=3600000
+    for(const [j,n] of [t.before,t.after].entries()){
+      child(topicView,'p',time(view.cutoff-(2-j)*hour)+' – '+time(view.cutoff-(1-j)*hour)+' · '+
+        (n==null?'No count available':n+' mentions'))
+    }
+    child(topicView,'p',t.movement==null?'Change unknown. A comparison needs a positive prior count and two complete hours.':
+      (t.movement>0?'+':'')+t.movement+'% compared with the preceding hour.','stamp')
+    child(topicView,'h2','What remains unknown?')
+    child(topicView,'p',t.limit)
+    child(topicView,'h2','Source notes')
+    const sources=t.notes.map((n,index)=>{
+      const source=child(topicView,'div','','proof')
+      source.tabIndex=-1
+      source.dataset.source=n.id
+      child(source,'strong','['+(index+1)+'] '+n.title+' · '+time(n.observed))
+      child(source,'p',n.summary)
+      return source
+    })
+    cite.onclick=()=>{sources[i].focus();sources[i].scrollIntoView({block:'center'})}
+    decide(topicView,t,view,true)
+    const actions=child(topicView,'div','','choices')
+    const copy=child(actions,'button','Copy link')
+    const status=child(actions,'span','')
+    status.setAttribute('role','status')
+    const address=child(topicView,'input','')
+    address.setAttribute('aria-label','Topic link')
+    address.hidden=address.readOnly=true
+    address.value=location.origin+location.pathname+location.hash
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(address.value)
+        status.textContent='Link copied'
+      }catch{
+        status.textContent='Copy the selected link'
+        address.hidden=false
+        address.select()
+      }
+    }
+    title.focus()
+    window.scrollTo(0,0)
+  }
   function route(){
-    const active=location.hash==='#reader'
+    const active=location.hash==='#reader'||location.hash.startsWith('#reader/')
     root.hidden=!active
     document.querySelector('body > header').hidden=active
     document.querySelector('main.wrap').hidden=active
-    if(active)renderEdition()
+    if(!active)return
+    const parts=location.hash.split('/')
+    const path=parts.length>=3?parts.slice(0,-2).join('/'):location.hash
+    const label=routes.get(path)
+    if(!label||parts.length>=3){
+      showTopic(path,label,parts.at(-2),parts.at(-1))
+      return
+    }
+    const previous=!topicView.hidden
+    chart.hidden=false
+    topicView.hidden=true
+    topicView.replaceChildren()
+    menu.value=label
+    if(shown!==label)renderEdition()
+    if(previous&&returnPoint?.link.isConnected){
+      returnPoint.link.focus({preventScroll:true})
+      window.scrollTo(0,returnPoint.y)
+    }
+    returnPoint=null
   }
   // The older prototype delegates events at document level.
   for(const type of ['click','change','input'])root.addEventListener(type,e=>e.stopPropagation())

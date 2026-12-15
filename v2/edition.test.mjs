@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import vm from 'node:vm'
+import {fullChart} from './full-chart.mjs'
 import {practiceBriefs} from './briefs.mjs'
 import {publisher,policy,readEdition,controlBytes} from './edition.mjs'
 import {cutoff,fixture,submit,replayOutage,pairedView,scenarios,billboardPage,inline,original} from './edition-fixtures.mjs'
@@ -175,7 +176,7 @@ test('reader · keep gaps unknown and suppress a mirror without losing the origi
 
 test('reader · same cutoff across visible statements, limits, citations and comparison payloads',()=>{
   const states=scenarios()
-  assert.deepEqual(Object.values(states).map(s=>s.state),['current','current','current','quiet','degraded','degraded','stale','unavailable',...Array(6).fill('degraded')])
+  assert.deepEqual(Object.values(states).map(s=>s.state),['current','current','current','current','quiet','degraded','degraded','stale','unavailable',...Array(6).fill('degraded')])
   assert.equal(states.Current.cards[0].movement,66)
   assert.equal(states.Earlier.cards[0].movement,45)
   assert.match(JSON.stringify(states.Current.cards[0]),/Library bulletin/)
@@ -226,8 +227,9 @@ function reader() {
   const document={createElement:element,getElementById:get,querySelector:get}
   const location={hash:'#reader'}
   const code=billboardPage().split('<script>').at(-1).split('</script>')[0]
-  vm.runInNewContext(code,{location,document,window:{addEventListener(){}}},{timeout:1000})
-  return {get,select(label){get('rehearsal').value=label;get('rehearsal').onchange()}}
+  const history={replaceState(_state,_title,path){location.hash=path}}
+  vm.runInNewContext(code,{location,document,history,window:{addEventListener(){}}},{timeout:1000})
+  return {get,location,select(label){get('rehearsal').value=label;get('rehearsal').onchange()}}
 }
 test('reader · generated handlers isolate decisions and preserve the exact dated fallback',()=>{
   const {get,select}=reader()
@@ -392,4 +394,60 @@ test('reader · impaired windows never show a percentage or treat missing volume
   select('Current')
   assert.equal(get('gap-clocks').textContent,'')
   assert.equal(get('gap-counts').textContent,'')
+})
+
+test('full chart · every reason points to its own observation, with no inferred growth or seed mutation',()=>{
+  const seed=fixture(),copy=structuredClone(seed)
+  const p=fullChart(seed),store=publisher()
+  assert.deepEqual(seed,copy)
+  assert.notEqual(p.generation,seed.generation)
+  assert.equal(submit(store,p),'published')
+  const view=store.read(p.published)
+  const {cards,bytes}=readEdition(view.edition.packet)
+  assert.deepEqual(JSON.parse(bytes),JSON.parse(controlBytes(p)))
+  assert.equal(cards.length,20)
+  assert.equal(new Set(cards.map(t=>t.name)).size,20)
+  assert.equal(cards.flatMap(t=>t.notes).length,26)
+  assert.deepEqual(cards.filter(t=>t.movement===null).map(t=>t.rank),[7,11,16,20])
+  for(const [i,t] of cards.entries()){
+    assert.equal(t.rank,i+1)
+    const n=t.notes.find(n=>n.id===t.sourceID)
+    assert.equal(n.summary,t.reason)
+    assert.equal(n.topic,t.id)
+    assert.equal(n.generation,p.generation)
+    assert.ok(n.observed<=p.cutoff)
+    assert.ok(t.limit)
+  }
+  p.rows[0].evidence.pop()
+  assert.equal(submit(publisher(),p),'claim')
+  assert.equal(submit(publisher(),fullChart(seed)),'published')
+})
+
+test('full chart · search preserves source links and rank, shorter replay drops the prior query',()=>{
+  const {get,select,location}=reader()
+  select('Twenty topics')
+  assert.equal(location.hash,'#reader/top-20')
+  const rows=get('edition-cards').children
+  assert.equal(rows.length,20)
+  const digest=scenarios()['Twenty topics'].digest
+  for(const row of rows){
+    const body=row.children[1],title=body.children[1].children[0],source=body.children[3].children[0]
+    assert.equal(title.href,'#reader/top-20/'+row.dataset.topic+'/'+digest)
+    assert.equal(source.href,title.href)
+    assert.match(source.textContent,/^\[[12]\] Source$/)
+  }
+  const query=get('reader-query')
+  query.value='  POCKET KITES '
+  query.oninput()
+  assert.deepEqual(rows.filter(r=>!r.hidden).map(r=>r.dataset.topic),['pocket-kites'])
+  assert.equal(rows.at(-1).children[0].textContent,'#20')
+  query.value='no matching name'
+  query.oninput()
+  assert.match(get('matches').textContent,/No matching topics/)
+  select('Three examples')
+  assert.equal(location.hash,'#reader/three-examples')
+  assert.equal(query.value,'')
+  assert.equal(get('edition-cards').children.length,3)
+  select('Partial')
+  assert.equal(get('edition-cards').children[0].children[1].children[1].children.length,0)
 })

@@ -85,3 +85,27 @@ is followed by a simulated restart and a full successful publication. A
 separate test fences unfinished writers on restart, even when an identical
 writer retries the same slot. No real telemetry, database restart, cross-process
 lock, durability, alert delivery or production recovery has been verified.
+
+## Full and short charts · 05.2 and partial 06.1
+
+Open `/#reader/top-20` for a separate fictional edition. It has 20 ranked
+examples and 26 local notes. The original six-row control and the three-row
+exercise are still separate. Each topic page uses its own row and edition
+digest. Changing the digest must give an unavailable message. A shared link
+contains the public route, topic and edition digest. It excludes the search,
+decisions and query string. The source is a synthetic note inside this
+edition. This exercise supplies no real external source URL.
+
+1. Open the first row. Select the record club citation. Focus must land on
+   the second note at 08:42 UTC. The bakery invitation alone does not support
+   the later calendar claim.
+2. Search for pocket kites. Check that rank 20 stays visible with unknown
+   movement. Open the source with Enter, inspect both windows and choose
+   Watch. Back restores the filter, focus, position and Watch in this tab.
+3. Reload a topic link in a fresh session. The note is available. The earlier
+   private choice is absent. Check a stale digest separately.
+4. Select Three examples. Expect three rows. Under Compare charts select
+   Edition replay and Twenty topics. Expand rank 20 and inspect both sides.
+
+Screen reader testing with a person, comprehension, withdrawal or correction
+of real citations and representative signal quality remain unverified.
