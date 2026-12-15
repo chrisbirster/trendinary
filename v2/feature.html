@@ -17,7 +17,7 @@ button,summary{cursor:pointer;font-weight:600}button:hover,button[aria-current]{
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 8px}
 #stats div,article,details.panel{background:white;border:1px solid #dce1eb;border-radius:14px;padding:18px}
 #stats b{display:block;font-size:26px}progress{width:100%;height:9px;accent-color:#3445d7}
-.filters,.layout{display:grid;gap:14px;margin:16px 0;grid-template-columns:2fr 2fr 1fr}
+.filters,.layout{display:grid;gap:14px;margin:16px 0;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,2fr) minmax(0,1fr)}
 .layout{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
 input,select,textarea{display:block;width:100%;margin-top:5px}textarea{resize:vertical}
 #list{max-height:74vh;overflow:auto;padding:4px}#list button{width:100%;text-align:left;margin-bottom:6px;border-color:#dce1eb;padding:14px}
@@ -28,7 +28,7 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 @media(max-width:700px){.layout,.filters{grid-template-columns:1fr}#list{max-height:28vh}#stats{grid-template-columns:repeat(2,1fr)}#stats div,article{padding:13px}main,header{padding:12px}}
 #guide,#log{overflow-wrap:anywhere}#guide h3{margin-top:16px}#guide li p{margin-top:4px}#queue summary{color:#3445c7}#checks{margin-bottom:10px}#actions{justify-content:start;margin-top:10px}
 </style>
-<header><b>Trendinary <span class="id">/ Review</span></b><div class="line"><a href="/compare">Compare charts</a><a href="/">Open v2 preview ↗</a></div></header>
+<header><b>Trendinary <span class="id">/ Review</span></b><div class="line"><a href="/#reader">Read the edition</a><a href="/compare">Compare charts</a><a href="/">Open v2 preview ↗</a></div></header>
 <main>
 <h1>Feature acceptance</h1>
 <p class="muted">Decide whether each feature meets its criteria. Decisions stay in this browser. Export a backup before switching devices or clearing site data.</p>
@@ -37,7 +37,7 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 <div class="line"><small id="progress"></small><div class="line"><button id="save">Export review</button><button id="restore">Restore review</button><input type="file" id="upload" accept=".json" style="display:none"></div></div>
 <div role="status" id="notice"></div>
 <details class="panel" id="queue">
-<summary>Review queue · 2 draft PRs and 4 branch checks</summary>
+<summary id="queueTitle">Review queue</summary>
 <p>Snapshot · 14 Dec 2026. Verify the revision before testing. PR #205 remains paused. No PR is open for the v2 preview or the offline harness.</p>
 <label>Choose a review<select id="choose"></select></label>
 <div id="guide"></div>
@@ -50,6 +50,11 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 <a href="https://github.com/chrisbirster/trendinary/tree/10380dac2414ae918ddb3d4c5e1e038be90fd4f2/v2" target="_blank" rel="noopener">Previous dashboard source and backlog</a></details>
 <div class="filters">
 <label>Find a feature<input id="search" type="search" placeholder="Search ID, criteria or task"></label>
+<label>Review order<select id="order">
+<option value="">Original · by epic</option>
+<option value="all">Delivery · all packages</option>
+<option value="first">First scope · A–D</option>
+</select></label>
 <label>Epic<select id="epic"><option value="">All epics</option></select></label>
 <label>Decision<select id="filter"><option value="">All decisions</option><option>Pending</option><option>Approved</option><option>Denied</option></select></label>
 </div>
@@ -68,64 +73,121 @@ summary{padding:7px 0}details,section{margin:14px 0}ul{padding-left:20px}li{padd
 </main>
 <script>
 const rows=/*REGISTER*/
+const checks=/*CHECKS*/
+const plan=/*PLAN*/
+const packageOf=id=>plan.find(group=>group.ids.includes(id))
 const $=id=>document.getElementById(id)
 const find=id=>rows.find(x=>x.id===id)
 const key='trendinary.review.1'
 const statuses=['Pending','Approved','Denied']
 const say=(message,error=false)=>{$('notice').textContent=message;$('notice').className=error?'error':''}
-function parseReview(raw){
-  const packet=JSON.parse(raw)
-  if(packet?.format!==key||!Array.isArray(packet.entries)||packet.entries.length>rows.length)throw Error()
-  const map=new Map()
-  for(const {id,version,status,note,at} of packet.entries){
-    if(!find(id)||find(id).version!==version||map.has(id)||!statuses.includes(status)||
-       typeof note!=='string'||note.length>1500||!Number.isSafeInteger(at)||at<0||at>8640000000000000)throw Error()
-    map.set(id,{id,version,status,note,at})
-  }
-  return map
+const journalKey='trendinary.review.history.1'
+const validVersion=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value)
+const validRecord=record=>typeof record.note==='string'&&record.note.length<=1500&&
+  Number.isSafeInteger(record.at)&&record.at>=0&&record.at<=8640000000000000
+function fields(record,allowed){
+  return record&&typeof record==='object'&&!Array.isArray(record)&&Object.keys(record).every(key=>allowed.includes(key))
 }
-let reviews=new Map(),blocked=false,prior=null
+function validateLog(events){
+  if(!Array.isArray(events))throw Error()
+  const seen=new Set()
+  for(const e of events){
+    if(!fields(e,['id','key','title','note','status','at','version'])||!validRecord(e)||
+      typeof e.id!=='string'||!/^[-a-zA-Z0-9_.]{1,100}$/.test(e.id)||seen.has(e.id)||
+      typeof e.title!=='string'||!e.title||e.title.length>300)throw Error()
+    if(find(e.key)){
+      if(!statuses.includes(e.status)||('version' in e&&!validVersion(e.version)))throw Error()
+    }else if(!checks.some(c=>c.key===e.key)||'version' in e||!['Accepted','Not accepted','Pending'].includes(e.status))throw Error()
+    seen.add(e.id)
+  }
+  return events
+}
+function parseReview(raw){
+  if(raw.length>8000000)throw Error()
+  const packet=JSON.parse(raw)
+  if(!fields(packet,['format','entries','history'])||packet.format!==key||
+    !Array.isArray(packet.entries)||packet.entries.length>rows.length)throw Error()
+  const active=new Map(),archived=[],seen=new Set()
+  for(const entry of packet.entries){
+    if(!fields(entry,['id','version','status','note','at'])||!validRecord(entry))throw Error()
+    const row=find(entry.id)
+    if(!row||!validVersion(entry.version)||seen.has(entry.id)||!statuses.includes(entry.status))throw Error()
+    seen.add(entry.id)
+    // A previous hash is evidence of a past decision only. Never carry it forward.
+    if(row.version===entry.version)active.set(entry.id,entry)
+    else archived.push(entry)
+  }
+  return {active,archived,history:validateLog(packet.history===undefined?[]:packet.history)}
+}
+function mergeLog(existing,events){
+  const merged=new Map(existing)
+  for(const e of events){
+    const saved=merged.get(e.id)
+    if(saved&&['key','title','status','at','note','version'].some(k=>saved[k]!==e[k]))throw Error()
+    merged.set(e.id,e)
+  }
+  return merged
+}
+function archive(target,entry,changed){
+  const {id,version,status,note,at}=entry
+  const title=id+' · '+(changed?'Previous version '+version.slice(0,8):find(id).feature)
+  for(const e of target.values()){
+    if(e.key===id&&e.status===status&&e.note===note&&e.version===version&&e.at===at&&(!changed||e.title===title))return
+  }
+  const uuid=crypto.randomUUID()
+  target.set(uuid,{id:uuid,key:id,title,status,note,at,version})
+}
+function prepare(raw,events,priorEntries=[]){
+  const {active,archived,history}=parseReview(raw)
+  const log=mergeLog(events,history)
+  for(const entry of archived)archive(log,entry,true)
+  for(const entry of priorEntries)archive(log,entry,false)
+  return {active,log,changed:archived.map(entry=>entry.id)}
+}
+let reviews=new Map(),journal=new Map(),blocked=false,prior=null,priorLog=null
+// Preserve the opening snapshot on first edit, including legacy notes without a log.
+let opening=new Map()
+function load(saved){
+  reviews=saved.active
+  opening=new Map(reviews)
+  journal=saved.log
+  if(saved.changed.length)say('Reopened '+saved.changed.join(', ')+'. Previous versions and notes are in Decision history. Export a backup.')
+}
+try{
+  priorLog=localStorage.getItem(journalKey)
+  journal=mergeLog(journal,validateLog(JSON.parse(priorLog??'[]')))
+}catch{blocked=true;say('History unavailable. This session is temporary. Export before leaving.',true)}
 try{
   prior=localStorage.getItem(key)
-  if(prior)reviews=parseReview(prior)
-}catch{blocked=true;say('Saved review unavailable or criteria changed. This session is temporary. Export to keep edits.',true)}
+  if(prior!==null)load(prepare(prior,journal))
+}catch{blocked=true;say('Saved review unavailable. This session is temporary. Export to keep edits.',true)}
 const serialize=()=>JSON.stringify({format:key,entries:[...reviews.values()]})
 function persist(){
   try{
-    if(blocked||localStorage.getItem(key)!==prior)throw Error()
+    if(blocked||localStorage.getItem(key)!==prior||localStorage.getItem(journalKey)!==priorLog)throw Error()
+    // Archive changed versions before replacing the active set. Never rewrite on page load.
+    const history=JSON.stringify([...journal.values()])
+    if(history!==priorLog)localStorage.setItem(journalKey,history)
+    priorLog=history
     const raw=serialize()
-    localStorage.setItem(key,raw)
+    if(raw!==prior)localStorage.setItem(key,raw)
     prior=raw
     say('Saved in this browser.')
-  }catch{blocked=true;say('Storage unavailable or changed in another tab. Export now to keep these edits.',true)}
+    return true
+  }catch{blocked=true;say('Storage unavailable or changed in another tab. Export now to keep these edits.',true);return false}
 }
 const state=id=>reviews.get(id)?.status||'Pending'
 const period=n=>n===0?'Week 1':'Month '+n
 const element=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e}
 for(const [i,name] of [...new Set(rows.map(x=>x.epic))].entries())$('epic').add(new Option((i+1)+' · '+name,name))
-const checks=/*CHECKS*/
-const journalKey='trendinary.review.history.1'
-const journal=new Map()
-function validateLog(events){
-  if(!Array.isArray(events))throw Error()
-  for(const e of events){
-    if(!e||typeof e.id!=='string'||typeof e.title!=='string'||typeof e.note!=='string'||e.note.length>1500||
-      !['Accepted','Not accepted','Pending','Approved','Denied'].includes(e.status)||
-      typeof e.key!=='string'||!Number.isSafeInteger(e.at)||!Number.isFinite(new Date(e.at).getTime()))throw Error()
-  }
-  return events
-}
-function mergeLog(events){
-  for(const e of validateLog(events))if(!journal.has(e.id))journal.set(e.id,e)
-}
+for(const {code,name} of plan)$('order').add(new Option(code+' · '+name,code))
+const prCount=checks.filter(r=>r.pr).length
+$('queueTitle').textContent='Review queue · '+prCount+' PRs and '+(checks.length-prCount)+' branch checks'
 function logEvent(k,title,status,note,at=Date.now()){
   const id=crypto.randomUUID()
-  journal.set(id,{id,key:k,title,status,note,at})
-  try{
-    mergeLog(JSON.parse(localStorage.getItem(journalKey)||'[]'))
-    localStorage.setItem(journalKey,JSON.stringify([...journal.values()]))
-    say('Review history saved in this browser.')
-  }catch{say('History is temporary. Export before leaving.',true)}
+  const event={id,key:k,title,status,note,at}
+  if(find(k))event.version=find(k).version
+  journal.set(id,event)
   drawHistory()
 }
 function ordered(){return [...journal.values()].sort((a,b)=>b.at-a.at)}
@@ -159,7 +221,7 @@ function showCheck(i){
   area.append(links,element('h3','How to test'),steps,element('p','Related backlog features · partial coverage'))
   for(const id of r.ids){
     const b=element('button',id+' · '+find(id).feature)
-    b.onclick=()=>{for(const k of ['epic','search','filter'])$(k).value='';openRow(find(id),true)}
+    b.onclick=()=>{jumpTo(id)}
     area.append(b)
   }
   const latest=ordered().find(e=>e.key===r.key)
@@ -178,16 +240,26 @@ for(const action of ['Accepted','Not accepted','Pending']){
   b.onclick=()=>{
     const i=Number($('choose').value),r=checks[i]
     logEvent(r.key,r.title+' · '+r.head.slice(0,8),action,$('checkNote').value)
+    persist()
     showCheck(i)
   }
   $('actions').append(b)
 }
-try{mergeLog(JSON.parse(localStorage.getItem(journalKey)||'[]'))}catch{say('History unavailable. Export before leaving.',true)}
 drawHistory()
 showCheck(0)
 
 $('queue').open=location.pathname==='/features'
 let current=find(location.hash.slice(1))||rows[0]
+function jumpTo(id){
+  for(const k of ['epic','search','filter','order'])$(k).value=''
+  openRow(find(id),true)
+}
+function selectedRows(){
+  const order=$('order').value
+  if(!order)return rows
+  const groups=order==='all'?plan:order==='first'?plan.slice(0,4):plan.filter(g=>g.code===order)
+  return groups.flatMap(group=>group.ids.map(find))
+}
 function matches(x){
   const q=$('search').value.toLowerCase().trim()
   return (!$('epic').value||x.epic===$('epic').value)&&(!$('filter').value||state(x.id)===$('filter').value)&&
@@ -202,11 +274,11 @@ function draw(){
   }))
   $('meter').max=rows.length;$('meter').value=rows.length-pending
   $('progress').textContent=(rows.length-pending)+' reviewed · '+new Set(rows.map(x=>x.epic)).size+' epics · '+rows.reduce((n,x)=>n+Object.keys(x.tasks).length,0)+' tasks'
-  const pool=rows.filter(matches)
-  $('count').textContent=pool.length?pool.length+' matching features':'No matches. Change your filters.'
+  const pool=selectedRows().filter(matches)
+  $('count').textContent=pool.length?pool.length+' matching features · '+pool.reduce((total,row)=>total+Object.keys(row.tasks).length,0)+' tasks':'No matches. Change your filters.'
   $('list').replaceChildren(...pool.map(x=>{
     const b=element('button',''),line=element('span','','line')
-    line.append(element('small',x.id+' · '+period(x.period)),element('small',state(x.id),state(x.id)))
+    line.append(element('small',x.id+' · '+($('order').value?packageOf(x.id).code:period(x.period))),element('small',state(x.id),state(x.id)))
     b.append(line,x.feature)
     if(x===current)b.setAttribute('aria-current','true')
     b.onclick=()=>openRow(x,true)
@@ -222,7 +294,8 @@ function openRow(x,focus=false){
   if(!x)return
   $('meta').textContent=x.id+' · '+period(x.period)
   $('title').textContent=x.feature
-  $('group').textContent=x.epic
+  const group=packageOf(x.id)
+  $('group').textContent=x.epic+' · '+group.code+' · '+group.name
   $('criterion').textContent=x.acceptance
   $('checks').replaceChildren()
   checks.forEach((r,i)=>{
@@ -236,7 +309,7 @@ function openRow(x,focus=false){
   $('items').replaceChildren(...Object.entries(x.tasks).map(([id,t])=>element('li',id+' · '+t)))
   $('dependencies').replaceChildren(...x.needs.map(id=>{
     const b=element('button',id+' · '+find(id).feature+' · '+state(id))
-    b.onclick=()=>{for(const k of ['epic','search','filter'])$(k).value='';openRow(find(id),true)}
+    b.onclick=()=>{jumpTo(id)}
     return b
   }))
   if(x.needs.length)$('dependencies').prepend(element('h3','Depends on'))
@@ -254,24 +327,29 @@ function badge(){
 function decide(status){
   const {id,version}=current
   const old=reviews.get(id)
-  if(status!==state(id)){
-    if(old&&!ordered().some(e=>e.key===id&&e.status===old.status&&e.note===old.note))
-      logEvent(id,id+' · '+current.feature,old.status,old.note,old.at)
-    logEvent(id,id+' · '+current.feature,status,$('note').value)
+  const at=Date.now()
+  if(opening.has(id)){
+    archive(journal,opening.get(id),false)
+    opening.delete(id)
+    drawHistory()
   }
-  reviews.set(id,{id,version,status,note:$('note').value,at:Date.now()})
+  if(status!==state(id)){
+    if(old)archive(journal,old,false)
+    logEvent(id,id+' · '+current.feature,status,$('note').value,at)
+  }
+  reviews.set(id,{id,version,status,note:$('note').value,at})
   persist()
-  if(!matches(current))openRow(rows.find(matches))
+  if(!matches(current))openRow(selectedRows().find(matches))
   else{badge();draw()}
 }
-for(const id of ['search','epic','filter'])$(id).oninput=()=>openRow(rows.find(matches))
+for(const id of ['search','epic','filter','order'])$(id).oninput=()=>openRow(selectedRows().find(matches))
 $('approve').onclick=()=>decide('Approved')
 $('deny').onclick=()=>decide('Denied')
 $('clear').onclick=()=>decide('Pending')
 $('note').oninput=()=>decide(state(current.id))
 $('next').onclick=()=>{
-  const i=rows.indexOf(current)+1
-  openRow([...rows.slice(i),...rows.slice(0,i)].find(x=>matches(x)&&state(x.id)==='Pending'),true)
+  const pool=selectedRows(),i=pool.indexOf(current)+1
+  openRow([...pool.slice(i),...pool.slice(0,i)].find(x=>matches(x)&&state(x.id)==='Pending'),true)
 }
 $('save').onclick=()=>{
   const a=document.createElement('a')
@@ -285,15 +363,15 @@ $('upload').onchange=async()=>{
   if(!f)return
   try{
     if(f.size>8000000)throw Error()
-    const raw=await f.text(),restored=parseReview(raw),events=validateLog(JSON.parse(raw).history??[])
-    if(!confirm('Replace this browser review with '+restored.size+' saved entries?'))return
-    mergeLog(events)
-    for(const x of reviews.values())if(!ordered().some(e=>e.key===x.id&&e.status===x.status&&e.note===x.note))
-      logEvent(x.id,x.id+' · '+find(x.id).feature,x.status,x.note,x.at)
-    localStorage.setItem(journalKey,JSON.stringify([...journal.values()]))
-    drawHistory();showCheck(Number($('choose').value))
-    reviews=restored;persist();openRow(current&&matches(current)?current:rows.find(matches))
-  }catch{say('Invalid backup or different criteria. No changes made.',true)}
+    const saved=prepare(await f.text(),journal,reviews.values())
+    const changed=saved.changed.length?' Reopen changed features '+saved.changed.join(', ')+' and archive their notes.':''
+    if(!confirm('Restore '+saved.active.size+' current entries and keep previous decisions in history?'+changed))return
+    load(saved)
+    if(persist()&&changed)say('Reopened '+saved.changed.join(', ')+'. Previous versions and notes are in Decision history.')
+    drawHistory()
+    showCheck(Number($('choose').value))
+    openRow(current&&matches(current)?current:selectedRows().find(matches))
+  }catch{say('Invalid backup or conflicting history. No changes made.',true)}
 }
 openRow(current)
 </script>

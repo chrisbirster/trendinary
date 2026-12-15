@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {register,featurePage} from './features.mjs'
+import {createHash} from 'node:crypto'
+import {register,featurePage,deliveryPlan} from './features.mjs'
 import vm from 'node:vm'
 const source=readFileSync(new URL('backlog.jsonl',import.meta.url),'utf8')
 const rows=register(source)
@@ -14,15 +15,66 @@ test('review · deterministic register, changed criteria invalidate the old deci
   assert.notEqual(register(JSON.stringify(item))[0].version,rows[0].version)
   assert.throws(()=>register(source.trim()+'\n'+JSON.stringify(item)))
 })
-test('review · validate backup before changing any decisions',()=>{
+test('delivery overlay covers all IDs in dependency order without changing any original version',()=>{
+  const plan=deliveryPlan(rows)
+  const ids=plan.flatMap(group=>group.ids)
+  assert.equal(plan.length,15)
+  assert.equal(new Set(ids).size,90)
+  assert.deepEqual(ids.slice(0,5),['01.1','02.1','05.1','16.1','17.1'])
+  const first=plan.slice(0,4).flatMap(group=>group.ids)
+  assert.equal(first.length,22)
+  assert.equal(rows.filter(row=>first.includes(row.id)).reduce((n,row)=>n+Object.keys(row.tasks).length,0),126)
+  for(const row of rows)assert.ok(row.needs.every(dep=>ids.indexOf(dep)<ids.indexOf(row.id)))
+  assert.equal(createHash('sha256').update(rows.map(row=>row.version).join('\n')).digest('hex'),
+    '1c728fcdbe610a070d78c3f55af28c2174b64fd7c81d0592289502d5d12e4251')
+  assert.throws(()=>deliveryPlan(rows.slice(1)))
+  assert.throws(()=>deliveryPlan([...rows,rows[0]]))
+  assert.throws(()=>deliveryPlan([{...rows[0],needs:['02.1']},...rows.slice(1)]))
+})
+function reviewLogic(){
   const code=featurePage().split('<script>')[1].split('</script>')[0]
   new vm.Script(code)
-  const parse=vm.runInNewContext(code.slice(0,code.indexOf('let reviews='))+'parseReview')
-  const entry={id:rows[0].id,status:'Approved',note:'OK',at:123,version:rows[0].version}
-  const packet=entries=>JSON.stringify({format:'trendinary.review.1',entries})
-  assert.equal(parse(packet([entry])).size,1)
-  for(const bad of [{version:'old'},{status:'unknown'},{id:'99'},{note:42},{at:null},{}])
-    assert.throws(()=>parse(packet([entry,{...entry,...bad}])))
+  return vm.runInNewContext(code.slice(0,code.indexOf('let reviews='))+'({parseReview,prepare})',{crypto})
+}
+const entry={id:rows[0].id,status:'Approved',note:'OK',at:123,version:rows[0].version}
+const packet=(entries,history)=>JSON.stringify({format:'trendinary.review.1',entries,history})
+const event={id:'legacy',key:entry.id,title:'Interview',note:'Kept',at:1,status:'Denied'}
+test('review · migrate only stale feature hashes, preserving compatible entries and old notes',()=>{
+  const {prepare}=reviewLogic()
+  const version='0'.repeat(64)
+  const changed={...entry,id:rows[1].id,status:'Denied',note:'Before edit',version}
+  const original=new Map()
+  const restored=prepare(packet([entry,changed],[event]),original)
+  assert.equal(original.size,0)
+  assert.equal(restored.active.size,1)
+  assert.equal(restored.active.get(entry.id).status,'Approved')
+  assert.equal(restored.active.has(changed.id),false)
+  assert.deepEqual([...restored.changed],[changed.id])
+  assert.equal(restored.log.size,2)
+  assert.equal(restored.log.get(event.id).note,'Kept')
+  const archive=[...restored.log.values()].find(e=>e.version===version)
+  assert.equal(archive.key,changed.id)
+  assert.equal(archive.status,'Denied')
+  assert.equal(archive.note,changed.note)
+  assert.equal(archive.at,changed.at)
+  assert.equal(prepare(packet([entry,changed]),restored.log).log.size,2)
+  const roundTrip=prepare(packet([...restored.active.values()],[...restored.log.values()]),new Map())
+  assert.equal(roundTrip.log.size,2)
+  assert.equal(roundTrip.active.size,1)
+})
+test('review · invalid entries or conflicting history never partially replace prior decisions',()=>{
+  const {parseReview,prepare}=reviewLogic()
+  assert.equal(parseReview(packet([entry])).active.size,1)
+  for(const bad of [{version:'old'},{status:'unknown'},{id:'99'},{note:42},{at:null},{note:'A'.repeat(1501)},{extra:true}])
+    assert.throws(()=>parseReview(packet([{...entry,...bad}])))
+  assert.throws(()=>parseReview(packet([entry,{...entry,version:'b'.repeat(64)}])))
+  for(const bad of [{status:'Accepted'},{key:'unknown'},{version:2},{title:null},{id:''},{note:'A'.repeat(1501)},{extra:true}])
+    assert.throws(()=>parseReview(packet([entry],[{...event,...bad}])))
+  assert.throws(()=>parseReview(packet([entry],[event,event])))
+  assert.throws(()=>parseReview(packet([entry],null)))
+  const existing=new Map([[event.id,event]])
+  assert.throws(()=>prepare(packet([entry],[{...event,note:'conflict'}]),existing))
+  assert.equal(existing.get(event.id).note,'Kept')
 })
 
 test('review registry · unique pinned checks, known features and explicit expected results',async()=>{
