@@ -1,6 +1,8 @@
 // Add new revisions as new records. Never reuse a key for a different head.
 const repo='https://github.com/chrisbirster/trendinary'
 const baseline='cade01bc20ded064be60e2f50c224532d39ca2af'
+const recovery='541cde1f4e76b81a9803159a0e83eeb4770b002e'
+const audit='16ca50e842ce0a6bc9cb5718738c9c879618fc11'
 const reader='b5a168c13591cacd13832f9aea26cbe52c238300'
 const acceptance='3bd3516c7756c1071f210b96ce8f2f35880e32ab'
 const study='22901f98165af287144443b1554d5fb5998470fb'
@@ -33,7 +35,7 @@ export const reviews=[
       ['Run node --test v2/features.test.mjs. Check the changed-version and conflict examples.','Only the changed criterion reopens. Its prior note is archived. Incompatible history is rejected before import.']
     ]},
   {title:'Scanner · distinguish attempts from publication',head:baseline,ids:['16.1','16.2','05.3'],
-    status:'Branch check · Go 1.27.5 required. The new Go test is unverified here.',
+    status:'Original branch check · initially unverified locally. See the later offline runner results below.',
     link:repo+'/blob/'+baseline+'/docs/v2/edition-baseline.md',label:'Open baseline checks',
     steps:[
       ['In an isolated checkout with cached modules run GOPROXY=off GOTOOLCHAIN=local go test -mod=readonly -count=1 -run "^TestEditionBaseline$" -v ./internal/scanner','The named test must run. The first attempt publishes one row. A successful empty shortlist leaves the row and publication time alone.'],
@@ -79,7 +81,7 @@ export const reviews=[
       ['In a disposable offline checkout at this head, run npm run test:edge.','Exit 0. The route classes, allowed origins, forwarded headers and security headers pass their fixtures.'],
       ['Inspect the throttled response in the diff without sending traffic.','HTTP 429 has Retry-After 60 and no-store. This does not prove production enforcement or cache isolation.']
     ]},
-  {title:'Offline · Scanner parity',head:diagnostic,ids:['04.1'],status:'Local Go verification needed · no PR',
+  {title:'Offline · Scanner parity',head:diagnostic,ids:['04.1'],status:'Original local reproduction steps · subsequently verified on the offline runner.',
     steps:[
       ['Use Go 1.27.5, cached modules and Node 24 in an isolated checkout. Run GOPROXY=off GOTOOLCHAIN=local go test -mod=readonly -count=1 -v -run "^(TestCaptureProbe|TestSelectionDiagnosticParity)" ./internal/scanner','Three capture tests and one selection parity test must execute. Missing tools or dependencies leave this unverified.'],
       ['Run RUN_SCANNER_FIXTURE=1 node --test scripts/peep-adapter.test.mjs scripts/selection-diagnostic.test.mjs','No skips. Both bridge checks pass and serialized charts match.']
@@ -88,5 +90,28 @@ export const reviews=[
     steps:[
       ['In an approved session, give five first-time target creators the Billboard separately. Start a timer at page load.','Each sees the fictional edition without prompting.'],
       ['Ask each to explain one change and locate its supporting source. Record time and errors.','At least four of five do both within 60 seconds unaided. A solo walkthrough is practice only.']
+    ]},
+  {title:'Recovery · inspect a missing source window',head:recovery,ids:['02.3','05.3','16.2'],
+    status:'Fictional replay. The restart model runs in memory. Production recovery remains unverified.',
+    link:'/#reader',label:'Open reader',
+    steps:[
+      ['Choose Earlier and note the time. Try Scheduled pause, Timeout and Rate limit.','The chart stays at 08:00 UTC. Each example identifies the source and missing interval. A pause leaves the attempt time unchanged.'],
+      ['Try Invalid response, Empty response and Stale response.','Each says Coverage gap. No change percentage, brief or pitch controls appear. An empty response leaves audience activity unknown.'],
+      ['Select Show recovery at 09:00 UTC. Then try Empty response under Edition replay on /compare.','Six topics and decisions return on recovery. The impaired comparison says Incomparable.'],
+      ['Run node --test v2/edition.test.mjs at this revision.','A writer interrupted by a restart cannot publish. The last committed digest survives and a new writer can publish once.']
+    ]},
+  {title:'Evidence · count originals and keep unknowns',head:audit,ids:['03.2','17.1'],
+    status:'Fictional records and register totals only. Go fingerprint parity and row-level journal review are open.',
+    link:repo+'/blob/'+audit+'/docs/v2/independence.md',label:'Read counting rules',
+    steps:[
+      ['Run node --test scripts/independence.test.mjs at the pinned revision.','Eight checks pass. One original with 100 copies has 101 citations. An unknown contributing actor leaves the participant total unknown.'],
+      ['Run node --test scripts/discovery-audit.test.mjs and read docs/v2/discovery-audit.md.','Six checks pass. The December 13 register has 40 reported absences and five unknowns. Conditional recall and source coverage remain undefined.']
+    ]},
+  {title:'Scanner · verify the offline runner results',head:audit,ids:['04.1','16.1','16.2'],
+    status:'Offline run passed on Go 1.27.5 and Node 24.22.3. No live benchmark or pilot.',
+    link:repo+'/actions/runs/49452864267',label:'Inspect test run',
+    steps:[
+      ['Open the scanner job and expand the fixture step. Check the baseline and diagnostic revisions.','The two revisions begin 16ca50e and d03ec14. Five top-level Go tests pass, including selection parity and capture probe tests.'],
+      ['Find the two Node test summaries and both scanner bridge checks.','21 baseline and 77 diagnostic checks pass. Both suites have zero skips. The bridges repeat scanner fixtures.']
     ]}
 ].map(r=>({...r,key:(r.pr||r.ids.join('-'))+'-'+r.head,url:repo+'/commit/'+r.head,prUrl:r.pr?repo+'/pull/'+r.pr:null}))

@@ -98,3 +98,13 @@ test('review · current work has pinned local walkthroughs alongside earlier che
   assert.ok(reviews.some(r=>r.steps.some(([s])=>s.includes('TestEditionBaseline'))))
   assert.ok(reviews.some(r=>r.steps.some(([s])=>s.includes('source-ledger.test.mjs'))))
 })
+
+test('review · coverage and scanner follow-ups preserve all prior decision keys',async()=>{
+  const {reviews}=await import('./reviews.mjs')
+  const before=['05.1-05.2-06.1-08.1-b5a168c','04.1-05.3-16.2-16.5-b5a168c','16.1-05.1-3bd3516',
+    '16.1-16.2-05.3-cade01b','02.1-02.2-03.1-18.1-cade01b','01.1-01.3-01.4-05.1-10.1-22901f9']
+  for(const key of before)assert.equal(reviews.filter(r=>r.key.startsWith(key)).length,1)
+  assert.ok(reviews.some(r=>r.link==='/#reader' && r.ids.includes('02.3')))
+  assert.ok(reviews.some(r=>r.ids.includes('17.1') && r.ids.includes('03.2')))
+  assert.ok(reviews.some(r=>r.link?.endsWith('/actions/runs/49452864267') && r.ids.includes('04.1')))
+})
