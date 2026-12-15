@@ -2,6 +2,7 @@
 // No polling, live adapter, local file intake or production publication path.
 import {practiceBriefs} from './briefs.mjs'
 import {fullChart} from './full-chart.mjs'
+import {explain,reviewExamples} from './claims.mjs'
 import {readFileSync} from 'node:fs'
 import {editionID,publisher,controlBytes,readEdition,policy} from './edition.mjs'
 import {compareCharts} from './snapshot.mjs'
@@ -186,10 +187,17 @@ export function billboardPage() {
   const ranked=topics.filter(t=>t.rank!=null)
   if(ids.length!==ranked.length || ranked.some((t,i)=>t.id!==ids[i] || t.rank!==i+1))
     throw Error('Fictional register and published rows disagree')
+  const checked=Object.fromEntries(Object.entries(states).map(([name,{comparison,...view}])=>{
+    if(view.state==='current')view.cards=view.cards.map(card=>{
+      const {notes,actions,answers,windows,status}=explain(view,card)
+      if(!actions||notes.length!==card.notes.length)throw Error('Unverified fixture. Hold the edition.')
+      return {...card,answers,windows,support:status}
+    })
+    return [name,view]
+  }))
   const reader=read('reader.html')
     .replace('/*PRACTICE*/',()=>inline(practiceBriefs(states.Current,topics)))
-    .replace('/*EDITION_STATES*/',()=>inline(
-    Object.fromEntries(Object.entries(states).map(([k,{comparison,...view}])=>[k,view]))
-  ))
+    .replace('/*EDITION_STATES*/',()=>inline(checked))
+    .replace('/*REVIEW_SAMPLES*/',()=>inline(reviewExamples(cutoff)))
   return original.replace('</html>',()=>reader+'\n</html>')
 }

@@ -109,3 +109,33 @@ edition. This exercise supplies no real external source URL.
 
 Screen reader testing with a person, comprehension, withdrawal or correction
 of real citations and representative signal quality remain unverified.
+
+## Claim review · 06.1 and 08.1
+
+Open `/#reader/top-20`. The title and numbered link use the exact topic
+and publication digest. First check the record club example. Select Check
+counts to focus the two dated windows. The prior hour has 32 mentions.
+The next has 58. The displayed 81% is rounded. The bakery invitation and
+club calendar are separate records. Neither supplies attendance, independent
+participant counts or a cause. Expand each question and activate its source
+to focus the corresponding dated note. Search for pocket kites and verify
+that a zero prior count yields unknown change.
+
+Open `/#reader/evidence-review` or select Evidence review in Replay. The
+six examples are editorial exercises outside the ranked list. Compare both
+opening dates, inspect the single original behind a copy and verify that
+missing, withdrawn, expired or unsupported details have no action or link.
+Switch back to a complete chart and verify the same positions.
+
+The bounded resolver receives editorial labels, an edition identity, a
+two-hour review window, note identifiers and allowed fictional summaries.
+A supporting note must agree exactly with the proposed observation.
+An annotated dispute keeps both accounts visible as a disagreement.
+A copy never replaces an absent original. Unavailable details are omitted
+from generated output. The original chart projection is kept separate.
+
+`node --test v2/claims.test.mjs` exercises all 20 rows and negative cases.
+The claim model is deterministic. It cannot detect semantic contradictions,
+validate live sources, certify a real correction or demonstrate how a person
+will interpret the result. Actual source rights, corrections across all caches,
+a real scanner reason and a consented reader test remain separate requirements.

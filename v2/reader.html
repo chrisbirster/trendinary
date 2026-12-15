@@ -27,6 +27,20 @@
 #reader #topic-view .intro{font-size:19px;max-width:60ch}
 #reader #topic-view .proof{background:white;border:1px solid var(--line);padding:18px}
 #reader #topic-view .proof:focus{outline:3px solid var(--blue)}
+#reader .answers{margin:16px 0 24px;border-bottom:1px solid var(--line)}
+#reader .answers details{padding:14px 2px;border-top:1px solid var(--line)}
+#reader .answers summary{font-size:16px}
+#reader .answers p{margin:10px 0 4px}
+#reader .answers button{padding:9px 8px 9px 0;background:transparent}
+#reader .window{background:white;border-left:3px solid var(--line);padding:9px 12px;margin:5px 0}
+#reader .window:focus{border-color:var(--blue);outline:2px solid var(--blue)}
+#reader .review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:20px 0}
+#reader .review-grid section{padding:20px}
+#reader .review-grid h2{font-size:22px;letter-spacing:-.5px;margin:8px 0}
+#reader .review-grid .tag{color:#865015}
+#reader .review-grid details{margin-top:12px}
+#reader .review-grid p{margin:6px 0}
+#reader .review-grid .proof{border-radius:6px}
 #reader #topic-view .proof p{margin-top:7px}
 #reader #topic-view input{width:100%}
 #reader .card p{margin:6px 0}
@@ -67,7 +81,7 @@
   <div id="reader-chart">
   <div class="topline">NOW &nbsp; / &nbsp; FICTIONAL EDITION</div>
   <div class="flex lead">
-    <h1>What changed?</h1>
+    <h1 id="reader-title">What changed?</h1>
     <label>Replay<select id="rehearsal"></select></label>
   </div>
   <p id="as-of" class="stamp"></p>
@@ -77,6 +91,7 @@
     <p id="gap-counts" class="limit"></p>
     <button id="recover">Show recovery at 09:00 UTC</button>
   </div>
+  <div id="evidence-review" hidden></div>
   <div id="first-moves" role="group" aria-label="Jump to a topic"></div>
   <div id="chart-tools" class="flex">
     <label>Find a topic <input id="reader-query" type="search" maxlength="80" placeholder="Topic or category"></label>
@@ -84,6 +99,7 @@
     <details><summary>How ranked</summary>
       <p>Positions come from the selected fictional edition. Search and decisions leave the order intact. These sample scores have no real-world weights.</p>
       <p>Change compares the latest complete hour with the preceding hour. A missing count, a prior count of zero or a coverage gap leaves change unknown.</p>
+      <p><a href="#reader/evidence-review">See how conflicting and withdrawn evidence is handled</a></p>
     </details>
   </div>
   <details id="brief" class="panel">
@@ -92,7 +108,7 @@
     <div id="directions"></div>
   </details>
   <div id="edition-cards"></div>
-  <details><summary>How this edition was checked</summary>
+  <details id="verification"><summary>How this edition was checked</summary>
     <p id="fingerprint"></p>
     <p>This example uses fictional hourly counts. A source note describes an event. Counts cannot establish cause, reach or sales. Choices stay in this tab until reload. No alerts are sent.</p>
   </details>
@@ -103,12 +119,15 @@
 ;(()=>{
   const states=/*EDITION_STATES*/
   const briefs=/*PRACTICE*/
+  const exercise=/*REVIEW_SAMPLES*/
+  const practice='Evidence review'
   const get=id=>document.getElementById(id)
   const root=get('reader'), menu=get('rehearsal'), list=get('edition-cards')
   const query=get('reader-query'),chart=get('reader-chart'),topicView=get('topic-view')
   const routes=new Map(Object.keys(states).map(label=>[
     label==='Current'?'#reader':label==='Twenty topics'?'#reader/top-20':'#reader/'+label.toLowerCase().replaceAll(' ','-'),label
   ]))
+  routes.set('#reader/evidence-review',practice)
   const chartPath=()=>Array.from(routes).find(([,label])=>label===menu.value)[0]
   let shown,returnPoint
   const decisions=new Map()
@@ -240,10 +259,50 @@
     get('matches').textContent=!text?'':count?count+' of '+rows.length+' topics':'No matching topics. Clear search to see the chart.'
   }
   query.oninput=filterChart
+  function reviewExamples(){
+    const box=get('evidence-review')
+    box.replaceChildren()
+    const grid=child(box,'div','','review-grid')
+    const names={conflict:'Conflicting records',missing:'Missing source',withdrawn:'Withdrawn',
+      unsupported:'Unsupported cause',single:'One original · one copy',stale:'Outside the window'}
+    for(const t of exercise.cards){
+      const panel=child(grid,'section','','panel')
+      panel.dataset.status=t.status
+      child(panel,'span',names[t.status],'tag')
+      child(panel,'h2',t.name)
+      child(panel,'p',t.reason)
+      if(t.status==='single')child(panel,'p','The copied notice adds no independent support.','limit')
+      if(!t.notes.length)continue
+      const proof=child(panel,'details','')
+      child(proof,'summary',t.status==='conflict'?'Compare both records':'Inspect original')
+      for(const n of t.notes){
+        const row=child(proof,'div','','proof')
+        child(row,'strong',n.title+' · '+time(n.observed))
+        child(row,'p',n.summary)
+      }
+    }
+    const back=child(box,'a','Return to all 20 topics')
+    back.href='#reader/top-20'
+  }
   function renderEdition(){
     const view=states[menu.value]
     shown=menu.value
     query.value=''
+    const reviewing=shown===practice
+    get('reader-title').textContent=reviewing?'Can you trust the claim?':'What changed?'
+    get('evidence-review').hidden=!reviewing
+    get('verification').hidden=reviewing
+    if(reviewing){
+      get('as-of').textContent='Fictional evidence review · 12 Jun 2026 · '+time(exercise.cutoff)
+      get('edition-state').textContent='Six practice cases. Compare what was reported with what can safely be said.'
+      get('edition-state').dataset.warning='false'
+      for(const id of ['brief','first-moves','chart-tools','gap'])get(id).hidden=true
+      for(const id of ['directions','first-moves','edition-cards'])get(id).replaceChildren()
+      refresh.clear()
+      reviewExamples()
+      return
+    }
+    get('evidence-review').replaceChildren()
     get('chart-tools').hidden=!view.cards.length
     const minutes=Math.floor((view.now-view.cutoff)/60000)
     get('as-of').textContent=view.cutoff ? '12 Jun 2026 · Evidence through '+time(view.cutoff)+
@@ -269,7 +328,7 @@
     filterChart()
     renderBrief()
   }
-  for(const label of Object.keys(states))child(menu,'option',label)
+  for(const label of routes.values())child(menu,'option',label)
   menu.onchange=()=>{
     history.replaceState(null,'',chartPath())
     returnPoint=null
@@ -305,13 +364,16 @@
     const i=t.notes.findIndex(n=>n.id===t.sourceID)
     const cite=child(intro,'button','['+(i+1)+'] '+t.notes[i].title,'link')
     child(topicView,'h2','What changed?')
-    const hour=3600000
-    for(const [j,n] of [t.before,t.after].entries()){
-      child(topicView,'p',time(view.cutoff-(2-j)*hour)+' – '+time(view.cutoff-(1-j)*hour)+' · '+
-        (n==null?'No count available':n+' mentions'))
+    const windows=child(topicView,'div','','window')
+    windows.tabIndex=-1
+    for(const w of t.windows){
+      child(windows,'p',time(w.from)+' – '+time(w.through)+' · '+
+        (w.count==null?'No count available':w.count+' mentions'))
     }
-    child(topicView,'p',t.movement==null?'Change unknown. A comparison needs a positive prior count and two complete hours.':
+    const delta=child(topicView,'p',t.movement==null?'Change unknown. A comparison needs a positive prior count and two complete hours.':
       (t.movement>0?'+':'')+t.movement+'% compared with the preceding hour.','stamp')
+    child(delta,'button','Check counts','link').onclick=()=>windows.focus()
+    const answers=child(topicView,'div','','answers')
     child(topicView,'h2','What remains unknown?')
     child(topicView,'p',t.limit)
     child(topicView,'h2','Source notes')
@@ -324,6 +386,19 @@
       return source
     })
     cite.onclick=()=>{sources[i].focus();sources[i].scrollIntoView({block:'center'})}
+    for(const a of t.answers){
+      const part=child(answers,'details','')
+      child(part,'summary',a.question)
+      child(part,'p',a.text)
+      for(const reference of a.refs){
+        const j=t.notes.findIndex(n=>n.id===reference)
+        child(part,'button','['+(j+1)+'] '+time(t.notes[j].observed),'link').onclick=()=>{
+          sources[j].focus()
+          sources[j].scrollIntoView({block:'center'})
+        }
+      }
+    }
+    child(topicView,'p','Rank comes from this fictional chart. The scanner’s actual reason for inclusion is unknown.','stamp')
     decide(topicView,t,view,true)
     const actions=child(topicView,'div','','choices')
     const copy=child(actions,'button','Copy link')
