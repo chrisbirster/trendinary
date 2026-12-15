@@ -4,8 +4,8 @@ on:
     branches: [rebuild/v2-edition-baseline]
     paths:
       - .github/workflows/edition-fixtures.yml
-      - internal/scanner/edition_baseline_test.go
-      - internal/scanner/edition_independence_test.go
+      - internal/scanner/edition*_test.go
+      - scripts/edition-*
       - scripts/source-ledger*.mjs
       - scripts/independence*.mjs
       - scripts/discovery-audit*.mjs
@@ -54,6 +54,10 @@ jobs:
           test -z "$(gofmt -l internal/scanner/edition_baseline_test.go)"
           go test -count=1 -v -run '^TestEditionBaseline$' ./internal/scanner | tee "$RUNNER_TEMP/baseline.log"
           grep -q '^--- PASS: TestEditionBaseline ' "$RUNNER_TEMP/baseline.log"
+          gofmt -d internal/scanner/edition_reasons_test.go
+          go test -count=1 -v -run '^TestEditionReasons$' ./internal/scanner | tee "$RUNNER_TEMP/reasons.log"
+          grep -q '^--- PASS: TestEditionReasons ' "$RUNNER_TEMP/reasons.log"
+          test -z "$(gofmt -l internal/scanner/edition_reasons_test.go)"
           cd diagnostic
           go test -count=1 -v -run '^Test(SelectionDiagnosticParity|CaptureProbe(Parity|Skips|Bounds))$' ./internal/scanner | tee "$RUNNER_TEMP/scanner.log"
           test "$(grep -c '^--- PASS: Test' "$RUNNER_TEMP/scanner.log")" = 4
