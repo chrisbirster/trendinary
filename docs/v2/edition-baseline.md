@@ -34,8 +34,8 @@ and alert eligibility separately.
 
 Ledger results on Node v24.24.0 were 7 passed, zero failed or skipped, including
 30 fictional time and identity cases. See [source ledger](source-ledger.md).
-The new Go test is **unverified** because this environment lacks Go and gofmt.
-Rerun on the exact candidate and record all skips before crediting the feature.
+The original local check could not run Go. The isolated runner results below
+supersede that limitation for the pinned fixtures only.
 
 ## Operational gates still open
 
@@ -65,3 +65,19 @@ RUN_SCANNER_FIXTURE=1 node --test scripts/peep-adapter.test.mjs scripts/selectio
 | Explicit bridge retry | 8 cases, 6 Node checks passed again, 2 failed to start the Go tests with the same error. No additional passes. |
 
 For an actual pass require identical serialized scanner results and full charts, matching stage dispositions and backfill, bounded probe behavior, and the blinded projection. The pinned stage fixture expects 30 discovered and eligible, 25 shortlisted and scored, 20 finalized and published. These are fixture expectations. This run gives no scanner parity, release, live coverage or discovery quality evidence.
+
+## Verified offline rerun
+
+[Run 49452098223](https://github.com/chrisbirster/trendinary/actions/runs/49452098223)
+checked out baseline `a831b2e804da4295caa6db43d91b29e1d80935ee` alongside
+diagnostic `d03ec144de1df69211ec31748e72db1b55df9a95`. Go 1.27.5 and
+Node 24.22.3 ran the workflow above with module downloads off during tests.
+
+| Checkout | Verified |
+| --- | --- |
+| Baseline | gofmt clean, TestEditionBaseline passed, 7 ledger tests passed |
+| Diagnostic | All 4 named Go tests passed. All 77 Node tests passed, including both bridges, with zero skips |
+
+Bridge tests repeat scanner exercises. These totals are per suite. They do
+not establish live detection quality, restart durability or resource headroom.
+See also the [discovery audit](discovery-audit.md) and [independence fixtures](independence.md).
