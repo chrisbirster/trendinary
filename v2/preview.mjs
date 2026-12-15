@@ -1,5 +1,5 @@
 // Staging and provisioning for the isolated Pages preview only.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -8,11 +8,12 @@ const project = 'trendinary-v2-1351878858'
 const target = project + '.pages.dev'
 const marker = 'Trendinary v2 fictional preview'
 
+import {billboardPage} from './edition-fixtures.mjs'
 import {comparisonPage} from './compare.mjs'
 import {featurePage} from './features.mjs'
 
 export function stage(dir) {
-  const html = readFileSync(new URL('index.html', import.meta.url), 'utf8')
+  const html = billboardPage()
   if (!html.includes('Fictional data') || !html.includes('default-src \'none\'') ||
       !html.includes('<title>') || !html.includes('<header>')) throw Error('Missing preview safeguards')
   mkdirSync(dir)

@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {billboardPage} from '../../v2/edition-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {spawn} from 'node:child_process'
@@ -50,7 +51,7 @@ test('integration · real loopback server serves only the demo and rejects write
     const response=await fetch(url+path)
     assert.equal(response.status,200)
     assert.equal(response.headers.get('cache-control'),'no-store')
-    assert.equal(await response.text(),html)
+    assert.equal(await response.text(),billboardPage())
   }
   const legacy=await fetch(url+'/feature',{redirect:'manual'})
   assert.equal(legacy.status,301)

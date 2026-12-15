@@ -23,13 +23,14 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dt{font-weight:600;margin
 [hidden]{display:none!important}
 @media(max-width:580px){main,header{padding:12px}.panel,details.row{padding:12px}.pair{gap:8px}.pair>div+div{padding-left:8px}#labels{padding:0 12px}dl{display:block}#imports .pair{grid-template-columns:1fr}}
 </style>
-<header><b>Trendinary</b><nav><a href="/">Preview</a> · <a href="/features">Feature review</a></nav></header>
+<header><b>Trendinary</b><nav><a href="/">Preview</a> · <a href="/#reader">Open reader</a> · <a href="/features">Feature review</a></nav></header>
 <main>
 <h1>Compare charts</h1>
 <p>Inspect the published NOW chart side by side. Expand any position to see the evidence behind a difference.</p>
 <div class="panel">
-<div class="bar"><div><button id="mock" aria-pressed="true">Mock</button> <button id="local" aria-pressed="false">Local files</button> <button id="live" disabled>Live · off</button></div>
+<div class="bar"><div><button id="mock" aria-pressed="true">Mock</button> <button id="sealed" aria-pressed="false">Edition replay</button> <button id="local" aria-pressed="false">Local files</button> <button id="live" disabled>Live · off</button></div>
 <label id="examples">Fictional replay <select id="scenario"><option>Rank swap</option><option>Same fields</option><option>Score change</option><option>Short chart</option><option>Mixed scans</option><option>Stale</option><option>Incomplete</option></select></label></div>
+<label id="replays" hidden>Frozen example <select id="frozen"></select></label>
 <div id="imports" hidden>
 <p>Choose public chart JSON on your device. Files stay in this tab. Each file can be up to 2 MiB.</p>
 <div class="pair"><label>V1 control<input type="file" id="control" accept=".json"></label><label>V2 candidate<input type="file" id="candidate" accept=".json"></label></div>
@@ -113,13 +114,22 @@ function fixture(){
   if(scenario==='Incomplete')b.complete=false
   draw(side(control),b,now,'Fictional replay')
 }
+const editions=/*SEALED*/
+for(const key of Object.keys(editions))$('frozen').append(el('option',key))
+function replay(){
+  const view=editions[$('frozen').value]
+  if(!view.control)return reset('Incomparable',view.state+' · '+view.message)
+  draw(view.control,view.candidate,view.now,'Fictional control and reader projections · '+view.digest.slice(0,12))
+}
 function mode(id){
   sequence++
-  for(const k of ['mock','local','live'])$(k).setAttribute('aria-pressed',id===k)
+  for(const k of ['mock','sealed','local','live'])$(k).setAttribute('aria-pressed',id===k)
   $('examples').hidden=id!=='mock'
+  $('replays').hidden=id!=='sealed'
   $('imports').hidden=id!=='local'
   $('control').value=$('candidate').value=''
   if(id==='mock')fixture()
+  else if(id==='sealed')replay()
   else reset('Awaiting snapshots','Select a control or candidate to inspect.',false)
 }
 async function loadFile(input){
@@ -139,6 +149,8 @@ async function loadPair(){
     if(ticket===sequence)draw(a,b,Date.now(),'Local files')
   }catch{if(ticket===sequence)reset('Invalid snapshot','Use valid JSON up to 2 MiB.')}
 }
+$('sealed').onclick=()=>mode('sealed')
+$('frozen').onchange=replay
 $('mock').onclick=()=>mode('mock')
 $('local').onclick=()=>mode('local')
 $('control').onchange=$('candidate').onchange=loadPair

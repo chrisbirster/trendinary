@@ -1,11 +1,11 @@
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
 
 import {featurePage} from './features.mjs'
+import {billboardPage} from './edition-fixtures.mjs'
 import {comparisonPage} from './compare.mjs'
 const compare=comparisonPage()
 const review=featurePage()
-const page = readFileSync(new URL('index.html', import.meta.url))
+const page = billboardPage()
 createServer((req, res) => {
   if(req.method==='GET'&&req.url==='/feature')return res.writeHead(301,{Location:'/features'}).end()
   if (req.method !== 'GET' || !['/', '/index.html','/features','/compare'].includes(req.url)) {

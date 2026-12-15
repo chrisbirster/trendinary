@@ -1,0 +1,210 @@
+<style>
+#reader{width:min(950px,92%);margin:auto;padding:24px 0 60px}
+#reader a{color:var(--blue);font-weight:600}
+#reader .mast{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:28px}
+#reader .lead{margin:12px 0 22px}
+#reader label{flex-wrap:wrap}
+#reader .topline{font:650 13px ui-monospace,monospace;color:var(--blue)}
+#reader .stamp{margin:8px 0;color:var(--muted)}
+#reader .state{padding:10px 14px;border-radius:10px;color:#115a4a;background:#e0f4eb;margin:14px 0 18px}
+#reader .state[data-warning=true]{background:#fff1dc;color:#794416}
+#reader .card{padding:22px;display:grid;grid-template-columns:44px 1fr;gap:8px;margin:12px 0}
+#reader .rank{color:var(--blue);font:650 18px/1.5 ui-monospace,monospace}
+#reader .card h2{font-size:23px;margin:4px 0 10px;letter-spacing:-.6px}
+#reader .card p{margin:6px 0}
+#reader .counts{font-size:14px;font-variant-numeric:tabular-nums}
+#reader .proof{padding:12px;background:#f4f6ff;border-radius:9px;margin-top:10px}
+#reader .proof p{max-width:72ch}
+#reader .choices{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#reader .choices button{font-size:14px;font-weight:600;padding:7px 15px}
+#reader .choices button[aria-pressed=true]{color:white;background:var(--blue)}
+#reader .receipt{padding:10px 0;color:#375269;font-size:14px}
+#reader .limit{color:#4b586d}
+#reader #brief{margin:12px 0;padding:10px 18px}
+#reader #brief p{margin:6px 0}
+#reader #brief label{padding-top:10px}
+#reader #directions section{padding:15px 0;border-top:1px solid var(--line);margin-top:12px}
+#reader #directions button{font-size:13px;padding:6px 10px;margin:4px 0}
+#reader #fingerprint{overflow-wrap:anywhere}
+#first-moves{display:none}
+@media(max-width:600px){
+  #first-moves:not([hidden]){display:grid;gap:5px;margin:12px 0 16px}
+  #first-moves button{width:100%;padding:9px;display:flex;gap:6px;justify-content:space-between;text-align:left;font-size:14px}
+  #first-moves strong{white-space:nowrap;color:var(--blue)}
+  #reader .mast{gap:10px;margin-bottom:18px}
+  #reader .lead{margin:6px 0 12px}
+
+  #reader .card{grid-template-columns:1fr;padding:15px}
+  #reader .rank{font-size:14px}
+  #reader .flex{gap:6px}
+  #reader .choices{gap:6px}
+  #reader .choices button{padding:9px 13px}
+}
+</style>
+<main id="reader" hidden>
+  <div class="flex mast">
+    <span class="brand">trendinary</span>
+    <div class="tools"><a href="/">Full preview</a><a href="/compare">Compare charts</a><a href="/features#05.1">Review</a></div>
+  </div>
+  <div class="topline">NOW &nbsp; / &nbsp; FICTIONAL EDITION</div>
+  <div class="flex lead">
+    <h1>What changed?</h1>
+    <label>Replay<select id="rehearsal"></select></label>
+  </div>
+  <p id="as-of" class="stamp"></p>
+  <div class="state" id="edition-state" role="status"></div>
+  <div id="first-moves" role="group" aria-label="Jump to a topic"></div>
+  <details id="brief" class="panel">
+    <summary>Practice a morning brief · six fictional brands</summary>
+    <label>Audience<select id="brief-brand"></select></label>
+    <div id="directions"></div>
+  </details>
+  <div id="edition-cards"></div>
+  <details><summary>How this edition was checked</summary>
+    <p id="fingerprint"></p>
+    <p>This example uses fictional hourly counts. A source note describes an event. Counts cannot establish cause, reach or sales. Choices stay in this tab until reload. No alerts are sent.</p>
+  </details>
+</main>
+<script>
+;(()=>{
+  const states=/*EDITION_STATES*/
+  const briefs=/*PRACTICE*/
+  const get=id=>document.getElementById(id)
+  const root=get('reader'), menu=get('rehearsal'), list=get('edition-cards')
+  const decisions=new Map()
+  const time=ms=>new Date(ms).toISOString().slice(11,16)+' UTC'
+  function child(parent,tag,content,cls=''){
+    const el=document.createElement(tag)
+    el.className=cls
+    el.textContent=content
+    parent.append(el)
+    return el
+  }
+  function card(t,view){
+    const item=child(list,'section','','card panel')
+    item.dataset.topic=t.id
+    child(item,'span','#'+t.rank,'rank')
+    const body=child(item,'div','')
+    child(body,'div',t.category.toUpperCase(),'tag')
+    child(body,'h2',t.name)
+    const delta=t.movement==null?'Change unknown':(t.movement>0?'+':'')+t.movement+'%'
+    if(t.rank<=3){
+      const jump=child(get('first-moves'),'button','')
+      child(jump,'span',t.rank+'. '+t.name)
+      child(jump,'strong',t.movement==null?'Unknown':delta)
+      jump.onclick=()=>{
+        const source=body.querySelector('details')
+        source.open=true
+        source.querySelector('summary').focus()
+        item.scrollIntoView({block:'start'})
+      }
+    }
+    child(body,'div',(t.before??'Unknown')+' → '+(t.after??'Unknown')+' hourly mentions · '+delta,
+      'counts '+(t.movement===null?'limit':t.movement<0?'down':'up'))
+    child(body,'p',t.reason)
+    const proof=child(body,'details','')
+    child(proof,'summary','View evidence · '+t.notes.map(n=>n.title).join(' + '))
+    for(const note of t.notes){
+      const source=child(proof,'div','','proof')
+      source.dataset.source=note.id
+      child(source,'strong',note.title+' · '+time(note.observed))
+      child(source,'p',note.summary)
+    }
+    child(proof,'p','Evidence limit · '+t.limit,'limit')
+    if(view.state!=='current')return
+    const key=view.digest+'-'+t.id
+    const group=child(body,'div','','choices')
+    group.setAttribute('role','group')
+    group.setAttribute('aria-label','Decision for '+t.name)
+    const receipt=child(body,'div','','receipt')
+    receipt.setAttribute('aria-live','polite')
+    function show(){
+      const saved=decisions.get(key)
+      receipt.hidden=!saved
+      receipt.textContent=saved ? saved.action+' · '+time(saved.cutoff)+' · '+saved.source+
+        ' · Revisit in 48 hours. Outcome unknown. Select again to undo.' : ''
+      for(const b of group.children)b.setAttribute('aria-pressed',String(b.textContent===saved?.action))
+    }
+    for(const action of ['Pitch','Watch','Pass']){
+      child(group,'button',action).onclick=()=>{
+        if(decisions.get(key)?.action===action)decisions.delete(key)
+        else decisions.set(key,{action,cutoff:view.cutoff,source:t.notes.find(n=>n.id===t.sourceID).title})
+        show()
+      }
+    }
+    show()
+  }
+  const brand=get('brief-brand')
+  for(const brief of briefs)child(brand,'option',brief.brand)
+  function renderBrief(){
+    const panel=get('directions')
+    panel.replaceChildren()
+    const brief=briefs.find(b=>b.brand===brand.value)
+    const view=states[menu.value]
+    get('brief').hidden=view.generation!==brief?.generation || view.state!=='current'
+    if(get('brief').hidden){
+      get('brief').open=false
+      return
+    }
+    child(panel,'p',brief.audience+' · Choose by '+time(brief.deadline)+' · '+brief.exclude)
+    child(panel,'p','Practice only. Revisit '+new Date(brief.revisit).toISOString().slice(0,10)+
+      ' at '+time(brief.revisit)+'. Outcomes are unknown.','limit')
+    for(const option of brief.options){
+      const topic=view.cards.find(c=>c.id===option.id)
+      const note=topic.notes.find(n=>n.id===option.source)
+      const block=child(panel,'section','')
+      child(block,'strong',option.decision+' · '+topic.name)
+      child(block,'p','Observed · '+note.summary)
+      child(block,'button',note.title+' · '+time(note.observed)).onclick=()=>{
+        const target=list.querySelector('[data-topic="'+topic.id+'"] details')
+        target.open=true
+        target.querySelector('summary').focus()
+        target.scrollIntoView({block:'center'})
+      }
+      child(block,'p','Suggestion · '+option.suggestion)
+      child(block,'p','Reason to wait · '+topic.limit,'limit')
+      child(block,'p','Next check · '+option.trigger)
+    }
+  }
+  brand.onchange=renderBrief
+  function renderEdition(){
+    const view=states[menu.value]
+    get('as-of').textContent=view.cutoff ? '12 Jun 2026 · Evidence through '+time(view.cutoff)+
+      ' · '+view.cards.length+' topics' : '12 Jun 2026 · No chart available'
+    const status=get('edition-state')
+    status.dataset.warning=String(!['current','quiet'].includes(view.state))
+    const label={current:'Current',degraded:'Coverage gap',quiet:'Verified quiet',stale:'Stale',unavailable:'Unavailable'}
+    status.textContent=label[view.state]+' · '+view.message
+    get('fingerprint').textContent=view.digest ? 'Published at '+time(view.published)+' · '+view.generation+
+      ' · SHA-256 '+view.digest : 'No retained edition.'
+    list.replaceChildren()
+    get('first-moves').replaceChildren()
+    get('first-moves').hidden=view.cards.length===0
+    for(const t of view.cards)card(t,view)
+    renderBrief()
+  }
+  for(const label of Object.keys(states))child(menu,'option',label)
+  menu.onchange=renderEdition
+  function route(){
+    const active=location.hash==='#reader'
+    root.hidden=!active
+    document.querySelector('body > header').hidden=active
+    document.querySelector('main.wrap').hidden=active
+    if(active)renderEdition()
+  }
+  // The older prototype delegates events at document level.
+  for(const type of ['click','change','input'])root.addEventListener(type,e=>e.stopPropagation())
+  const previewMenu=get('scenario')
+  child(previewMenu,'option','Reader')
+  previewMenu.addEventListener('change',event=>{
+    if(previewMenu.value!=='Reader')return
+    event.stopImmediatePropagation()
+    previewMenu.value='Complete'
+    stopReplay()
+    render()
+    location.hash='reader'
+  },true)
+  window.addEventListener('hashchange',route)
+  route()
+})()
+</script>

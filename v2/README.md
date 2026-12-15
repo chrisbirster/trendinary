@@ -44,3 +44,42 @@ Proposed read boundary for the next offline slice, with no HTTP routes implement
 - Keep watch and decision state outside public records. Do not put user drafts into markup without escaping. Avoid third-party assets and remote calls. Keep the static prototype independent of the future production framework.
 
 [See comparison and release gates](PARITY.md)
+
+## Revised edition rehearsal
+
+The direct HTML file above remains the original concept. To try the new views,
+run `npm --prefix v2 run dev` and open <http://127.0.0.1:4173/#reader>.
+You can also select Reader from Fictional data. This server assembles the
+mock views in memory and listens on loopback only. A reload clears reader
+choices. Stop it before running `npm --prefix tests/v2 test`.
+
+1. Inspect the first book topic. At 09:00 UTC the two hourly counts are 29 and
+   48. Open the evidence to see the 08:34 bulletin and the sales limitation.
+   Choose Watch, then choose it again to undo.
+2. Choose Earlier. The 08:00 chart only has the two topics with evidence at
+   that cutoff. The book counts are 20 and 29. No later bulletin, choice,
+   brief or interpretation may appear. The earlier fixture is illustrative.
+3. Try Three examples. Distinguish a recurring format, a programme change and
+   an invitation with unknown momentum. The last item has no prior count.
+4. Compare No candidates, Partial and Stale with Current. The original
+   timestamp and SHA-256 stay unchanged. No decision buttons appear for
+   degraded or stale charts. Quiet requires an explicit complete zero result.
+   Unavailable contains no rows.
+5. Under Current, expand Practice a morning brief. Switch between six
+   fictional audiences. Each option has an observation, a dated source, a
+   suggested action, a reason to wait and a follow-up trigger. A source
+   button opens its supporting topic. No brief is sent or stored.
+6. Under /compare select Edition replay. Both columns come from the same
+   fictional packet. Try the impaired examples. No differential is allowed.
+
+The mock publisher accepts at most 20 rows and 128 KiB. It models a commit
+and cache restart with one retained string, a digest and in-process writer
+leases. This is neither a durable database nor a secure receipt. The source
+age limits, 15-minute chart lifetime, one-hour display limit, statuses and
+scores are demonstration inputs. The reader does not validate any live
+identity, score, content truth, service level or permission. Do not confuse
+replaying 30 model cycles with a constrained scanner test.
+
+The comparator checks ten fields through a v1-shaped projection and a reader
+projection of one fictional edition. It does not run the v1 server, scanner
+or Solid client. Original prototype modes remain independent exercises.

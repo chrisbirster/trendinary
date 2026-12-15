@@ -2,7 +2,7 @@
   "name": "trendinary-concept",
   "private": true,
   "scripts": {
-    "test": "node --test phase0.test.mjs",
+    "test": "node --test *.test.mjs",
     "dev": "node serve.mjs"
   }
 }
