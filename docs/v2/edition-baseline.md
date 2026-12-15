@@ -81,3 +81,33 @@ Node 24.22.3 ran the workflow above with module downloads off during tests.
 Bridge tests repeat scanner exercises. These totals are per suite. They do
 not establish live detection quality, restart durability or resource headroom.
 See also the [discovery audit](discovery-audit.md) and [independence fixtures](independence.md).
+
+## Offline release checklist · A through E
+
+[Run 49458275179](https://github.com/chrisbirster/trendinary/actions/runs/49458275179)
+tested baseline `9e6beef6dece596dd5d46c2be6e01dc160c32aad` derived from
+dev `48deb8e43c2b1ce42c2b479dc7162de097427967`. It used the same diagnostic
+pin above, UI and API reference `8bb6f84086fee157b1a067deb5f767a5886d653b`
+and fictional preview `7f8fba6fe073281e48794a8ea496934ebad788fa`.
+Both jobs passed on Ubuntu 24.04 with Go 1.27.5 and Node 24.22.3. Locked
+dependencies and Chromium were prepared separately. No source or account
+traffic was required during the comparisons.
+
+| Check | Observed | Remaining obligation |
+| --- | --- | --- |
+| Publication | Go baseline passed. [Reasons](edition-reasons.md) matched across two runs of 30 cases and 35 rows. | The existing scanner can display a stale comparison. Suppression is only in the proposed explanation. |
+| Evidence | 55 Node checks passed with zero skips, including the Go independence bridge, 14 recovery cases and 19 safety checks. | Review real permissions, ambiguous origins and source availability. |
+| Diagnostic | Four direct Go tests and 77 Node tests passed, zero skips, including both repeated bridges. | No population of real reserves, observable denominator or measured discovery lift. Leave capture off. |
+| [Route checks](edition-routes.md) | Three checks passed, zero skipped. Both Go trees passed seven named tests each. Chromium compared 16 browser entries and two negative cases. | Isolated responses only. No actual site, deployed build identity, credentialed flow, edge rewrite or DNS verification. |
+| [Reader](solid-reader.md) | Typecheck, five projection checks and 15 browser views passed at the pins above. | Future claim comparison uses a separate pin. Keep the component unmounted until application integration is reviewed. |
+| [Resource drill](edition-budget.md) | 30 scans under one CPU and 256 MiB. p95 77.94 ms, peak RSS 35,624 KiB, maximum sampled heap 4,128,288 bytes, 2,790 direct history operations. | Synthetic local input only. No evidence of sustained headroom, live source delays or remote SQL volume. |
+| [Recovery](edition-recovery.md) | Restored and read the original 20 rows in 40.6 ms. The intentionally newer edition was excluded. | Actual stored generations, authorized backups, binaries, schema compatibility and target recovery times remain unverified. |
+| [Correction and rollback](edition-safety.md) | Synthetic cache, removal and rollback boundaries passed. | Confirm effective ownership, tenant isolation, distributed purge and timed service rollback in an approved environment. |
+
+Treat old and new runs separately. The workflow reruns checks at each new
+pin. These counts include overlapping checks. A new run cannot inherit the
+previous outcome, especially after a changed fixture or skipped check.
+The release decision is **hold**. Source references are not rollback binaries.
+No actual migration, database recovery, authenticated traffic, scanner
+activation or production smoke check was performed. Confirm compatibility
+and rehearse rollback before considering any real cutover.

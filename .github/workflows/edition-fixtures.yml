@@ -91,7 +91,7 @@ jobs:
       - name: Check out pinned fictional reader
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 7f8fba6fe073281e48794a8ea496934ebad788fa
+          ref: 0d951bff585abbc4037aa1dcdcde9fbce79f898f
           path: preview
           persist-credentials: false
       - name: Check out pinned v1 for isolated comparison

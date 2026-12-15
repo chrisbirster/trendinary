@@ -81,3 +81,55 @@ test("no percentage on a zero baseline or a missing window", () => {
     assert.match(movement(v.cards[0], true), /Change unknown$/);
   }
 });
+
+function withClaims() {
+  const v = fixture();
+  const [card] = v.cards;
+  const h = 3_600_000;
+  card.notes[0].origin = card.sourceID;
+  card.support = "single";
+  card.windows = [
+    { from: v.cutoff - 2*h, through: v.cutoff - h, count: card.before },
+    { from: v.cutoff - h, through: v.cutoff, count: card.after },
+  ];
+  card.answers = [
+    ["When was it observed?", "The starting time of the trend is unknown."],
+    ["Who took part?", "The number of independent participants is unknown."],
+    ["Why now?", "One note cannot establish the cause."],
+  ].map(([question, text]) => ({ question, text, refs: [card.sourceID] }));
+  return v;
+}
+
+test("accept supplied unknowns, retain null windows and keep the plain projection compatible", () => {
+  const v = withClaims();
+  const [card] = v.cards;
+  card.windows[0].count = card.before = card.movement = null;
+  assert.equal(checkedEdition(v), v);
+  assert.equal(checkedEdition(fixture()).state, "current");
+  assert.equal(checkedEdition({ ...v, state: "degraded" }), undefined);
+});
+
+test("reject partial or misaligned answers, clocks and references without inferring a substitute", () => {
+  for (const edit of [
+    c => { delete c.support; }, c => { c.support = "conflict"; }, c => { delete c.answers; },
+    c => { c.windows[1].through--; }, c => { c.windows[1].from++; }, c => { c.windows[0].count = 0; },
+    c => { c.windows.pop(); }, c => { c.answers.reverse(); }, c => { c.answers[1].text = ""; },
+    c => { c.answers[1].refs = []; }, c => { c.answers[0].refs = ["wrong"]; },
+    c => { c.notes[0].kind = "withdrawn"; }, c => { c.notes[0].observed -= 7_200_000; },
+    c => { c.notes.push({ ...c.notes[0], id: "mirror" }); c.support = "supported"; },
+  ]) {
+    const v = withClaims();
+    edit(v.cards[0]);
+    assert.equal(checkedEdition(v), undefined, String(edit));
+  }
+});
+
+test("a second note cannot replace the exact citation for the observation time", () => {
+  const v = withClaims(), c = v.cards[0];
+  c.support = "supported";
+  c.notes.push({ ...c.notes[0], id: "other", origin: "other", summary: "A different event." });
+  for (const a of c.answers.slice(1)) a.refs.push("other");
+  assert.equal(checkedEdition(v), v);
+  c.answers[0].refs = ["other"];
+  assert.equal(checkedEdition(v), undefined);
+});
