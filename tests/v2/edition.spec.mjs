@@ -205,6 +205,12 @@ test('Full edition · reload the original citation, reject a stale link and rest
   await expect(last).toBeFocused()
   await expect(last).toBeInViewport()
   await expect.poll(async()=>Math.abs((await p.evaluate(()=>scrollY))-before)).toBeLessThan(3)
+  await p.goForward()
+  await expect(view.getByRole('heading',{level:1})).toHaveText('Pocket kites at the checkout')
+  await view.getByRole('link',{name:/Back to chart/}).click()
+  await expect(last).toBeFocused()
+  await expect(last).toBeInViewport()
+  await expect.poll(async()=>Math.abs((await p.evaluate(()=>scrollY))-before)).toBeLessThan(3)
 })
 
 test('Full edition · comparison covers all twenty positions in the same fictional generation',async({page:p})=>{

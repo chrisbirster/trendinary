@@ -132,7 +132,11 @@
     function topicLink(parent,text,cls){
       const link=child(parent,'a',text,cls)
       link.href=path
-      link.onclick=()=>{returnPoint={path,link,y:window.scrollY}}
+      link.onclick=event=>{
+        if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+          returnPoint={path,from:chartPath(),link,y:window.scrollY}
+        }
+      }
     }
     if(current)topicLink(heading,t.name)
     const delta=!current||t.movement==null?'Change unknown':(t.movement>0?'+':'')+t.movement+'%'
@@ -284,7 +288,7 @@
     topicView.replaceChildren()
     const back=child(topicView,'a','← Back to chart')
     back.href=label?path:'#reader'
-    if(returnPoint?.path===location.hash)back.onclick=event=>{
+    if(returnPoint?.path===location.hash&&returnPoint.link.isConnected)back.onclick=event=>{
       event.preventDefault()
       history.back()
     }
@@ -347,11 +351,15 @@
     root.hidden=!active
     document.querySelector('body > header').hidden=active
     document.querySelector('main.wrap').hidden=active
-    if(!active)return
+    if(!active){
+      returnPoint=null
+      return
+    }
     const parts=location.hash.split('/')
     const path=parts.length>=3?parts.slice(0,-2).join('/'):location.hash
     const label=routes.get(path)
     if(!label||parts.length>=3){
+      if(returnPoint?.path!==location.hash)returnPoint=null
       showTopic(path,label,parts.at(-2),parts.at(-1))
       return
     }
@@ -361,11 +369,11 @@
     topicView.replaceChildren()
     menu.value=label
     if(shown!==label)renderEdition()
-    if(previous&&returnPoint?.link.isConnected){
+    // Keep the origin through Back → Forward, but only for this exact chart.
+    if(previous&&returnPoint?.from===path&&returnPoint.link.isConnected){
       returnPoint.link.focus({preventScroll:true})
       window.scrollTo(0,returnPoint.y)
-    }
-    returnPoint=null
+    }else returnPoint=null
   }
   // The older prototype delegates events at document level.
   for(const type of ['click','change','input'])root.addEventListener(type,e=>e.stopPropagation())

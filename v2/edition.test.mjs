@@ -209,9 +209,11 @@ test('staging · reader and comparison use the same immutable fixture, no extern
 // The DOM double makes no claim about layout, focus or accessibility.
 function reader() {
   const elements=new Map()
+  let focused
   function element(tag) {
     return {
-      tag,children:[],dataset:{},attrs:{},value:'',
+      tag,children:[],dataset:{},attrs:{},value:'',isConnected:true,
+      focus(){focused=this},select(){focused=this},scrollIntoView(){},
       append(child){
         this.children.push(child)
         if(child.tag==='option' && this.children.length===1)this.value=child.textContent
@@ -225,11 +227,15 @@ function reader() {
     return elements.get(id)
   }
   const document={createElement:element,getElementById:get,querySelector:get}
-  const location={hash:'#reader'}
+  const location={hash:'#reader',origin:'https://preview.invalid',pathname:'/',search:'?omit'}
   const code=billboardPage().split('<script>').at(-1).split('</script>')[0]
   const history={replaceState(_state,_title,path){location.hash=path}}
-  vm.runInNewContext(code,{location,document,history,window:{addEventListener(){}}},{timeout:1000})
-  return {get,location,select(label){get('rehearsal').value=label;get('rehearsal').onchange()}}
+  const events={}
+  const window={scrollY:101,scrollTo(_x,y){this.scrollY=y},addEventListener(k,fn){events[k]=fn}}
+  vm.runInNewContext(code,{location,document,history,window},{timeout:1000})
+  return {get,location,focus:()=>focused,window,
+    browse(hash){location.hash=hash;events.hashchange()},
+    select(label){get('rehearsal').value=label;get('rehearsal').onchange()}}
 }
 test('reader · generated handlers isolate decisions and preserve the exact dated fallback',()=>{
   const {get,select}=reader()
@@ -450,4 +456,38 @@ test('full chart · search preserves source links and rank, shorter replay drops
   assert.equal(get('edition-cards').children.length,3)
   select('Partial')
   assert.equal(get('edition-cards').children[0].children[1].children[1].children.length,0)
+})
+
+test('full chart · all 20 detail pages focus the cited record and share only their pinned public route',async()=>{
+  const {get,focus,window,browse,select}=reader()
+  const all=n=>[n,...n.children.flatMap(all)]
+  const detail=get('topic-view')
+  select('Twenty topics')
+  const views=scenarios(),full=views['Twenty topics']
+  for(const [i,card] of get('edition-cards').children.entries()){
+    const t=full.cards[i]
+    const target=all(card).find(n=>n.className==='citation')
+    target.onclick({})
+    browse(target.href)
+    assert.equal(detail.hidden,false)
+    assert.equal(focus().textContent,t.name)
+    const controls=all(detail)
+    controls.find(n=>n.className==='link').onclick()
+    assert.equal(focus().dataset.source,t.sourceID)
+    assert.equal(focus().children[1].textContent,t.reason)
+    await controls.find(n=>n.textContent==='Copy link').onclick()
+    assert.equal(focus().value,'https://preview.invalid/'+target.href)
+    for(let visit=0;visit<2;visit++){
+      if(visit)browse(target.href)
+      browse('#reader/top-20')
+      assert.equal(focus(),target)
+      assert.equal(window.scrollY,101)
+    }
+  }
+  for(const wrong of ['#reader/top-20/pocket-kites/'+views.Current.digest,'#reader/partial/wrap/'+views.Current.digest,
+    '#reader/not-a-replay','#reader/top-20/missing/'+full.digest]){
+    browse(wrong)
+    assert.ok(all(detail).some(n=>n.textContent==='Topic unavailable'))
+    assert.ok(!all(detail).some(n=>n.className==='proof'||n.tag==='button'))
+  }
 })
