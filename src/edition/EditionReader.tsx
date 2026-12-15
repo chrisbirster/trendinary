@@ -21,7 +21,7 @@ function EditionRow(props: { card: Card; digest: string; current: boolean }) {
       <p data-reason="">{card().reason}</p>
       <details>
         <summary {...sx(styles.eyebrow)}>Source · {source().title}</summary>
-        <div id={target()} tabIndex={-1} data-source={source().id}>
+        <div id={target()} tabindex={-1} data-source={source().id}>
           <h3 {...sx(styles.trendName)}>{source().title} · {date(source().observed)}</h3>
           <p>{source().summary}</p>
         </div>
@@ -57,7 +57,7 @@ export function EditionReader(props: { edition: Edition }) {
             <Show when={view().cards.length > 0}>
               <label>
                 Find a topic{" "}
-                <input type="search" value={query()} maxLength={80}
+                <input type="search" value={query()} maxlength={80}
                   style={{ width: "min(100%, 16rem)" }}
                   onInput={(event) => setQuery(event.currentTarget.value)} />
               </label>

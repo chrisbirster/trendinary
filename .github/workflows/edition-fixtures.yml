@@ -6,6 +6,7 @@ on:
       - .github/workflows/edition-fixtures.yml
       - internal/scanner/edition*_test.go
       - scripts/edition-*
+      - internal/httpapi/edition_routes_test.go
       - src/edition/**
       - tests/edition/**
       - scripts/source-ledger*.mjs
@@ -30,6 +31,12 @@ jobs:
           ref: d03ec144de1df69211ec31748e72db1b55df9a95
           path: diagnostic
           persist-credentials: false
+      - name: Check out pinned v1 for isolated comparison
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8bb6f84086fee157b1a067deb5f767a5886d653b
+          path: release-reference
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -51,7 +58,7 @@ jobs:
           go version
           node --version
           test -z "$(gofmt -l internal/scanner/edition_independence_test.go)"
-          node --test --test-reporter=tap scripts/source-ledger.test.mjs scripts/independence.test.mjs scripts/independence-control.test.mjs scripts/discovery-audit.test.mjs scripts/edition-recovery.test.mjs | tee "$RUNNER_TEMP/evidence.tap"
+          node --test --test-reporter=tap scripts/source-ledger.test.mjs scripts/independence.test.mjs scripts/independence-control.test.mjs scripts/discovery-audit.test.mjs scripts/edition-recovery.test.mjs scripts/edition-safety.test.mjs | tee "$RUNNER_TEMP/evidence.tap"
           grep -qx '# skipped 0' "$RUNNER_TEMP/evidence.tap"
           test -z "$(gofmt -l internal/scanner/edition_baseline_test.go)"
           go test -count=1 -v -run '^TestEditionBaseline$' ./internal/scanner | tee "$RUNNER_TEMP/baseline.log"
@@ -60,6 +67,10 @@ jobs:
           go test -count=1 -v -run '^TestEditionReasons$' ./internal/scanner | tee "$RUNNER_TEMP/reasons.log"
           grep -q '^--- PASS: TestEditionReasons ' "$RUNNER_TEMP/reasons.log"
           test -z "$(gofmt -l internal/scanner/edition_reasons_test.go)"
+          gofmt -d internal/httpapi/edition_routes_test.go
+          node --test --test-reporter=tap scripts/edition-routes.test.mjs | tee "$RUNNER_TEMP/http.tap"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/http.tap"
+          test -z "$(gofmt -l internal/httpapi/edition_routes_test.go)"
           gofmt -d internal/scanner/edition_budget_test.go
           bash scripts/edition-budget.sh
           test -z "$(gofmt -l internal/scanner/edition_budget_test.go)"
@@ -83,15 +94,29 @@ jobs:
           ref: 7f8fba6fe073281e48794a8ea496934ebad788fa
           path: preview
           persist-credentials: false
+      - name: Check out pinned v1 for isolated comparison
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8bb6f84086fee157b1a067deb5f767a5886d653b
+          path: release-reference
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Prepare locked web dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
+          npm --prefix release-reference ci --ignore-scripts --no-audit --no-fund
           npm run test:e2e:install
       - name: Verify the isolated component against the preview
         run: |
           npm run typecheck
           node --test tests/edition/projection.test.mjs
           node tests/edition/verify.mjs preview/v2/edition-fixtures.mjs
+
+      - name: Compare both unmodified application routers on intercepted fixture responses
+        if: success() || failure()
+        run: |
+          npm run build:web
+          npm --prefix release-reference run build:web
+          node scripts/edition-routes-browser.mjs
