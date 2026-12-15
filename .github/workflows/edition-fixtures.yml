@@ -1,0 +1,56 @@
+name: Offline edition fixtures
+on:
+  push:
+    branches: [rebuild/v2-edition-baseline]
+    paths:
+      - .github/workflows/edition-fixtures.yml
+      - internal/scanner/edition_baseline_test.go
+      - scripts/source-ledger*.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  scanner:
+    if: github.repository == 'chrisbirster/trendinary'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check out the separate diagnostic control
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d03ec144de1df69211ec31748e72db1b55df9a95
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: go.sum
+      - name: Exercise both scanner revisions with cached modules and synthetic inputs
+        env:
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
+          GOTOOLCHAIN: local
+          GOFLAGS: -mod=readonly
+          RUN_SCANNER_FIXTURE: '1'
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git -C diagnostic rev-parse HEAD
+          go version
+          node --version
+          node --test scripts/source-ledger.test.mjs
+          test -z "$(gofmt -l internal/scanner/edition_baseline_test.go)"
+          go test -count=1 -v -run '^TestEditionBaseline$' ./internal/scanner | tee "$RUNNER_TEMP/baseline.log"
+          grep -q '^--- PASS: TestEditionBaseline ' "$RUNNER_TEMP/baseline.log"
+          cd diagnostic
+          go test -count=1 -v -run '^Test(SelectionDiagnosticParity|CaptureProbe(Parity|Skips|Bounds))$' ./internal/scanner | tee "$RUNNER_TEMP/scanner.log"
+          test "$(grep -c '^--- PASS: Test' "$RUNNER_TEMP/scanner.log")" = 4
+          node --test --test-reporter=tap scripts/near-miss.test.mjs scripts/peep-adapter.test.mjs scripts/peep-capture.test.mjs scripts/peep-reservations.test.mjs scripts/peep-shadow.test.mjs scripts/selection-diagnostic.test.mjs | tee "$RUNNER_TEMP/diagnostic.tap"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/diagnostic.tap"
