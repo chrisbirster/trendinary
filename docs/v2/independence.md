@@ -34,14 +34,31 @@ is null when lineage, control disposition, timing, review or a contributing
 actor is unresolved. Inspect `missingActors` and `unresolved` separately.
 Even complete fixture counts describe the sample only.
 
-## Control still required
+## Go control on the same synthetic rows
 
-The [Go scanner](../../internal/scanner/v2.go) uses its existing deduplication
-and discovery noise filter. This offline exercise supplies fictional control
-dispositions and opaque comparison fingerprints. Suppressed rows cannot add
-breadth. A fingerprint collision by itself neither confirms nor erases an
-original. The test does not reproduce Go fingerprint generation or run the
-scanner. 03.2.01 remains open until a pinned Go control is run on the same
-permitted input and its results are reconciled. No representative source
-observations, completeness guarantees, reviewer agreement, coverage estimates,
-growth rates or early-discovery claims follow from these tests.
+The original eight Node cases supply fictional control dispositions. A separate
+bridge exercises the repository's Go deduplication, fixed-clock noise filter,
+provenance digests and independent evidence reducer. Use cached modules only.
+
+```sh
+RUN_SCANNER_FIXTURE=1 node --test scripts/independence-control.test.mjs
+```
+
+The Go test streams only synthetic ordinals, shape, keep decisions, existing
+content digests and control totals to the Node process. The bridge checks
+row counts and order before applying separate scripted relation labels.
+The CI run requires the named Go test to pass and zero Node skips. Without
+the opt-in the bridge is explicitly skipped.
+
+| Fixture | Input | Kept by noise filter | Go evidence items | Scripted contributors |
+| --- | ---: | ---: | ---: | ---: |
+| Syndicated across domains | 101 | 101 | 1 | 1 |
+| Same domain | 4 | 3 | 1 | 1 |
+| Original, adaptation and response | 3 | 3 | 3 | 3 |
+| Two explicitly separate originals sharing text | 2 | 2 | 1 | 2 |
+
+These are expected fixture values. Go collapses identical content in the
+last case. Separate scripted roots explain the difference. This does not prove
+that real identical posts are independent or justify changing the scanner.
+All examples use fictional web sources. Live source behavior, adjudication,
+unobserved authors and other platforms remain unverified.

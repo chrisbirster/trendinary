@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/edition-fixtures.yml
       - internal/scanner/edition_baseline_test.go
+      - internal/scanner/edition_independence_test.go
       - scripts/source-ledger*.mjs
       - scripts/independence*.mjs
       - scripts/discovery-audit*.mjs
@@ -47,7 +48,8 @@ jobs:
           git -C diagnostic rev-parse HEAD
           go version
           node --version
-          node --test --test-reporter=tap scripts/source-ledger.test.mjs scripts/independence.test.mjs scripts/discovery-audit.test.mjs | tee "$RUNNER_TEMP/evidence.tap"
+          test -z "$(gofmt -l internal/scanner/edition_independence_test.go)"
+          node --test --test-reporter=tap scripts/source-ledger.test.mjs scripts/independence.test.mjs scripts/independence-control.test.mjs scripts/discovery-audit.test.mjs | tee "$RUNNER_TEMP/evidence.tap"
           grep -qx '# skipped 0' "$RUNNER_TEMP/evidence.tap"
           test -z "$(gofmt -l internal/scanner/edition_baseline_test.go)"
           go test -count=1 -v -run '^TestEditionBaseline$' ./internal/scanner | tee "$RUNNER_TEMP/baseline.log"
