@@ -6,6 +6,9 @@
 #reader label{flex-wrap:wrap}
 #reader .topline{font:650 13px ui-monospace,monospace;color:var(--blue)}
 #reader .stamp{margin:8px 0;color:var(--muted)}
+#reader #rehearsal{max-width:100%}
+#reader #gap{margin-bottom:16px}
+#reader #gap p{margin:8px 0}
 #reader .state{padding:10px 14px;border-radius:10px;color:#115a4a;background:#e0f4eb;margin:14px 0 18px}
 #reader .state[data-warning=true]{background:#fff1dc;color:#794416}
 #reader .card{padding:22px;display:grid;grid-template-columns:44px 1fr;gap:8px;margin:12px 0}
@@ -53,6 +56,11 @@
   </div>
   <p id="as-of" class="stamp"></p>
   <div class="state" id="edition-state" role="status"></div>
+  <div id="gap" hidden>
+    <p id="gap-clocks"></p>
+    <p id="gap-counts" class="limit"></p>
+    <button id="recover">Show recovery at 09:00 UTC</button>
+  </div>
   <div id="first-moves" role="group" aria-label="Jump to a topic"></div>
   <details id="brief" class="panel">
     <summary>Practice a morning brief · six fictional brands</summary>
@@ -87,11 +95,12 @@
     const body=child(item,'div','')
     child(body,'div',t.category.toUpperCase(),'tag')
     child(body,'h2',t.name)
-    const delta=t.movement==null?'Change unknown':(t.movement>0?'+':'')+t.movement+'%'
+    const current=view.state==='current'
+    const delta=!current||t.movement==null?'Change unknown':(t.movement>0?'+':'')+t.movement+'%'
     if(t.rank<=3){
       const jump=child(get('first-moves'),'button','')
       child(jump,'span',t.rank+'. '+t.name)
-      child(jump,'strong',t.movement==null?'Unknown':delta)
+      child(jump,'strong',!current||t.movement==null?'Unknown':delta)
       jump.onclick=()=>{
         const source=body.querySelector('details')
         source.open=true
@@ -99,8 +108,9 @@
         item.scrollIntoView({block:'start'})
       }
     }
-    child(body,'div',(t.before??'Unknown')+' → '+(t.after??'Unknown')+' hourly mentions · '+delta,
+    if(current)child(body,'div',(t.before??'Unknown')+' → '+(t.after??'Unknown')+' hourly mentions · '+delta,
       'counts '+(t.movement===null?'limit':t.movement<0?'down':'up'))
+    else child(body,'div','Last published position · Change unknown','counts limit')
     child(body,'p',t.reason)
     const proof=child(body,'details','')
     child(proof,'summary','View evidence · '+t.notes.map(n=>n.title).join(' + '))
@@ -169,12 +179,20 @@
   brand.onchange=renderBrief
   function renderEdition(){
     const view=states[menu.value]
+    const minutes=Math.floor((view.now-view.cutoff)/60000)
     get('as-of').textContent=view.cutoff ? '12 Jun 2026 · Evidence through '+time(view.cutoff)+
-      ' · '+view.cards.length+' topics' : '12 Jun 2026 · No chart available'
+      ' · '+(minutes?minutes+' min ago':'<1 min ago')+' in replay · '+view.cards.length+' topics' : '12 Jun 2026 · No chart available'
     const status=get('edition-state')
     status.dataset.warning=String(!['current','quiet'].includes(view.state))
     const label={current:'Current',degraded:'Coverage gap',quiet:'Verified quiet',stale:'Stale',unavailable:'Unavailable'}
     status.textContent=label[view.state]+' · '+view.message
+    const m=view.metrics
+    get('gap').hidden=!m
+    get('gap-clocks').textContent=m?'Missing interval after '+time(m.through)+' through '+time(view.now)+
+      '. Last attempt '+time(m.lastAttempt)+' · Last successful check '+time(m.lastComplete)+
+      ' · Newest observation '+time(m.newest)+'.':''
+    get('gap-counts').textContent=m?'Records in this check · Accepted '+(m.accepted??'unknown')+
+      ' · Rejected '+(m.rejected??'unknown')+'. Audience activity is unknown.':''
     get('fingerprint').textContent=view.digest ? 'Published at '+time(view.published)+' · '+view.generation+
       ' · SHA-256 '+view.digest : 'No retained edition.'
     list.replaceChildren()
@@ -185,6 +203,11 @@
   }
   for(const label of Object.keys(states))child(menu,'option',label)
   menu.onchange=renderEdition
+  get('recover').onclick=()=>{
+    menu.value='Current'
+    renderEdition()
+    menu.focus()
+  }
   function route(){
     const active=location.hash==='#reader'
     root.hidden=!active

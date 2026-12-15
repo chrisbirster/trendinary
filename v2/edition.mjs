@@ -151,5 +151,12 @@ export function publisher() {
       : p.zeroEligible ? 'quiet' : 'current'
     return {state,edition:cache,gaps,canAlert:state==='current'}
   }
-  return {begin,finish,read,attempt:()=>lastAttempt,restart(){cache=null}}
+  function restart() {
+    // Neither a cached projection nor an outstanding lease survives restart.
+    // An interrupted attempt cannot qualify the last publication for alerts.
+    if(latest)lastAttempt=Object.freeze({lease:latest,result:'interrupted'})
+    latest=null
+    cache=null
+  }
+  return {begin,finish,read,attempt:()=>lastAttempt,restart}
 }

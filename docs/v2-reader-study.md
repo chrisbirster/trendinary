@@ -64,3 +64,24 @@ The test-only functions in `tests/v2/decision-evidence.mjs` rehearse the
 denominators on anonymous fictional slots. They do not verify the truth of
 labels, identity, payment, consent or approvals. They are excluded from the
 staged site. Test with `node --test tests/v2/decision-evidence.test.mjs`.
+
+## Dated fallback rehearsal · 02.3, 05.3 and 16.2
+
+Under Replay, compare Earlier with Scheduled pause, Timeout, Rate limit,
+Invalid response, Empty response and Stale response. The fixed clock moves
+from 08:00 to 08:02 UTC. The published cutoff and digest stay at the earlier
+edition. Look for the source family, the missing interval and the last
+successful check. A scheduled pause has no new request. Empty input has no
+coverage marker. It does not qualify as a verified quiet chart.
+
+The counters are synthetic check outcomes. One invalid record or an empty
+reply can have a known count. Other unreported counts remain unknown. The
+panel never uses a response count to measure the audience. Movement and
+decisions are suppressed until a complete publication. Select Show recovery
+to move to the 09:00 UTC edition. No intermediate coverage is inferred.
+
+Run `node --test v2/edition.test.mjs` from the repository root. Each outage
+is followed by a simulated restart and a full successful publication. A
+separate test fences unfinished writers on restart, even when an identical
+writer retries the same slot. No real telemetry, database restart, cross-process
+lock, durability, alert delivery or production recovery has been verified.

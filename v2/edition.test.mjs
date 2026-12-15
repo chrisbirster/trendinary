@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import vm from 'node:vm'
 import {practiceBriefs} from './briefs.mjs'
 import {publisher,policy,readEdition,controlBytes} from './edition.mjs'
-import {cutoff,fixture,submit,pairedView,scenarios,billboardPage,inline,original} from './edition-fixtures.mjs'
+import {cutoff,fixture,submit,replayOutage,pairedView,scenarios,billboardPage,inline,original} from './edition-fixtures.mjs'
 import {comparisonPage} from './compare.mjs'
 
 function chart(size) {
@@ -175,7 +175,7 @@ test('reader · keep gaps unknown and suppress a mirror without losing the origi
 
 test('reader · same cutoff across visible statements, limits, citations and comparison payloads',()=>{
   const states=scenarios()
-  assert.deepEqual(Object.values(states).map(s=>s.state),['current','current','current','quiet','degraded','degraded','stale','unavailable'])
+  assert.deepEqual(Object.values(states).map(s=>s.state),['current','current','current','quiet','degraded','degraded','stale','unavailable',...Array(6).fill('degraded')])
   assert.equal(states.Current.cards[0].movement,66)
   assert.equal(states.Earlier.cards[0].movement,45)
   assert.match(JSON.stringify(states.Current.cards[0]),/Library bulletin/)
@@ -328,4 +328,68 @@ test('reader · a reordered note array cannot move a saved decision to a differe
   const first=readEdition(store.read(p.published).edition.packet).cards[0]
   assert.notEqual(first.notes.at(-1).id,first.sourceID)
   assert.equal(first.notes.find(n=>n.id===first.sourceID).title,'Library bulletin')
+})
+
+test('edition · restart invalidates even a matching pre-restart lease, preserving only the prior commit',()=>{
+  for(const prior of [false,true]){
+    const store=publisher(),a=fixture(cutoff-3600000),b=fixture()
+    if(prior)assert.equal(submit(store,a),'published')
+    const previous=store.read(a.published).edition
+    const begin=()=>store.begin(b.slot,b.writer,b.attempt)
+    const old=begin()
+    store.restart()
+    assert.equal(store.attempt().result,'interrupted')
+    const pending=store.read(a.published+120000)
+    assert.deepEqual(pending.edition,previous)
+    assert.equal(pending.state,prior?'degraded':'unavailable')
+    assert.equal(pending.canAlert,false)
+    const bytes=JSON.stringify(b)
+    assert.equal(store.finish(old,bytes,b.published),'fenced')
+    const fresh=begin()
+    assert.equal(store.finish(old,bytes,b.published),'fenced')
+    assert.equal(store.finish(fresh,bytes,b.published),'published')
+    assert.equal(store.finish(fresh,bytes,b.published),'fenced')
+    assert.equal(store.read(b.published).edition.packet.cutoff,b.cutoff)
+  }
+})
+
+test('coverage · six distinct gaps keep the last complete generation until a full recovery',()=>{
+  const views=scenarios()
+  const labels=['Scheduled pause','Timeout','Rate limit','Invalid response','Empty response','Stale response']
+  assert.throws(()=>replayOutage('Unrecognized'),RangeError)
+  for(const label of labels){
+    const {now,metrics:m,fallback,recovered}=replayOutage(label)
+    const view=views[label]
+    assert.equal(view.digest,views.Earlier.digest)
+    assert.equal(view.comparison.result,'incomparable')
+    assert.equal(fallback.canAlert,false)
+    assert.equal(fallback.state,'degraded')
+    assert.equal(m.through,views.Earlier.cutoff)
+    assert.equal(now-m.through,120000)
+    assert.equal(m.lastAttempt,label==='Scheduled pause'?m.lastComplete:now)
+    assert.ok(m.newest<=m.through)
+    assert.equal(m.accepted,label==='Empty response'?0:null)
+    assert.equal(m.rejected,label==='Invalid response'?1:label==='Empty response'?0:null)
+    assert.equal(recovered.state,'current')
+    assert.equal(recovered.edition.digest,views.Current.digest)
+    assert.notEqual(recovered.edition.digest,view.digest)
+    assert.ok(recovered.edition.packet.coverage[m.source].through>now)
+  }
+})
+
+test('reader · impaired windows never show a percentage or treat missing volume as zero',()=>{
+  const {get,select}=reader()
+  for(const [label,v] of Object.entries(scenarios())){
+    if(!['degraded','stale'].includes(v.state))continue
+    select(label)
+    assert.equal(get('gap').hidden,!v.metrics)
+    assert.doesNotMatch(JSON.stringify(get('first-moves')),/%/)
+    for(const item of get('edition-cards').children){
+      assert.equal(item.children[1].children[2].textContent,'Last published position · Change unknown')
+    }
+    if(v.metrics)assert.match(get('gap-counts').textContent,/Audience activity is unknown/)
+  }
+  select('Current')
+  assert.equal(get('gap-clocks').textContent,'')
+  assert.equal(get('gap-counts').textContent,'')
 })

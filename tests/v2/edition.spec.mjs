@@ -120,3 +120,27 @@ test('Preview routes · opening the review link and reloading must never show th
   await p.reload()
   await expect(p.getByRole('heading',{name:'Compare charts',exact:true})).toBeVisible()
 })
+
+test('Coverage · missing intervals suppress change, then a complete edition restores decisions',async({page:p})=>{
+  await p.goto('/#reader')
+  const menu=p.locator('#rehearsal'),stamp=p.locator('#fingerprint')
+  const current=await stamp.textContent()
+  await menu.selectOption({label:'Earlier'})
+  const earlier=await stamp.textContent()
+  for(const label of ['Scheduled pause','Timeout','Rate limit','Invalid response','Empty response','Stale response']){
+    await menu.selectOption({label})
+    await expect(stamp).toHaveText(earlier)
+    await expect(p.locator('#gap-clocks')).toContainText('08:00 UTC through 08:02 UTC')
+    await expect(p.locator('#gap-counts')).toContainText('Audience activity is unknown')
+    await expect(p.locator('#edition-cards .counts').first()).toContainText('Change unknown')
+    await expect(p.locator('#edition-cards button')).toHaveCount(0)
+    await expect(p.locator('#brief')).toBeHidden()
+    expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  }
+  await p.locator('#recover').click()
+  await expect(menu).toBeFocused()
+  await expect(stamp).toHaveText(current)
+  await expect(p.locator('#gap')).toBeHidden()
+  await expect(p.locator('#edition-cards .counts').first()).toContainText('+66%')
+  await expect(p.getByRole('button',{name:'Pitch',exact:true})).toHaveCount(6)
+})
