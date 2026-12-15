@@ -87,3 +87,14 @@ test('review registry · unique pinned checks, known features and explicit expec
     assert.ok(r.steps.length>=2&&r.steps.every(([step,result])=>step&&result))
   }
 })
+
+test('review · current work has pinned local walkthroughs alongside earlier check keys',async()=>{
+  const {reviews}=await import('./reviews.mjs')
+  const previous=['04.1-05.3-10380da','17.3-04.1-d03ec14','54-813d8b4','55-5430a1b',
+    '04.1-d03ec14','05.1-10380da']
+  for(const marker of previous)assert.ok(reviews.some(r=>r.key.startsWith(marker)))
+  for(const path of ['/#reader','/compare','/features#05.1'])
+    assert.ok(reviews.some(r=>r.link===path && r.steps.length>=3))
+  assert.ok(reviews.some(r=>r.steps.some(([s])=>s.includes('TestEditionBaseline'))))
+  assert.ok(reviews.some(r=>r.steps.some(([s])=>s.includes('source-ledger.test.mjs'))))
+})

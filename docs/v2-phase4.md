@@ -6,6 +6,25 @@ Every feature starts pending. Filter by epic or decision, inspect the criterion 
 
 The register, including tasks, is public. This is a personal checklist without accounts or shared writes. Decisions and notes live in this browser on this origin. Site data clearing or a private session can erase them. Export JSON periodically and before updates. Restore replaces the local set after confirmation. Versions cover criteria, tasks and other register fields. A mismatched saved review fails closed to a temporary session. Restore rejects incompatible backups. Do not enter secrets. Approval does not change deployment, GitHub, backlog status or evidence requirements.
 
+## Revised branch behavior
+
+The original instructions above describe the previous review version. In the
+isolated edition preview, run the loopback server and open /features#05.1.
+Review order can filter the original register to A–D, to one package or to
+the complete proposed sequence. The register itself is unchanged.
+
+Export a backup first. An older well-formed hash reopens that feature only.
+The prior decision and note remain archived under Decision history. Import
+checks the entire packet before replacement, preserves earlier local history
+and requires confirmation. Incompatible data or a concurrent change can put
+the tab in temporary mode. Export immediately and verify the backup in a
+separate profile. Local history is not a shared database.
+
+The added revision checks cover the first-minute reader, edition failures,
+review history, the scanner baseline, source ledger and a fictional buyer
+rehearsal. Branch checks and PR decisions stay separate. Recheck the actual
+GitHub revision before acting. No deployment or pilot follows from a click.
+
 ## Chart comparison
 
 v2/snapshot.mjs accepts response strings in memory only. inspectChart returns an aggregate count or validation reason. compareCharts requires separate trusted generation, complete flag and UTC cutoff in epoch milliseconds for each side, plus an explicit evaluation clock and maximum age. Compare ordered slug, rank, name, category, score, change, status, confidence tier, reason and started. Only counts, positions and changed field names leave the comparator. Neither source details nor personal data are returned. This is a projection check, not complete API, UI or scanner parity. No fixture supplies proof about real discovery.
