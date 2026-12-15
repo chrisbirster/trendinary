@@ -134,3 +134,11 @@ test('review · release evidence covers exactly 25 features without deciding any
   assert.doesNotMatch(featurePage(),/\/\*EVIDENCE\*\//)
   assert.ok(reviews.some(r=>r.link==='/#reader/evidence-review'&&r.ids.includes('06.1')))
 })
+
+test('review · the buyer and Solid walkthroughs are pinned independently of earlier rehearsals',async()=>{
+  const {reviews}=await import('./reviews.mjs')
+  const matching=reviews.filter(r=>r.steps.some(([step])=>step.includes('buyer-rehearsal.test.mjs')||step.includes('Matched 60 answers')))
+  assert.equal(matching.length,2)
+  assert.notEqual(matching[0].head,matching[1].head)
+  assert.ok(matching.every(r=>r.link?.startsWith('https://github.com/chrisbirster/trendinary/')))
+})

@@ -1,5 +1,7 @@
 // Add new revisions as new records. Never reuse a key for a different head.
 const repo='https://github.com/chrisbirster/trendinary'
+const buyer='d582377f19986259d9035bd20d112931c9b48d85'
+const citedReader='d10a489188b8a6c59121e5d67178ed2a652b5e22'
 const claims='0d951bff585abbc4037aa1dcdcde9fbce79f898f'
 const control='9e6beef6dece596dd5d46c2be6e01dc160c32aad'
 const offlineRun=repo+'/actions/runs/49458275179'
@@ -176,5 +178,20 @@ export const reviews=[
     steps:[
       ['In the scanner job, search for Matched 33. Check the reference revision against 8bb6f84.','Both Go checkouts pass seven named tests. The ordered results match on 33 operations across 31 paths.'],
       ['In the reader job inspect both Chromium checks.','The isolated component matches 15 fictional views. Both application builds agree on 16 entries plus missing trend and denied inbox after direct entry and reload.']
+    ]},
+  {title:'Study · verify the weekly count and 48-hour follow-up',head:buyer,ids:['01.1','01.2','01.3','01.4','10.1'],
+    status:'Invented examples only. No customer data or purchase flows are connected.',
+    link:repo+'/blob/'+buyer+'/docs/v2-reader-study.md',label:'Read the rehearsal guide',
+    steps:[
+      ['Run node --test tests/v2/decision-evidence.test.mjs tests/v2/buyer-rehearsal.test.mjs with Node 24.','Ten checks pass. The first five leads are included once among 15. Prompted agreement is excluded.'],
+      ['Inspect the weekly outcomes example. Check the second topic, inactive slots and the next week.','Four of six teams report help in the exercise. Five team and topic combinations qualify in week one and four in week two. Unknown outcomes stay separate.'],
+      ['Inspect the watches and passes example, then the wrong-citation case.','A justified pass can still help without counting as a pitch. A mismatched citation rejects the rehearsal. No real demand is measured.']
+    ]},
+  {title:'Reader · compare 60 answers and their sources',head:citedReader,ids:['05.2','06.1','08.1','16.1'],
+    status:'The Solid component runs only in an offline test. The preview uses the same fictional answers.',
+    link:repo+'/actions/runs/49459086710',label:'Inspect the comparison run',
+    steps:[
+      ['In the reader job expand Verify the isolated component against the preview. Inspect the type check and projection tests.','The type check succeeds and eight tests pass. Incomplete answers and a wrong observation citation are rejected.'],
+      ['Find Matched 60 answers and the final 15-scenario result.','Both readers agree on all 20 topic pages, 40 hourly windows and the citation targets. Keyboard selection focuses the original source.']
     ]}
 ].map(r=>({...r,key:(r.pr||r.ids.join('-'))+'-'+r.head,url:repo+'/commit/'+r.head,prUrl:r.pr?repo+'/pull/'+r.pr:null}))
