@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-15",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-15T13:05:32Z",
+  "observations": [
+    {
+      "topic": "Adéla Nicole Kidman dance",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://on4t.com/blog/what-is-the-nicole-kidman-dance-on-tiktok-how-to-do-adelas-viral-routine",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Ohio pot roast with cranberry sauce",
+      "category": "FOOD",
+      "evidence_url": "https://www.today.com/food/trends/ohio-pot-roast-cranberry-sauce-bog-roast-viral-recipe-rcna613571",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Chess larper meme",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-the-internet-today",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Black-and-white Christmas lights portrait edit",
+      "category": "SEASONAL",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-viral-black-and-white-photo-trend",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Snowport cheese-wheel pasta debate",
+      "category": "FOOD",
+      "evidence_url": "https://people.com/boston-restaurant-speaks-out-after-video-showed-it-using-jarred-sauce-12361217",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
