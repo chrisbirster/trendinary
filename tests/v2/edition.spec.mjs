@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {reviews} from '../../v2/reviews.mjs'
 
 test('Edition · source in one action, no hindsight, private actions scoped by cutoff',async({page:p})=>{
   const errors=[]
@@ -14,7 +15,7 @@ test('Edition · source in one action, no hindsight, private actions scoped by c
   await expect(first.getByText(/Sales and checkout rates are unknown/)).toBeVisible()
   await first.getByRole('button',{name:'Pitch'}).click()
   await expect(first).toContainText('Outcome unknown')
-  const menu=p.getByLabel('Replay',{exact:true})
+  const menu=p.locator('#rehearsal')
   await menu.selectOption({label:'Earlier'})
   await expect(cards).toHaveCount(2)
   await expect(first).toContainText('20 → 29 hourly mentions · +45%')
@@ -31,7 +32,7 @@ test('Edition · source in one action, no hindsight, private actions scoped by c
 
 test('Edition · impaired coverage preserves the last date, quiet and unavailable stay distinct',async({page:p})=>{
   await p.goto('/#reader')
-  const menu=p.getByLabel('Replay',{exact:true}),state=p.locator('#edition-state')
+  const menu=p.locator('#rehearsal'),state=p.locator('#edition-state')
   const digest=await p.locator('#fingerprint').textContent()
   for(const name of ['No candidates','Partial','Stale']){
     await menu.selectOption({label:name})
@@ -102,4 +103,20 @@ test('Edition · reader opens from the original demo and returns to the Billboar
   await expect(p.locator('main.wrap h1')).toHaveText('The Billboard')
   await expect(p.locator('main.wrap')).toBeVisible()
   await expect(p.locator('[data-id]')).toHaveCount(6)
+})
+
+test('Preview routes · opening the review link and reloading must never show the Billboard',async({page:p})=>{
+  await p.goto('/#reader')
+  await p.getByRole('link',{name:'Review',exact:true}).click()
+  await expect(p).toHaveURL(/\/features#05\.1$/)
+  await p.reload()
+  await expect(p.getByRole('heading',{name:'Feature acceptance',exact:true})).toBeVisible()
+  await expect(p.locator('#meta')).toContainText('05.1')
+  await expect(p.locator('#choose option')).toHaveCount(reviews.length)
+  await expect(p.locator('#guide')).toContainText('Inspect the change',{ignoreCase:true})
+  await p.locator('#order').selectOption('first')
+  await expect(p.locator('#count')).toHaveText('22 matching features · 126 tasks')
+  await p.getByRole('link',{name:'Compare charts',exact:true}).click()
+  await p.reload()
+  await expect(p.getByRole('heading',{name:'Compare charts',exact:true})).toBeVisible()
 })
