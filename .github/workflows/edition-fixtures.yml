@@ -6,6 +6,8 @@ on:
       - .github/workflows/edition-fixtures.yml
       - internal/scanner/edition*_test.go
       - scripts/edition-*
+      - src/edition/**
+      - tests/edition/**
       - scripts/source-ledger*.mjs
       - scripts/independence*.mjs
       - scripts/discovery-audit*.mjs
@@ -49,7 +51,7 @@ jobs:
           go version
           node --version
           test -z "$(gofmt -l internal/scanner/edition_independence_test.go)"
-          node --test --test-reporter=tap scripts/source-ledger.test.mjs scripts/independence.test.mjs scripts/independence-control.test.mjs scripts/discovery-audit.test.mjs | tee "$RUNNER_TEMP/evidence.tap"
+          node --test --test-reporter=tap scripts/source-ledger.test.mjs scripts/independence.test.mjs scripts/independence-control.test.mjs scripts/discovery-audit.test.mjs scripts/edition-recovery.test.mjs | tee "$RUNNER_TEMP/evidence.tap"
           grep -qx '# skipped 0' "$RUNNER_TEMP/evidence.tap"
           test -z "$(gofmt -l internal/scanner/edition_baseline_test.go)"
           go test -count=1 -v -run '^TestEditionBaseline$' ./internal/scanner | tee "$RUNNER_TEMP/baseline.log"
@@ -58,8 +60,38 @@ jobs:
           go test -count=1 -v -run '^TestEditionReasons$' ./internal/scanner | tee "$RUNNER_TEMP/reasons.log"
           grep -q '^--- PASS: TestEditionReasons ' "$RUNNER_TEMP/reasons.log"
           test -z "$(gofmt -l internal/scanner/edition_reasons_test.go)"
+          gofmt -d internal/scanner/edition_budget_test.go
+          bash scripts/edition-budget.sh
+          test -z "$(gofmt -l internal/scanner/edition_budget_test.go)"
           cd diagnostic
           go test -count=1 -v -run '^Test(SelectionDiagnosticParity|CaptureProbe(Parity|Skips|Bounds))$' ./internal/scanner | tee "$RUNNER_TEMP/scanner.log"
           test "$(grep -c '^--- PASS: Test' "$RUNNER_TEMP/scanner.log")" = 4
           node --test --test-reporter=tap scripts/near-miss.test.mjs scripts/peep-adapter.test.mjs scripts/peep-capture.test.mjs scripts/peep-reservations.test.mjs scripts/peep-shadow.test.mjs scripts/selection-diagnostic.test.mjs | tee "$RUNNER_TEMP/diagnostic.tap"
           grep -qx '# skipped 0' "$RUNNER_TEMP/diagnostic.tap"
+
+  reader:
+    if: github.repository == 'chrisbirster/trendinary'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check out pinned fictional reader
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7f8fba6fe073281e48794a8ea496934ebad788fa
+          path: preview
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare locked web dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:e2e:install
+      - name: Verify the isolated component against the preview
+        run: |
+          npm run typecheck
+          node --test tests/edition/projection.test.mjs
+          node tests/edition/verify.mjs preview/v2/edition-fixtures.mjs
