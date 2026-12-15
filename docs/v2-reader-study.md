@@ -139,3 +139,44 @@ The claim model is deterministic. It cannot detect semantic contradictions,
 validate live sources, certify a real correction or demonstrate how a person
 will interpret the result. Actual source rights, corrections across all caches,
 a real scanner reason and a consented reader test remain separate requirements.
+
+## Buyer evidence rehearsal · 01.1, 01.2, 01.3, 01.4 and 10.1
+
+Run from the preview checkout with Node 24.
+
+```sh
+node --test tests/v2/decision-evidence.test.mjs tests/v2/buyer-rehearsal.test.mjs
+```
+
+All inputs are invented. These helpers are test-only and outside the staged
+site. Do not enter interview notes or real buyer records. The fixed positions
+cannot verify consent, participant identity, independence or payments.
+There is no upload, billing, collection, email or automatic acceptance.
+
+1. Inspect the 15 planned interviews. Five of those slots are the initial
+   qualified leads. Count three choices per lead and at least three permitted,
+   redacted examples in total. One reported problem per slot is counted only
+   when unprompted. The fixture records neither text nor actual examples.
+2. Check the six team slots across ten working days. Each day replays the
+   same fictional chart as a separate exercise. An outcome must cite the
+   exact edition digest, topic and primary note. The follow-up is modeled
+   at exactly 48 hours. A missing follow-up stays unknown. Wrong-time,
+   cross-edition, orphaned or extra fields invalidate the rehearsal.
+3. Count a topic family once per team per five-day week. For these six
+   fictional examples one topic represents one family. Count only a confirmed
+   action with a cited reason and a positive follow-up. Inspect unknown,
+   unsupported, negative, no-decision and missed-day totals separately.
+   A team with no activity stays in the six-team denominator.
+4. In the repeat example four teams benefit in week one. One team uses two
+   different topics, giving five distinct team and topic combinations.
+   Two inactive teams remain in the denominator. The next week has four
+   combinations. The purchase example clears only the service threshold.
+5. Change pitches to watches or justified passes. Those can still help,
+   while the repeated-pitch requirement fails. With confirmed pitches and
+   untested payments the purchase decision remains unknown. No synthetic
+   result can establish demand or authorize an actual trial.
+
+For a field test, agree the 48-hour observation tolerance, family matching,
+private handling and a withdrawal policy before enrollment. Real decision
+times, preparation effort, interruptions, participant consent, permission to
+use an example, confirmed purchases and renewal all remain unverified.
