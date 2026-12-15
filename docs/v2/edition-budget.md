@@ -50,6 +50,25 @@ The loop verifies serial invocation in this harness. It does not exercise
 the live scheduler, a full origin process, actual wall-clock freshness,
 network adapters, an unbounded stream decoder or production database
 contention. The fixed scan clock advances in two-minute steps without
-sleeping. Peak heap between samples, SQL totals, a matched v1 resource
+sleeping. Peak heap between samples, SQL totals, a live v1 resource
 comparison, representative throughput, and live headroom remain open.
 No scanner tuning, collection, archive replay, deployment or migration.
+
+## Paired reference mode
+
+Run `bash scripts/edition-budget.sh --compare` with the independent
+`release-reference` checkout from [the route comparison](edition-routes.md).
+CI requires this mode. The pinned v1 source receives the same opt-in test
+through a compiler overlay. Each binary gets its own empty in-memory database
+and a separate constrained container. The 30 fictional invocations per build
+are independent repetitions, with no production scanner hook.
+
+Match each scheduled cutoff, injection, direct history operation count,
+warning count and SHA-256 of all 20 ordered ten-field projections. The
+ordered fields are slug, name, category, rank, score, change, status,
+confidence tier, reason and started. The test checks rank continuity.
+Random store IDs, private history and other fields are outside this
+projection. Missing rows, divergent traces and skipped runs fail the check.
+Per-run timings and memory are observations, not equality criteria. Both
+builds exercise the inherited scanner. A match detects fixture drift and
+does not prove the performance of a future integrated service.

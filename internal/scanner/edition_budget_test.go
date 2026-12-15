@@ -3,6 +3,7 @@ package scanner
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -290,6 +291,22 @@ func TestEditionBudget(t *testing.T) {
 			len(memory.Trends()) != 20 || active.Load() != 0 {
 			t.Fatalf("scan %d failed duration=%s clusters=%d trends=%d err=%v", scan, elapsed, result.Clusters, result.Trends, scanErr)
 		}
+		// Compare only the ten frozen public chart fields. Store-generated
+		// entity IDs are random across independent test databases.
+		var fields [20][10]any
+		for i, row := range memory.Trends() {
+			if row.Rank != i+1 || row.Slug == "" {
+				t.Fatalf("scan %d invalid position %d", scan, i)
+			}
+			fields[i] = [10]any{row.Slug, row.Name, row.Category, row.Rank, row.Score,
+				row.Change, row.Status, row.ConfidenceTier, row.Reason, row.Started}
+		}
+		projected, err := json.Marshal(fields)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("EDITION_TRACE %02d %s %s %x %d %d", scan, now.Format(time.RFC3339), probe,
+			sha256.Sum256(projected), log.history-calls, len(result.Warnings))
 		if scan == 6 && (!slow.timedOut.Load() || len(result.Warnings) == 0) {
 			t.Fatal("slow source did not time out independently")
 		}
