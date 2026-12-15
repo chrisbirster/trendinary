@@ -2,6 +2,7 @@
 const repo='https://github.com/chrisbirster/trendinary'
 const baseline='cade01bc20ded064be60e2f50c224532d39ca2af'
 const recovery='541cde1f4e76b81a9803159a0e83eeb4770b002e'
+const fullChart='a298ddd3de6bbcd91ba2b6b9f8327bc47ff6c09d'
 const audit='16ca50e842ce0a6bc9cb5718738c9c879618fc11'
 const reader='b5a168c13591cacd13832f9aea26cbe52c238300'
 const acceptance='3bd3516c7756c1071f210b96ce8f2f35880e32ab'
@@ -113,5 +114,14 @@ export const reviews=[
     steps:[
       ['Open the scanner job and expand the fixture step. Check the baseline and diagnostic revisions.','The two revisions begin 16ca50e and d03ec14. Five top-level Go tests pass, including selection parity and capture probe tests.'],
       ['Find the two Node test summaries and both scanner bridge checks.','21 baseline and 77 diagnostic checks pass. Both suites have zero skips. The bridges repeat scanner fixtures.']
+    ]},
+  {title:'Reader · test all 20 topics and citations',head:fullChart,ids:['05.2','06.1','08.1'],
+    status:'Fictional notes only. This checks navigation and source alignment. Human comprehension remains open.',
+    link:'/#reader/top-20',label:'Open 20 topics',
+    steps:[
+      ['Open the bakery story and select the record club citation.','The supporting note is the second one, dated 08:42 UTC. The notes cannot establish attendance.'],
+      ['Go back. Search for pocket kites. Use Enter on the source link, choose Watch and go back again.','The one result keeps rank 20. Growth is unknown because the previous hour was zero. Focus, search and Watch return with you.'],
+      ['Clear search. Select Three examples, then Twenty topics.','You see three rows followed by twenty. Each reason has a source. A fresh tab can open a topic link without the decision.'],
+      ['Open Compare charts, choose Edition replay and Twenty topics. Expand the final row.','All 20 positions match across the ten published fields. The last item is the pocket kite example.']
     ]}
 ].map(r=>({...r,key:(r.pr||r.ids.join('-'))+'-'+r.head,url:repo+'/commit/'+r.head,prUrl:r.pr?repo+'/pull/'+r.pr:null}))

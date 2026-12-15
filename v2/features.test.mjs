@@ -108,3 +108,11 @@ test('review · coverage and scanner follow-ups preserve all prior decision keys
   assert.ok(reviews.some(r=>r.ids.includes('17.1') && r.ids.includes('03.2')))
   assert.ok(reviews.some(r=>r.link?.endsWith('/actions/runs/49452864267') && r.ids.includes('04.1')))
 })
+
+test('review · the full chart has its own review separate from the comprehension study',async()=>{
+  const {reviews}=await import('./reviews.mjs')
+  const check=reviews.find(r=>r.link==='/#reader/top-20')
+  assert.ok(check.ids.includes('05.2'))
+  assert.equal(check.steps.length,4)
+  assert.equal(reviews.filter(r=>r.link==='/#reader'&&r.ids.includes('05.1')).length,1)
+})
