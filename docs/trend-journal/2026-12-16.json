@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-16",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-16T13:05:48Z",
+  "observations": [
+    {
+      "topic": "Can I Ride duet dance revival",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-14",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Dime Dime Baby concha reaction format",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://on4t.com/blog/what-is-the-dime-dime-baby-trend-on-tiktok-the-concha-bite-and-stare-explained",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Avengers Doomsday Not really reaction meme",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/new-memes-this-week",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Grinch I wore a tie holiday reaction meme",
+      "category": "SEASONAL",
+      "evidence_url": "https://trendrundown.com/x/new-memes-this-week",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Blood orange and vanilla holiday martini video",
+      "category": "FOOD",
+      "evidence_url": "https://people.com/saved-by-the-bell-fans-obsessed-with-tiffani-thiessens-holiday-cocktail-video-12382081",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
