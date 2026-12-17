@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-17",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-17T13:05:35Z",
+  "observations": [
+    {
+      "topic": "Theater going insane reaction template",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-the-internet-today",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "17 products makeup lip-sync",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-17-products-trend-on-tiktok",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Deck the Halls Christmas couple dance",
+      "category": "SEASONAL",
+      "evidence_url": "https://memefxai.com/tiktok-trends",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Sheet-pan Bisquick sausage ball squares",
+      "category": "FOOD",
+      "evidence_url": "https://rosebakes.com/tiktok-viral-bisquick-sausage-balls-in-a-9x13-pan-sausage-balls-hack/",
+      "evidence_kind": "secondary recipe report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Christmas crack saltine toffee",
+      "category": "FOOD",
+      "evidence_url": "https://www.convosight.com/tools/moments/us/2026-12-16/christmas-crack-recipe",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
