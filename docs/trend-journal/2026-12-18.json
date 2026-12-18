@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-18",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-18T13:05:46Z",
+  "observations": [
+    {
+      "topic": "Please stop asking Santa workplace joke",
+      "category": "SEASONAL",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-18",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "INCREIBLE party and outfit video soundtrack",
+      "category": "MUSIC",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-18",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Eye-only acting challenge",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Torched marshmallow-rim hot chocolate",
+      "category": "FOOD",
+      "evidence_url": "https://www.kqed.org/arts/13996733/viral-hot-chocolate-trend-bay-area",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Tim Tam rocky road cups",
+      "category": "FOOD",
+      "evidence_url": "https://www.nine.com.au/lifestyle/food/tim-tam-rocky-road-recipe-trend-best-hacks-20261218-p61nbf.html",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
