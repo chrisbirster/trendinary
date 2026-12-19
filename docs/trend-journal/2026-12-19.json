@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-19",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-19T13:23:56Z",
+  "observations": [
+    {
+      "topic": "Faut dire dance and lip-sync challenge",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-19",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "The King MS Paint reaction meme",
+      "category": "MEME",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-19",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Unicorn toothpaste glowing-mouth lip-sync",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Euro Winter ski wear aesthetic",
+      "category": "FASHION",
+      "evidence_url": "https://www.theguardian.com/fashion/2026/dec/18/euro-winter-trend-social-media",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Mustard on Little Debbie Christmas Tree Cakes",
+      "category": "FOOD",
+      "evidence_url": "https://www.tastingtable.com/2349689/little-debbie-christmas-tree-cakes-mustard-trend/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
