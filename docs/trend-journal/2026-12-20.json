@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-20",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-20T13:29:55Z",
+  "observations": [
+    {
+      "topic": "Lalala pipipi three-mood performance",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Don Moretti hallway dance template",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/whats-trending-on-tiktok-right-now",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Bala baiana coconut and caramel sweets",
+      "category": "FOOD",
+      "evidence_url": "https://www.abc.net.au/news/2026-12-20/bala-baiana-slice-with-cardamom-and-smashed-burnt-toffee/107514196",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Rainbow cookie gingerbread house",
+      "category": "SEASONAL",
+      "evidence_url": "https://spoonuniversity.com/news/viral-rainbow-cookie-house/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Chinese sugar-shell apple candy cups",
+      "category": "FOOD",
+      "evidence_url": "https://chinainsider.news/news/apple-candy-becomes-chinas-viral-dessert-with-boba-chains-bakeries-and-street-vendors-joining-in",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
