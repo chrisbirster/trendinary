@@ -3,6 +3,7 @@ package history
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -54,7 +55,23 @@ func (s *Store) ApplyChart(ctx context.Context, trends []model.Trend, scanAt tim
 		return nil, err
 	}
 	scanAt = scanAt.UTC()
+	out, err := s.applyChartOnce(ctx, trends, scanAt)
+	var busy *chartWriteBusy
+	if errors.As(err, &busy) && ctx.Err() == nil {
+		// The rejected write never committed. Start a fresh transaction and
+		// recompute from current history; retrying within the old snapshot
+		// cannot recover a failed read-to-write upgrade. Bound extra reads.
+		return s.applyChartOnce(ctx, trends, scanAt)
+	}
+	return out, err
+}
 
+type chartWriteBusy struct{ cause error }
+
+func (e *chartWriteBusy) Error() string { return e.cause.Error() }
+func (e *chartWriteBusy) Unwrap() error { return e.cause }
+
+func (s *Store) applyChartOnce(ctx context.Context, trends []model.Trend, scanAt time.Time) ([]model.Trend, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -133,6 +150,16 @@ func (s *Store) ApplyChart(ctx context.Context, trends []model.Trend, scanAt tim
 	}
 
 	if err := recordChartEntriesTx(ctx, tx, out, scanAt); err != nil {
+		// Retry only an explicit SQLite lock at the chart upsert. Do not
+		// retry commit errors, transport uncertainty or quota failures.
+		msg := strings.ToLower(err.Error())
+		if !strings.Contains(msg, "blocked") &&
+			(strings.Contains(msg, "sqlite_busy") || strings.Contains(msg, "database is locked")) {
+			if rollbackErr := tx.Rollback(); rollbackErr != nil {
+				return nil, fmt.Errorf("%w; chart rollback failed: %v", err, rollbackErr)
+			}
+			return nil, &chartWriteBusy{cause: err}
+		}
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
