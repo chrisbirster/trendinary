@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-21",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-21T13:17:22Z",
+  "observations": [
+    {
+      "topic": "BESTie Thank U Very Much short-video revival",
+      "category": "MUSIC",
+      "evidence_url": "https://www.koreajoongangdaily.com/entertainment/bestie-goes-viral-again-with-thank-u-very-much-12-years-after-its-release/13032607",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Impossible floating Christmas tree recreations",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.hunker.com/2335891/turn-copper-tubing-chicken-wire-magical-diy-floating-christmas-tree/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Two-ingredient holiday white wine cocktail",
+      "category": "FOOD",
+      "evidence_url": "https://parade.com/food/2-ingredient-white-wine-cocktail-recipe-review",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Holiday haul outfit and shopping videos",
+      "category": "FASHION",
+      "evidence_url": "https://www.fashionaunt.com/pulse/",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "ai;dr shorthand for skipping AI-written text",
+      "category": "MEME",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-20",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
