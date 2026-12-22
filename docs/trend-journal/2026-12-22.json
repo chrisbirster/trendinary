@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-22",
+  "timezone": "America/New_York",
+  "chart_snapshot": "2026-12-22T13:27:08Z",
+  "observations": [
+    {
+      "topic": "Charlie Brown Christmas split-screen dance recreations",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.usatoday.com/story/graphics/2026/12/21/charlie-brown-christmas-dance-trend/93141599007/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Chocolate cereal pine cone desserts",
+      "category": "FOOD",
+      "evidence_url": "https://7news.com.au/lifestyle/recipes/from-glazed-devon-to-chocolate-pine-cones-the-christmas-recipes-going-viral-online-c-23330329",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Novelty food-shaped Christmas tree ornaments",
+      "category": "SEASONAL",
+      "evidence_url": "https://cooking.nytimes.com/article/food-themed-christmas-tree-ornaments",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Kem Be Mine for Christmas lip-sync revival",
+      "category": "MUSIC",
+      "evidence_url": "https://hot969boston.com/2026/12/21/kems-be-mine-for-christmas-goes-viral-on-tiktok-sparking-jokes-about-mariah-carey/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Dune sandworm stomp reaction meme",
+      "category": "MEME",
+      "evidence_url": "https://husshuss.wtf/briefing/2026-12-22",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "no",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
