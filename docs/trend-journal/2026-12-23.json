@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-23",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "2026 flop cake year-end recaps",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.usatoday.com/story/life/culture/trends-viral/2026/12/22/gen-z-viral-flop-cakes/93336561007/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Protein-maxxing holiday dessert remixes",
+      "category": "FOOD",
+      "evidence_url": "https://www.nbcnews.com/pop-culture/lifestyle/protein-maxxing-craze-holiday-treats-rcna615261",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Holiday charcuterie wreaths",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.aol.com/articles/holiday-spirit-tiktoks-festive-charcuterie-142500000.html",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Tsundere Hmph stomp-and-turn dance",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.fastcompany.com/91655085/what-is-tsundere-hmph-inside-the-bizarre-trend-taking-over-tiktok",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Preparing for my Netflix documentary parody format",
+      "category": "MEME",
+      "evidence_url": "https://www.firstpost.com/lifestyle/king-charles-gets-in-on-the-netflix-meme-with-idris-elba-14068499.html",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
