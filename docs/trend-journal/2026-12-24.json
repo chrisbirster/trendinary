@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-24",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Snow globe holiday drinks with frozen rosemary",
+      "category": "FOOD",
+      "evidence_url": "https://parade.com/food/snow-globe-cocktail-review",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Whimsical Christmas eclectic handmade decor",
+      "category": "SEASONAL",
+      "evidence_url": "https://people.com/what-is-whimsical-christmas-all-about-the-eclectic-holiday-decorating-style-exclusive-12406315",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Chuu Christmas Tree duet choreography",
+      "category": "MUSIC",
+      "evidence_url": "https://knote.fan/news/iu-chuu-christmas-tree-dance-challenge-23-december-2026",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "El Burrito de Belen holiday dance recreations",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.larazon.es/gente/celebrities/desternillante-video-viral-joe-jonas-son-villancico-moda_202612246b2d0f29182d56027db7fd87.html",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Westheimer song dance recreations in Houston",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.houstonchronicle.com/news/houston-texas/trending/article/pronto-doe-westheimer-dance-houston-22595588.php",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
