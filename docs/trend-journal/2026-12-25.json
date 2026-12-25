@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-25",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Sprinkle-covered dot cake cups at home",
+      "category": "FOOD",
+      "evidence_url": "https://www.goodhousekeeping.com/what-to-buy/kitchen-products/a74772660/funfetti-dot-cake-frosting/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Bene Gesserit Voice mundane-command jokes",
+      "category": "MEME",
+      "evidence_url": "https://www.yahoo.com/entertainment/movies/articles/dune-part-three-bene-gesserit-140348991.html",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Napoleon jacket styling craze",
+      "category": "FASHION",
+      "evidence_url": "https://www.theguardian.com/fashion/2026/dec/23/finger-shoes-ballhogs-and-the-napoleon-jacket",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "BOYNEXTDOOR 123-78 duet dance revival",
+      "category": "MUSIC",
+      "evidence_url": "https://www.allkpop.com/article/2026/12/boynextdoors-123-78-tops-tiktoks-viral-50-chart-in-japan",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Santa Mouse reading-voice imitations",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.euronews.com/2026/12/22/melania-trumps-santa-mouse-reading-sparks-tiktok-trend",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
