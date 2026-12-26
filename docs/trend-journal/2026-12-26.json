@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-26",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Randy Marsh Dance animation-loop remixes",
+      "category": "MEME",
+      "evidence_url": "https://knowyourmeme.com/memes/randy-marsh-dance",
+      "evidence_kind": "meme reference entry",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "24/25/26 Christmas number-sequence joke",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.mcgoo.com.au/24-25-26-is-taking-over-your-feed-this-christmas-but-is-it-really-the-first-time-in-history-and-will-we-ever-see-it-again/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Last Christmas dance challenge",
+      "category": "MUSIC",
+      "evidence_url": "https://www.thedailyjagran.com/entertainment/news/watch-stray-kids-bang-chan-hyunjin-and-in-set-christmas-mood-with-viral-last-christmas-dance-challenge-10341252",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Wrong coat theory styling",
+      "category": "FASHION",
+      "evidence_url": "https://www.elle.com/fashion/trend-reports/a74701653/wrong-coat-theory-trend/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Glazed devon Christmas roast",
+      "category": "FOOD",
+      "evidence_url": "https://7news.com.au/lifestyle/recipes/from-glazed-devon-to-chocolate-pine-cones-the-christmas-recipes-going-viral-online-c-23330329",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
