@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-27",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Competitive walking through crowds videos",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.20minutes.fr/societe/4271802-20261223-apres-new-york-londres-ca-marche-competitive-walking-paris",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "To me, my X-Men rally-the-team meme",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/what-does-to-me-my-x-men-mean",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "2027 I am ready comeback video",
+      "category": "SEASONAL",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-2027-i-am-ready-trend",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Pizza beans pantry dinner",
+      "category": "FOOD",
+      "evidence_url": "https://thedigitalpulseinc.substack.com/p/why-beansand-pizza-beanscould-be",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "JD Habibi shoulder-shake dance",
+      "category": "MUSIC",
+      "evidence_url": "https://on4t.com/blog/what-is-the-jd-habibi-dance-trend-on-tiktok-how-to-do-the-shoulder-shake-routine",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
