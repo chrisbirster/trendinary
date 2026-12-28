@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-28",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Silent loud-snack eating challenge",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-silent-food-challenge",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Orochimaru evil laugh petty lip-sync",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-orochimaru-evil-laugh-meme",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Leopard-print tights with party dresses",
+      "category": "FASHION",
+      "evidence_url": "https://www.whowhatwear.com/fashion/celebrity-style/leopard-print-tights-trend-elsa-hosk-2026",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Zip Up My Fly trio dance",
+      "category": "MUSIC",
+      "evidence_url": "https://on4t.com/blog/what-is-the-zip-up-my-fly-dance-trend-on-tiktok-how-to-do-the-trio-routine",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "No-resolutions jokes about not tempting fate in 2027",
+      "category": "SEASONAL",
+      "evidence_url": "https://theprint.in/opinion/viral-spiral/new-year-same-old-me-desi-instagram-isnt-tempting-fate-with-resolutions-for-2027/3136912/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
