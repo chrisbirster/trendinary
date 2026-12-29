@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-29",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Twelve grapes under the table at midnight",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.indy100.com/tiktok/12-grapes-new-years-eve-ritual-explained-2678869368",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "AI gorilla dance-off videos",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-gorilla-dance-trend",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Twin Nem back-to-back duo dance",
+      "category": "MUSIC",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-twin-nem-dance",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Opera coat street styling",
+      "category": "FASHION",
+      "evidence_url": "https://graziamagazine.com/us/articles/opera-coat-trend/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Cloud cake for New Year",
+      "category": "FOOD",
+      "evidence_url": "https://www.philstar.com/lifestyle/food-and-leisure/2026/12/28/2579394/viral-cloud-cake-new-year",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
