@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	defaultBaseEndpoint = "https://public.api.bsky.app"
+	defaultBaseEndpoint = "https://api.bsky.app"
 	defaultEndpoint     = defaultBaseEndpoint + "/xrpc/app.bsky.feed.searchPosts"
 	profileCacheTTL     = 15 * time.Minute
 	maxCachedProfiles   = 1024
