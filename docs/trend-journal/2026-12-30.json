@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-30",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Bumblebee tights moment gift-memory posts",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://www.today.com/life/bumblebee-tights-moment-gift-trend-rcna616953",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "2026 vs 2027 self-handshake AI video",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-2026-vs-2027-handshake-trend",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Disco nails for New Year's Eve",
+      "category": "FASHION",
+      "evidence_url": "https://www.cosmopolitan.com/uk/beauty-hair/nails/a74788366/disco-nails/",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Stuffed sweet potato burrito",
+      "category": "FOOD",
+      "evidence_url": "https://www.ultimahora.es/xaloc/tendencias/2026/12/30/2776529/burrito-mas-viral-tiktok-boniato-lleva-aguacate-queso.html",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Scuba cross-clap-swim dance",
+      "category": "MUSIC",
+      "evidence_url": "https://on4t.com/blog/what-is-the-scuba-dance-trend-on-tiktok-how-to-do-the-cross-clap-and-swim-routine",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
