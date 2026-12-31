@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-31",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Doom Demands a Banana Split clip memes",
+      "category": "MEME",
+      "evidence_url": "https://knowyourmeme.com/editorials/guides/what-is-the-doom-demands-a-banana-split-meme-the-context-of-the-viral-avengers-doomsday-memes-explained",
+      "evidence_kind": "meme reference entry",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "IU Good Girl Recipe dance challenge",
+      "category": "MUSIC",
+      "evidence_url": "https://www.allkpop.com/article/2026/12/ius-good-girl-recipe-dance-challenge-tops-10-million-views-before-the-song-is-out",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Pickle pinwheel party roll-ups",
+      "category": "FOOD",
+      "evidence_url": "https://my.daily-dish.net/posts/tiktok-s-new-year-s-eve-pickle-pinwheels-made-easy",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "New Year's Day First Day Hikes",
+      "category": "SEASONAL",
+      "evidence_url": "https://www.wfaa.com/article/news/nation-world/state-parks-hosting-free-first-day-hikes-2027/507-c589348c-34f1-4b0e-9267-83d22b6d8af3",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Sequin-free New Year's Eve outfits",
+      "category": "FASHION",
+      "evidence_url": "https://www.whowhatwear.com/fashion/outfit-ideas/cool-new-years-eve-outfit-ideas",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
