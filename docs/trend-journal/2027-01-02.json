@@ -1,0 +1,57 @@
+{
+  "day": "2027-01-02",
+  "timezone": "America/New_York",
+  "chart_snapshot": null,
+  "observations": [
+    {
+      "topic": "Thunder and Lightning partner push-up challenge",
+      "category": "PARTICIPATORY",
+      "evidence_url": "https://virlo.ai/trends/thunder-and-lightning-push-up-challenge",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Confused Lions fan blank-stare meme",
+      "category": "MEME",
+      "evidence_url": "https://trendrundown.com/x/what-is-the-confused-lions-fan-meme",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Fur coats with bootcut jeans",
+      "category": "FASHION",
+      "evidence_url": "https://www.whowhatwear.com/fashion/celebrity-style/fur-coat-with-bootcut-jeans-trend",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Fan au Chocolat khari dipped in chocolate",
+      "category": "FOOD",
+      "evidence_url": "https://food.ndtv.com/food-drinks/fan-au-chocolate-desi-version-of-the-french-delicacy-has-the-internet-rolling-12534562",
+      "evidence_kind": "secondary news report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    },
+    {
+      "topic": "Danza Kuduro two-person party dance",
+      "category": "MUSIC",
+      "evidence_url": "https://smew.ai/blog/danza-kuduro-dance-trend",
+      "evidence_kind": "secondary trend report",
+      "observable": "unknown",
+      "detected": "unknown",
+      "rank": null,
+      "failure": "unknown"
+    }
+  ]
+}
